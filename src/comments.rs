@@ -1,7 +1,17 @@
 //! Utilities for finding, extracting and removing LaTeX comments
 
 use crate::format::Pattern;
+use regex::Regex;
 use std::ops::Range;
+use std::sync::LazyLock;
+
+static MINTINLINE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(concat!(
+        r"\\mintinline[ \t]*(?:\[[^\]%\r\n]*\][ \t]*)?",
+        r"\{[^{}%\r\n]*\}[ \t]*(?:\|[^|\r\n]*\||\+[^+\r\n]*\+)",
+    ))
+    .unwrap()
+});
 
 /// A line with the boundary between its code and its comment.
 #[derive(Clone, Copy)]
@@ -49,9 +59,31 @@ pub fn find_comment_index(line: &str, pattern: &Pattern) -> Option<usize> {
     }
 
     let bytes = line.as_bytes();
-    line.match_indices('%')
+    let mut comments = line
+        .match_indices('%')
         .map(|(index, _)| index)
-        .find(|&index| index == 0 || bytes[index - 1] != b'\\')
+        .filter(|&index| index == 0 || bytes[index - 1] != b'\\');
+    let mut index = comments.next()?;
+    if !pattern.contains_verb || !line[..index].contains("\\mintinline") {
+        return Some(index);
+    }
+
+    for literal in MINTINLINE.find_iter(line) {
+        if index < literal.start() {
+            break;
+        }
+        if index < literal.end() {
+            let backslashes = bytes[..literal.start()]
+                .iter()
+                .rev()
+                .take_while(|&&byte| byte == b'\\')
+                .count();
+            if backslashes % 2 == 0 {
+                index = comments.find(|&index| index >= literal.end())?;
+            }
+        }
+    }
+    Some(index)
 }
 
 /// Remove a comment from the end of a line
