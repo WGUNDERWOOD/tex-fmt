@@ -4,7 +4,7 @@ use crate::args::Args;
 use crate::comments::Line;
 use crate::environment::EnvironmentMatcher;
 use crate::format::{Pattern, State};
-use crate::logging::{record_line_log, Log};
+use crate::logging::Log;
 use crate::regexes::{ENV_BEGIN, ENV_END, ITEM, VERBS};
 use core::cmp::max;
 use log::Level;
@@ -167,12 +167,10 @@ pub(crate) fn calculate_line_indent(
 
     // Record the indent to the logs.
     if args.verbosity == LevelFilter::Trace {
-        record_line_log(
+        state.log_line(
             logs,
             Level::Trace,
             file,
-            state.linum_new,
-            state.linum_old,
             line.text,
             &format!(
                 "Indent: actual = {}, visual = {}:",
@@ -194,22 +192,19 @@ pub(crate) fn calculate_line_indent(
     // However, we can't negatively indent a line.
     // So we log the negative indent and reset the values to 0.
     if (indent.visual < 0) || (indent.actual < 0) {
-        record_line_log(
+        state.log_line(
             logs,
             Level::Warn,
             file,
-            state.linum_new,
-            state.linum_old,
             line.text,
             "Indent is negative.",
         );
         indent.actual = indent.actual.max(0);
         indent.visual = indent.visual.max(0);
 
-        // If this is the first negatively indented line, record in the state
-        if state.linum_first_negative_indent.is_none() {
-            state.linum_first_negative_indent = Some(state.linum_new);
-        }
+        state
+            .linum_first_negative_indent
+            .get_or_insert(state.linum_new);
     }
 
     indent

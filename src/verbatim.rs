@@ -2,7 +2,7 @@
 
 use crate::environment::EnvironmentMatcher;
 use crate::format::{Pattern, State};
-use crate::logging::{record_line_log, Log};
+use crate::logging::Log;
 use log::Level::Warn;
 use std::path::Path;
 
@@ -75,15 +75,7 @@ pub(crate) fn get_line_verbatim(
     let visual = actual > 0 || state.verbatim.actual > 0;
 
     if warn && (actual < 0) {
-        record_line_log(
-            logs,
-            Warn,
-            file,
-            state.linum_new,
-            state.linum_old,
-            line,
-            "Verbatim count is negative.",
-        );
+        state.log_line(logs, Warn, file, line, "Verbatim count is negative.");
     }
 
     Verbatim { actual, visual }

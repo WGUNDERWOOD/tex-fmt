@@ -3,7 +3,7 @@
 use crate::args::Args;
 use crate::comments::Line;
 use crate::format::{Pattern, State};
-use crate::logging::{record_line_log, Log};
+use crate::logging::Log;
 use crate::regexes;
 use crate::LINE_END;
 use log::Level;
@@ -18,20 +18,20 @@ pub fn remove_extra_newlines(text: &str) -> String {
     let double_line_end = format!("{LINE_END}{LINE_END}");
     regexes::RE_NEWLINES
         .replace_all(text, double_line_end)
-        .to_string()
+        .into_owned()
 }
 
 /// Replace tabs with spaces
 #[must_use]
 pub fn remove_tabs(text: &str, args: &Args) -> String {
-    let replace = (0..args.tabsize).map(|_| " ").collect::<String>();
+    let replace = " ".repeat(usize::from(args.tabsize));
     text.replace('\t', &replace)
 }
 
 /// Remove trailing spaces from line endings
 #[must_use]
 pub fn remove_trailing_spaces(text: &str) -> String {
-    regexes::RE_TRAIL.replace_all(text, LINE_END).to_string()
+    regexes::RE_TRAIL.replace_all(text, LINE_END).into_owned()
 }
 
 /// Remove trailing blank lines from file
@@ -98,12 +98,10 @@ pub(crate) fn split_ranges(
     logs: &mut Vec<Log>,
 ) -> [Range<usize>; 2] {
     if args.verbosity == LevelFilter::Trace {
-        record_line_log(
+        state.log_line(
             logs,
             Level::Trace,
             file,
-            state.linum_new,
-            state.linum_old,
             &captures[0],
             "Placing environment on new line.",
         );

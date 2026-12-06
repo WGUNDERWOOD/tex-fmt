@@ -7,7 +7,7 @@ use crate::ignore::{get_ignore, Ignore};
 use crate::indent::{
     calculate_line_indent, Indent, IndentEnvironments, OutputLine,
 };
-use crate::logging::{record_file_log, Log};
+use crate::logging::{record_file_log, record_line_log, Log};
 use crate::read::{read, read_stdin};
 use crate::regexes::{ENV_BEGIN, ENV_END, ITEM, RE_SPLITTING, VERBS};
 use crate::subs;
@@ -16,6 +16,7 @@ use crate::verbatim::{get_line_verbatim, Verbatim};
 use crate::wrap::{needs_wrap, wrap_line};
 use crate::write::process_output;
 use crate::LINE_END;
+use log::Level;
 use log::Level::{Info, Warn};
 use std::borrow::Cow;
 use std::iter::zip;
@@ -169,8 +170,7 @@ pub fn format_file(
         state.linum_new += 1;
     }
 
-    // Warn about indents not returning to zero
-    if !indents_return_to_zero(&state) {
+    if state.indent.actual != 0 {
         let msg = format!(
             "Indent does not return to zero. Last non-indented line is line {}",
             state.linum_last_zero_indent
@@ -231,9 +231,7 @@ fn clean_text(text: &str, args: &Args) -> String {
         text = subs::remove_tabs(&text, args);
     }
 
-    text = subs::remove_trailing_spaces(&text);
-
-    text
+    subs::remove_trailing_spaces(&text)
 }
 
 /// Information on the current state during formatting
@@ -271,6 +269,25 @@ impl State {
             linum_first_negative_indent: None,
             table: Table::new(),
         }
+    }
+
+    pub(crate) fn log_line(
+        &self,
+        logs: &mut Vec<Log>,
+        level: Level,
+        file: &Path,
+        line: &str,
+        message: &str,
+    ) {
+        record_line_log(
+            logs,
+            level,
+            file,
+            self.linum_new,
+            self.linum_old,
+            line,
+            message,
+        );
     }
 }
 
@@ -311,11 +328,6 @@ impl Pattern {
             contains_verb: VERBS.iter().any(|verb| s.contains(verb)),
         }
     }
-}
-
-/// Ensure that the indentation returns to zero at the end of the file
-const fn indents_return_to_zero(state: &State) -> bool {
-    state.indent.actual == 0
 }
 
 /// Run tex-fmt with the provided arguments

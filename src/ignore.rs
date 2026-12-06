@@ -1,7 +1,7 @@
 //! Utilities for ignoring/skipping source lines
 
 use crate::format::State;
-use crate::logging::{record_line_log, Log};
+use crate::logging::Log;
 use log::Level::Warn;
 use std::path::Path;
 
@@ -39,62 +39,25 @@ pub fn get_ignore(
     file: &Path,
     warn: bool,
 ) -> Ignore {
-    let skip = contains_ignore_skip(line);
-    let begin = contains_ignore_begin(line);
-    let end = contains_ignore_end(line);
-    let actual: bool;
-    let visual: bool;
-
-    if skip {
-        actual = state.ignore.actual;
-        visual = true;
-    } else if begin {
-        actual = true;
-        visual = true;
-        if warn && state.ignore.actual {
-            record_line_log(
-                logs,
-                Warn,
-                file,
-                state.linum_new,
-                state.linum_old,
-                line,
-                "Cannot begin ignore block:",
-            );
-        }
-    } else if end {
-        actual = false;
-        visual = true;
-        if warn && !state.ignore.actual {
-            record_line_log(
-                logs,
-                Warn,
-                file,
-                state.linum_new,
-                state.linum_old,
-                line,
-                "No ignore block to end.",
-            );
-        }
+    let ignored = state.ignore.actual;
+    let (actual, warning) = if line.ends_with("% tex-fmt: skip") {
+        (ignored, None)
+    } else if line.ends_with("% tex-fmt: off") {
+        (true, ignored.then_some("Cannot begin ignore block:"))
+    } else if line.ends_with("% tex-fmt: on") {
+        (false, (!ignored).then_some("No ignore block to end."))
     } else {
-        actual = state.ignore.actual;
-        visual = state.ignore.actual;
+        return Ignore {
+            actual: ignored,
+            visual: ignored,
+        };
+    };
+
+    if let Some(message) = warning.filter(|_| warn) {
+        state.log_line(logs, Warn, file, line, message);
     }
-
-    Ignore { actual, visual }
-}
-
-/// Check if a line contains a skip directive
-fn contains_ignore_skip(line: &str) -> bool {
-    line.ends_with("% tex-fmt: skip")
-}
-
-/// Check if a line contains the start of an ignore block
-fn contains_ignore_begin(line: &str) -> bool {
-    line.ends_with("% tex-fmt: off")
-}
-
-/// Check if a line contains the end of an ignore block
-fn contains_ignore_end(line: &str) -> bool {
-    line.ends_with("% tex-fmt: on")
+    Ignore {
+        actual,
+        visual: true,
+    }
 }
