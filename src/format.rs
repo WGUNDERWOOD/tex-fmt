@@ -2,14 +2,17 @@
 
 use crate::args::{Args, TabChar};
 use crate::comments::Line;
+use crate::environment::EnvironmentMatcher;
 use crate::ignore::{get_ignore, Ignore};
-use crate::indent::{calculate_line_indent, Indent, OutputLine};
+use crate::indent::{
+    calculate_line_indent, Indent, IndentEnvironments, OutputLine,
+};
 use crate::logging::{record_file_log, Log};
 use crate::read::{read, read_stdin};
 use crate::regexes::{ENV_BEGIN, ENV_END, ITEM, RE_SPLITTING, VERBS};
 use crate::subs;
 use crate::table::{format_tables, is_inside_table, Table};
-use crate::verbatim::{get_verbatim, Verbatim};
+use crate::verbatim::{get_line_verbatim, Verbatim};
 use crate::wrap::{needs_wrap, wrap_line};
 use crate::write::process_output;
 use crate::LINE_END;
@@ -83,13 +86,9 @@ pub fn format_file(
         TabChar::Space => ' ',
     };
 
-    // Get special environments
-    let lists_begin = get_begins(&args.lists);
-    let lists_end = get_ends(&args.lists);
-    let verbatims_begin = get_begins(&args.verbatims);
-    let verbatims_end = get_ends(&args.verbatims);
-    let no_indent_envs_begin = get_begins(&args.no_indent_envs);
-    let no_indent_envs_end = get_ends(&args.no_indent_envs);
+    let indent_envs =
+        IndentEnvironments::new(&args.lists, &args.no_indent_envs);
+    let verbatim_envs = EnvironmentMatcher::new(&args.verbatims);
 
     while let Some(pending) = queue.pop().or_else(|| old_lines.next()) {
         let text = pending.text();
@@ -105,8 +104,7 @@ pub fn format_file(
             logs,
             file,
             &pattern,
-            &verbatims_begin,
-            &verbatims_end,
+            &verbatim_envs,
         ) {
             OutputLine::unchanged(text)
         } else {
@@ -129,10 +127,7 @@ pub fn format_file(
                 file,
                 args,
                 &pattern,
-                &lists_begin,
-                &lists_end,
-                &no_indent_envs_begin,
-                &no_indent_envs_end,
+                &indent_envs,
             );
 
             let indent_length = usize::try_from(
@@ -202,14 +197,6 @@ pub fn format_file(
     new_text
 }
 
-fn get_begins(v: &[String]) -> Vec<String> {
-    v.iter().map(|l| format!("\\begin{{{l}}}")).collect()
-}
-
-fn get_ends(v: &[String]) -> Vec<String> {
-    v.iter().map(|l| format!("\\end{{{l}}}")).collect()
-}
-
 /// Sets the `ignore`, `verbatim` and `table` flags in the given [State] based
 /// on `line` and returns whether `line` should be ignored by formatting.
 fn set_ignore_and_report(
@@ -218,19 +205,17 @@ fn set_ignore_and_report(
     logs: &mut Vec<Log>,
     file: &Path,
     pattern: &Pattern,
-    verbatims_begin: &[String],
-    verbatims_end: &[String],
+    verbatim_envs: &EnvironmentMatcher<Vec<String>>,
 ) -> bool {
     temp_state.ignore = get_ignore(line, temp_state, logs, file, true);
-    temp_state.verbatim = get_verbatim(
+    temp_state.verbatim = get_line_verbatim(
         line,
         temp_state,
         logs,
         file,
         true,
         pattern,
-        verbatims_begin,
-        verbatims_end,
+        verbatim_envs,
     );
     temp_state.table = is_inside_table(line, temp_state, pattern);
 

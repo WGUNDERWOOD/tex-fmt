@@ -1,5 +1,6 @@
 //! Utilities for ignoring verbatim environments
 
+use crate::environment::EnvironmentMatcher;
 use crate::format::{Pattern, State};
 use crate::logging::{record_line_log, Log};
 use log::Level::Warn;
@@ -43,7 +44,33 @@ pub fn get_verbatim(
     verbatims_begin: &[String],
     verbatims_end: &[String],
 ) -> Verbatim {
-    let diff = get_verbatim_diff(line, pattern, verbatims_begin, verbatims_end);
+    get_line_verbatim(
+        line,
+        state,
+        logs,
+        file,
+        warn,
+        pattern,
+        &EnvironmentMatcher::from_markers(verbatims_begin, verbatims_end),
+    )
+}
+
+pub(crate) fn get_line_verbatim(
+    line: &str,
+    state: &State,
+    logs: &mut Vec<Log>,
+    file: &Path,
+    warn: bool,
+    pattern: &Pattern,
+    environments: &EnvironmentMatcher<impl AsRef<[String]>>,
+) -> Verbatim {
+    let diff = if pattern.contains_env_begin && environments.begins_on(line) {
+        1
+    } else if pattern.contains_env_end && environments.ends_on(line) {
+        -1
+    } else {
+        0
+    };
     let actual = state.verbatim.actual + diff;
     let visual = actual > 0 || state.verbatim.actual > 0;
 
@@ -60,24 +87,4 @@ pub fn get_verbatim(
     }
 
     Verbatim { actual, visual }
-}
-
-/// Calculate total verbatim depth change
-fn get_verbatim_diff(
-    line: &str,
-    pattern: &Pattern,
-    verbatims_begin: &[String],
-    verbatims_end: &[String],
-) -> i8 {
-    if pattern.contains_env_begin
-        && verbatims_begin.iter().any(|r| line.contains(r))
-    {
-        1
-    } else if pattern.contains_env_end
-        && verbatims_end.iter().any(|r| line.contains(r))
-    {
-        -1
-    } else {
-        0
-    }
 }

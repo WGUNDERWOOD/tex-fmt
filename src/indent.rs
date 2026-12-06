@@ -2,6 +2,7 @@
 
 use crate::args::Args;
 use crate::comments::Line;
+use crate::environment::EnvironmentMatcher;
 use crate::format::{Pattern, State};
 use crate::logging::{record_line_log, Log};
 use crate::regexes::{ENV_BEGIN, ENV_END, ITEM, VERBS};
@@ -41,78 +42,62 @@ impl Default for Indent {
     }
 }
 
-/// Calculate total indentation change due to the current line
-fn get_diff(
-    line: &str,
-    pattern: &Pattern,
-    lists_begin: &[String],
-    lists_end: &[String],
-    no_indent_envs_begin: &[String],
-    no_indent_envs_end: &[String],
-) -> i8 {
-    // Do not indent if line contains \verb|...|
-    if pattern.contains_verb && VERBS.iter().any(|x| line.contains(x)) {
-        return 0;
-    }
-
-    // Indentation for environments
-    let mut diff: i8 = 0;
-    if pattern.contains_env_begin && line.contains(ENV_BEGIN) {
-        if no_indent_envs_begin.iter().any(|r| line.contains(r)) {
-            return 0;
-        }
-        diff += 1;
-        diff += i8::from(lists_begin.iter().any(|r| line.contains(r)));
-    } else if pattern.contains_env_end && line.contains(ENV_END) {
-        if no_indent_envs_end.iter().any(|r| line.contains(r)) {
-            return 0;
-        }
-        diff -= 1;
-        diff -= i8::from(lists_end.iter().any(|r| line.contains(r)));
-    }
-
-    diff
+pub(crate) struct IndentEnvironments<T> {
+    lists: EnvironmentMatcher<T>,
+    no_indent: EnvironmentMatcher<T>,
 }
 
-/// Calculate dedentation for the current line
-fn get_back(
+impl IndentEnvironments<Vec<String>> {
+    pub(crate) fn new(lists: &[String], no_indent: &[String]) -> Self {
+        Self {
+            lists: EnvironmentMatcher::new(lists),
+            no_indent: EnvironmentMatcher::new(no_indent),
+        }
+    }
+}
+
+/// Return the indentation change for the next line and the current line's dedent.
+#[inline]
+fn environment_indent(
     line: &str,
     pattern: &Pattern,
-    state: &State,
-    lists_end: &[String],
-    no_indent_envs_end: &[String],
-) -> i8 {
-    // Only need to dedent if indentation is present
-    if state.indent.actual == 0 {
-        return 0;
+    previous: i8,
+    environments: &IndentEnvironments<impl AsRef<[String]>>,
+) -> (i8, i8) {
+    if !(pattern.contains_env_begin
+        || pattern.contains_env_end
+        || pattern.contains_item)
+    {
+        return (0, 0);
     }
-    let mut back: i8 = 0;
-
-    // Don't apply any indenting if a \verb|...| is present
     if pattern.contains_verb && VERBS.iter().any(|x| line.contains(x)) {
-        return 0;
+        return (0, 0);
     }
 
-    // Calculate dedentation for environments
-    if pattern.contains_env_end && line.contains(ENV_END) {
-        // Some environments are not indented
-        if no_indent_envs_end.iter().any(|r| line.contains(r)) {
-            return 0;
+    let begins = pattern.contains_env_begin && line.contains(ENV_BEGIN);
+    let ends = pattern.contains_env_end && line.contains(ENV_END);
+    let closing = if ends && !environments.no_indent.ends_on(line) {
+        1 + i8::from(environments.lists.ends_on(line))
+    } else {
+        0
+    };
+    let change = if begins {
+        if environments.no_indent.begins_on(line) {
+            0
+        } else {
+            1 + i8::from(environments.lists.begins_on(line))
         }
-        // List environments get double indents for indenting items
-        for r in lists_end {
-            if line.contains(r) {
-                return 2;
-            }
-        }
-        // Other environments get single indents
-        back = 1;
-    } else if pattern.contains_item && line.contains(ITEM) {
-        // Deindent items to make the rest of item environment appear indented
-        back += 1;
-    }
-
-    back
+    } else {
+        -closing
+    };
+    let dedent = if previous == 0 {
+        0
+    } else if ends {
+        closing
+    } else {
+        i8::from(pattern.contains_item && line.contains(ITEM))
+    };
+    (change, dedent)
 }
 
 /// Calculate delimiter-based indent and dedent together for performance
@@ -125,36 +110,6 @@ fn get_diff_back_delim(line: &str) -> (i8, i8) {
         back = max(diff, back);
     }
     (-diff, back)
-}
-
-/// Calculate indentation properties of the current line
-#[allow(clippy::too_many_arguments)]
-fn get_indent(
-    line: &str,
-    prev_indent: &Indent,
-    pattern: &Pattern,
-    state: &State,
-    lists_begin: &[String],
-    lists_end: &[String],
-    no_indent_envs_begin: &[String],
-    no_indent_envs_end: &[String],
-) -> Indent {
-    let mut diff = get_diff(
-        line,
-        pattern,
-        lists_begin,
-        lists_end,
-        no_indent_envs_begin,
-        no_indent_envs_end,
-    );
-    let mut back =
-        get_back(line, pattern, state, lists_end, no_indent_envs_end);
-    let diff_back_delim = get_diff_back_delim(line);
-    diff += diff_back_delim.0;
-    back += diff_back_delim.1;
-    let actual = prev_indent.actual + diff;
-    let visual = prev_indent.actual - back;
-    Indent { actual, visual }
 }
 
 /// Calculates the indent for `line` based on its contents.
@@ -181,14 +136,16 @@ pub fn calculate_indent(
         file,
         args,
         pattern,
-        lists_begin,
-        lists_end,
-        no_indent_envs_begin,
-        no_indent_envs_end,
+        &IndentEnvironments {
+            lists: EnvironmentMatcher::from_markers(lists_begin, lists_end),
+            no_indent: EnvironmentMatcher::from_markers(
+                no_indent_envs_begin,
+                no_indent_envs_end,
+            ),
+        },
     )
 }
 
-#[allow(clippy::too_many_arguments)]
 pub(crate) fn calculate_line_indent(
     line: Line<'_>,
     state: &mut State,
@@ -196,21 +153,17 @@ pub(crate) fn calculate_line_indent(
     file: &Path,
     args: &Args,
     pattern: &Pattern,
-    lists_begin: &[String],
-    lists_end: &[String],
-    no_indent_envs_begin: &[String],
-    no_indent_envs_end: &[String],
+    environments: &IndentEnvironments<impl AsRef<[String]>>,
 ) -> Indent {
-    let mut indent = get_indent(
-        line.code(),
-        &state.indent,
-        pattern,
-        state,
-        lists_begin,
-        lists_end,
-        no_indent_envs_begin,
-        no_indent_envs_end,
-    );
+    let code = line.code();
+    let previous = state.indent.actual;
+    let (change, dedent) =
+        environment_indent(code, pattern, previous, environments);
+    let (delimiter_change, delimiter_dedent) = get_diff_back_delim(code);
+    let mut indent = Indent {
+        actual: previous + (change + delimiter_change),
+        visual: previous - (dedent + delimiter_dedent),
+    };
 
     // Record the indent to the logs.
     if args.verbosity == LevelFilter::Trace {
