@@ -1,7 +1,7 @@
 //! Utilities for indenting source lines
 
 use crate::args::Args;
-use crate::comments::{find_comment_index, remove_comment};
+use crate::comments::Line;
 use crate::format::{Pattern, State};
 use crate::logging::{record_line_log, Log};
 use crate::regexes::{ENV_BEGIN, ENV_END, ITEM, VERBS};
@@ -174,12 +174,35 @@ pub fn calculate_indent(
     no_indent_envs_begin: &[String],
     no_indent_envs_end: &[String],
 ) -> Indent {
-    // Calculate the new indent by first removing the comment from the line
-    // (if there is one) to ignore diffs from characters in there.
-    let comment_index = find_comment_index(line, pattern);
-    let line_strip = remove_comment(line, comment_index);
+    calculate_line_indent(
+        Line::new(line, pattern),
+        state,
+        logs,
+        file,
+        args,
+        pattern,
+        lists_begin,
+        lists_end,
+        no_indent_envs_begin,
+        no_indent_envs_end,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn calculate_line_indent(
+    line: Line<'_>,
+    state: &mut State,
+    logs: &mut Vec<Log>,
+    file: &Path,
+    args: &Args,
+    pattern: &Pattern,
+    lists_begin: &[String],
+    lists_end: &[String],
+    no_indent_envs_begin: &[String],
+    no_indent_envs_end: &[String],
+) -> Indent {
     let mut indent = get_indent(
-        line_strip,
+        line.code(),
         &state.indent,
         pattern,
         state,
@@ -197,7 +220,7 @@ pub fn calculate_indent(
             file,
             state.linum_new,
             state.linum_old,
-            line,
+            line.text,
             &format!(
                 "Indent: actual = {}, visual = {}:",
                 indent.actual, indent.visual
@@ -224,7 +247,7 @@ pub fn calculate_indent(
             file,
             state.linum_new,
             state.linum_old,
-            line,
+            line.text,
             "Indent is negative.",
         );
         indent.actual = indent.actual.max(0);

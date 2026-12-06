@@ -1,13 +1,15 @@
 //! Utilities for performing text substitutions
 
 use crate::args::Args;
-use crate::comments::find_comment_index;
+use crate::comments::Line;
 use crate::format::{Pattern, State};
 use crate::logging::{record_line_log, Log};
 use crate::regexes;
 use crate::LINE_END;
 use log::Level;
 use log::LevelFilter;
+use regex::Captures;
+use std::ops::Range;
 use std::path::Path;
 
 /// Remove multiple line breaks
@@ -40,49 +42,28 @@ pub fn remove_trailing_blank_lines(text: &str) -> String {
     new_text
 }
 
-/// Check if line contains content which be split onto a new line
-///
-/// # Panics
-///
-/// This function should not panic as we already check for a regex match
-/// before finding the match index and unwrapping.
+/// Check if a command should be split onto a new line.
 #[must_use]
 pub fn needs_split(line: &str, pattern: &Pattern) -> bool {
+    find_line_split(Line::new(line, pattern), pattern).is_some()
+}
+
+pub(crate) fn find_line_split<'a>(
+    line: Line<'a>,
+    pattern: &Pattern,
+) -> Option<Captures<'a>> {
     // Don't split anything if the line contains a \verb|...|
-    if pattern.contains_verb && regexes::VERBS.iter().any(|x| line.contains(x))
+    if !pattern.contains_splitting
+        || (pattern.contains_verb
+            && regexes::VERBS.iter().any(|x| line.text.contains(x)))
     {
-        return false;
+        return None;
     }
 
-    // Check if we should format this line and if we've matched an environment.
-    let contains_splittable_env = pattern.contains_splitting
-        && regexes::RE_SPLITTING_SHARED_LINE.is_match(line);
-
-    // If we're not ignoring and we've matched an environment ...
-    if contains_splittable_env {
-        // ... return `true` if the comment index is `None`
-        // (which implies the split point must be in text), otherwise
-        // compare the index of the comment with the split point.
-        find_comment_index(line, pattern).is_none_or(|comment_index| {
-            if regexes::RE_SPLITTING_SHARED_LINE_CAPTURE
-                .captures(line)
-                .unwrap() // Matched split point so no panic.
-                .get(2)
-                .unwrap() // Regex has 4 groups so index 2 is in bounds.
-                .start()
-                > comment_index
-            {
-                // If split point is past the comment index, don't split.
-                false
-            } else {
-                // Otherwise, split point is before comment and we do split.
-                true
-            }
-        })
-    } else {
-        // If ignoring or didn't match an environment, don't need a new line.
-        false
-    }
+    let captures =
+        regexes::RE_SPLITTING_SHARED_LINE_CAPTURE.captures(line.text)?;
+    let command = captures.get(2)?;
+    (command.start() <= line.code().len()).then_some(captures)
 }
 
 /// Ensure lines are split correctly.
@@ -105,8 +86,17 @@ pub fn split_line<'a>(
         .captures(line)
         .unwrap();
 
-    let (line, [prev, rest, _]) = captures.extract();
+    let [before, after] = split_ranges(&captures, state, file, args, logs);
+    (&line[before], &line[after])
+}
 
+pub(crate) fn split_ranges(
+    captures: &Captures<'_>,
+    state: &State,
+    file: &Path,
+    args: &Args,
+    logs: &mut Vec<Log>,
+) -> [Range<usize>; 2] {
     if args.verbosity == LevelFilter::Trace {
         record_line_log(
             logs,
@@ -114,9 +104,12 @@ pub fn split_line<'a>(
             file,
             state.linum_new,
             state.linum_old,
-            line,
+            &captures[0],
             "Placing environment on new line.",
         );
     }
-    (prev, rest)
+    [
+        captures.get(1).unwrap().range(),
+        captures.get(2).unwrap().range(),
+    ]
 }

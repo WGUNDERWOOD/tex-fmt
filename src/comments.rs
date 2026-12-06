@@ -1,21 +1,57 @@
 //! Utilities for finding, extracting and removing LaTeX comments
 
 use crate::format::Pattern;
+use std::ops::Range;
+
+/// A line with the boundary between its code and its comment.
+#[derive(Clone, Copy)]
+pub(crate) struct Line<'a> {
+    pub(crate) text: &'a str,
+    code_len: usize,
+}
+
+impl<'a> Line<'a> {
+    pub(crate) fn new(text: &'a str, pattern: &Pattern) -> Self {
+        Self {
+            text,
+            code_len: find_comment_index(text, pattern).unwrap_or(text.len()),
+        }
+    }
+
+    pub(crate) fn code(self) -> &'a str {
+        &self.text[..self.code_len]
+    }
+
+    pub(crate) fn comment_index(self) -> Option<usize> {
+        (self.code_len < self.text.len()).then_some(self.code_len)
+    }
+
+    pub(crate) fn slice(self, range: Range<usize>) -> Self {
+        let code_end = if range.contains(&self.code_len) {
+            self.code_len
+        } else {
+            range.end
+        };
+        let code_len = code_end - range.start;
+        Self {
+            text: &self.text[range],
+            code_len,
+        }
+    }
+}
 
 /// Find the location where a comment begins in a line
 #[must_use]
 pub fn find_comment_index(line: &str, pattern: &Pattern) -> Option<usize> {
     // Often there is no '%' so check this first
-    if pattern.contains_comment {
-        let mut prev_c = ' ';
-        for (i, c) in line.char_indices() {
-            if c == '%' && prev_c != '\\' {
-                return Some(i);
-            }
-            prev_c = c;
-        }
+    if !pattern.contains_comment {
+        return None;
     }
-    None
+
+    let bytes = line.as_bytes();
+    line.match_indices('%')
+        .map(|(index, _)| index)
+        .find(|&index| index == 0 || bytes[index - 1] != b'\\')
 }
 
 /// Remove a comment from the end of a line

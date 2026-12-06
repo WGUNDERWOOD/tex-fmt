@@ -40,4 +40,11 @@ This line would usually be split at the special character part with a slash\ but
 % long lines with double brackets
 ((This line is too long because it has more than eighty characters inside it. Therefore it should be split. It also needs splitting onto multiple lines, and the middle lines should be doubly indented due to these brackets.))
 
+% The comment belongs to the environment fragment after splitting.
+  Uneven indentation and a long paragraph before an environment must still wrap as text across multiple lines. \begin{quote} % This comment should stay on the environment line.
+\end{quote}
+
+% Rebase the comment offset after trimming leading whitespace.
+                                                                café \% text % A long comment with enough words to wrap even after removing the existing indentation.
+
 \end{document}

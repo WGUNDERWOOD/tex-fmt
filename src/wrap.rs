@@ -1,7 +1,7 @@
 //! Utilities for wrapping long lines
 
 use crate::args::Args;
-use crate::comments::find_comment_index;
+use crate::comments::Line;
 use crate::format::{Pattern, State};
 use crate::logging::{record_line_log, Log};
 use crate::regexes::VERBS;
@@ -134,6 +134,28 @@ pub fn apply_wrap<'a>(
     logs: &mut Vec<Log>,
     pattern: &Pattern,
 ) -> Option<[&'a str; 3]> {
+    let (split_at, prefix) = wrap_line(
+        Line::new(line, pattern),
+        indent_length,
+        state,
+        file,
+        args,
+        logs,
+        pattern,
+    )?;
+    Some([&line[..split_at], prefix, &line[split_at..]])
+}
+
+/// Return the byte offset and generated prefix of the continuation.
+pub(crate) fn wrap_line(
+    line: Line<'_>,
+    indent_length: usize,
+    state: &State,
+    file: &Path,
+    args: &Args,
+    logs: &mut Vec<Log>,
+    pattern: &Pattern,
+) -> Option<(usize, &'static str)> {
     if args.verbosity == LevelFilter::Trace {
         record_line_log(
             logs,
@@ -141,12 +163,11 @@ pub fn apply_wrap<'a>(
             file,
             state.linum_new,
             state.linum_old,
-            line,
+            line.text,
             "Wrapping long line.",
         );
     }
-    let wrap_point = find_wrap_point(line, indent_length, args, pattern);
-    let comment_index = find_comment_index(line, pattern);
+    let wrap_point = find_wrap_point(line.text, indent_length, args, pattern);
 
     match wrap_point {
         Some(p) if p <= args.wraplen => {}
@@ -157,22 +178,18 @@ pub fn apply_wrap<'a>(
                 file,
                 state.linum_new,
                 state.linum_old,
-                line,
+                line.text,
                 "Line cannot be wrapped.",
             );
         }
     }
 
     wrap_point.map(|p| {
-        let this_line = &line[0..=p];
-        let next_line_start = comment_index.map_or("", |c| {
-            if p > c {
-                COMMENT_LINE_START
-            } else {
-                TEXT_LINE_START
-            }
-        });
-        let next_line = &line[p + 1..];
-        [this_line, next_line_start, next_line]
+        let prefix = if line.comment_index().is_some_and(|index| p > index) {
+            COMMENT_LINE_START
+        } else {
+            TEXT_LINE_START
+        };
+        (p + 1, prefix)
     })
 }

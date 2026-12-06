@@ -1,15 +1,16 @@
 //! Core methodology for formatting a file
 
 use crate::args::{Args, TabChar};
+use crate::comments::Line;
 use crate::ignore::{get_ignore, Ignore};
-use crate::indent::{apply_indent, calculate_indent, Indent};
+use crate::indent::{apply_indent, calculate_line_indent, Indent};
 use crate::logging::{record_file_log, Log};
 use crate::read::{read, read_stdin};
 use crate::regexes::{ENV_BEGIN, ENV_END, ITEM, RE_SPLITTING, VERBS};
 use crate::subs;
 use crate::table::{format_tables, is_inside_table, Table};
 use crate::verbatim::{get_verbatim, Verbatim};
-use crate::wrap::{apply_wrap, needs_wrap, COMMENT_LINE_START};
+use crate::wrap::{needs_wrap, wrap_line};
 use crate::write::process_output;
 use crate::LINE_END;
 use log::Level::{Info, Warn};
@@ -63,9 +64,13 @@ pub fn format_file(
 ) -> String {
     record_file_log(logs, Info, file, "Formatting started.");
 
-    // Clean the source file and zip its lines with line numbers
     let old_text = clean_text(old_text, args);
-    let mut old_lines = zip(1.., old_text.lines());
+    let mut old_lines =
+        zip(1.., old_text.lines()).map(|(linum_old, line)| PendingLine {
+            linum_old,
+            source: line,
+            prefix: "",
+        });
 
     // Initialise
     let mut state = State::new();
@@ -86,118 +91,87 @@ pub fn format_file(
     let no_indent_envs_begin = get_begins(&args.no_indent_envs);
     let no_indent_envs_end = get_ends(&args.no_indent_envs);
 
-    loop {
-        if let Some(pending) = queue.pop() {
-            let text = pending.text();
-            let mut line = text.as_ref();
+    while let Some(pending) = queue.pop().or_else(|| old_lines.next()) {
+        let text = pending.text();
+        let text = text.as_ref();
+        let pattern = Pattern::new(text);
+
+        let mut temp_state = state.clone();
+        temp_state.linum_old = pending.linum_old;
+
+        if set_ignore_and_report(
+            text,
+            &mut temp_state,
+            logs,
+            file,
+            &pattern,
+            &verbatims_begin,
+            &verbatims_end,
+        ) {
+            new_text.push_str(text);
+        } else {
+            let mut line = Line::new(text, &pattern);
             // Keep the end offset relative to the queued line after splitting.
-            let mut line_end = line.len();
+            let mut line_end = text.len();
 
-            // Read the patterns present on this line.
-            let pattern = Pattern::new(line);
+            if let Some(split) = subs::find_line_split(line, &pattern) {
+                let [before, after] =
+                    subs::split_ranges(&split, &temp_state, file, args, logs);
+                queue.push(pending.slice(after));
+                line_end = before.end;
+                line = line.slice(before);
+            }
 
-            // Temporary state for working on this line.
-            let mut temp_state = state.clone();
-
-            // Update the state with the line number from the queue.
-            temp_state.linum_old = pending.linum_old;
-
-            if set_ignore_and_report(
+            let indent = calculate_line_indent(
                 line,
                 &mut temp_state,
                 logs,
                 file,
+                args,
                 &pattern,
-                &verbatims_begin,
-                &verbatims_end,
-            ) {
-                new_text.push_str(line);
-            } else {
-                // Check if the line should be split because of a pattern
-                // that should begin on a new line.
-                if subs::needs_split(line, &pattern) {
-                    // Split the line into two...
-                    let (this_line, next_line) =
-                        subs::split_line(line, &temp_state, file, args, logs);
-                    // ... and queue the second part for formatting.
-                    let split_at = line_end - next_line.len();
-                    queue.push(pending.slice(split_at..line_end));
-                    line_end = split_at;
-                    line = this_line;
-                }
+                &lists_begin,
+                &lists_end,
+                &no_indent_envs_begin,
+                &no_indent_envs_end,
+            );
 
-                // Calculate the indent based on the current state
-                // and the patterns in the line.
-                let indent = calculate_indent(
-                    line,
-                    &mut temp_state,
-                    logs,
+            let indent_length = usize::try_from(
+                i16::from(indent.visual) * i16::from(args.tabsize),
+            )
+            .expect("Visual indent is non-negative.");
+
+            // Wrap the line before applying the indent, and loop back
+            // if the line needed wrapping.
+            let trimmed = line.text.trim_start();
+            if needs_wrap(trimmed, indent_length, args, &temp_state) {
+                let trim_start = line.text.len() - trimmed.len();
+                if let Some((offset, prefix)) = wrap_line(
+                    line.slice(trim_start..line.text.len()),
+                    indent_length,
+                    &temp_state,
                     file,
                     args,
+                    logs,
                     &pattern,
-                    &lists_begin,
-                    &lists_end,
-                    &no_indent_envs_begin,
-                    &no_indent_envs_end,
-                );
-
-                let indent_length = usize::try_from(
-                    i16::from(indent.visual) * i16::from(args.tabsize),
-                )
-                .expect("Visual indent is non-negative.");
-
-                // Wrap the line before applying the indent, and loop back
-                // if the line needed wrapping.
-                if needs_wrap(
-                    line.trim_start(),
-                    indent_length,
-                    args,
-                    &temp_state,
                 ) {
-                    let wrapped_lines = apply_wrap(
-                        line.trim_start(),
-                        indent_length,
-                        &temp_state,
-                        file,
-                        args,
-                        logs,
-                        &pattern,
-                    );
-                    if let Some([this_line, next_line_start, next_line]) =
-                        wrapped_lines
-                    {
-                        let split_at = line_end - next_line.len();
-                        let mut continuation =
-                            pending.slice(split_at..line_end);
-                        if !next_line_start.is_empty() {
-                            continuation.prefix = COMMENT_LINE_START;
-                        }
-                        let first =
-                            pending.slice(split_at - this_line.len()..split_at);
-                        queue.push(continuation);
-                        queue.push(first);
-                        continue;
-                    }
+                    let start = line_end - trimmed.len();
+                    let split_at = start + offset;
+                    queue.push(PendingLine {
+                        prefix,
+                        ..pending.slice(split_at..line_end)
+                    });
+                    queue.push(pending.slice(start..split_at));
+                    continue;
                 }
-
-                // Lastly, apply the indent if the line didn't need wrapping.
-                let indented = apply_indent(line, &indent, args, indent_char);
-                new_text.push_str(&indented);
             }
 
-            // Add line to new text
-            state = temp_state;
-            new_text.push_str(LINE_END);
-            state.linum_new += 1;
-        } else if let Some((linum_old, line)) = old_lines.next() {
-            queue.push(PendingLine {
-                linum_old,
-                source: line,
-                prefix: "",
-            });
-        } else {
-            break;
+            let indented = apply_indent(line.text, &indent, args, indent_char);
+            new_text.push_str(&indented);
         }
+
+        state = temp_state;
+        new_text.push_str(LINE_END);
+        state.linum_new += 1;
     }
 
     // Warn about indents not returning to zero
@@ -342,27 +316,14 @@ impl Pattern {
     /// Check if a string contains patterns
     #[must_use]
     pub fn new(s: &str) -> Self {
-        let contains_comment = s.contains('%');
-        let contains_verb = VERBS.iter().any(|x| s.contains(x));
-        // If splitting does not match, most patterns are not present
-        if RE_SPLITTING.is_match(s) {
-            Self {
-                contains_env_begin: s.contains(ENV_BEGIN),
-                contains_env_end: s.contains(ENV_END),
-                contains_item: s.contains(ITEM),
-                contains_splitting: true,
-                contains_comment,
-                contains_verb,
-            }
-        } else {
-            Self {
-                contains_env_begin: false,
-                contains_env_end: false,
-                contains_item: false,
-                contains_splitting: false,
-                contains_comment,
-                contains_verb,
-            }
+        let contains_splitting = RE_SPLITTING.is_match(s);
+        Self {
+            contains_env_begin: contains_splitting && s.contains(ENV_BEGIN),
+            contains_env_end: contains_splitting && s.contains(ENV_END),
+            contains_item: contains_splitting && s.contains(ITEM),
+            contains_splitting,
+            contains_comment: s.contains('%'),
+            contains_verb: VERBS.iter().any(|verb| s.contains(verb)),
         }
     }
 }
