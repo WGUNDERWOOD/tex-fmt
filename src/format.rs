@@ -3,7 +3,7 @@
 use crate::args::{Args, TabChar};
 use crate::comments::Line;
 use crate::ignore::{get_ignore, Ignore};
-use crate::indent::{apply_indent, calculate_line_indent, Indent};
+use crate::indent::{calculate_line_indent, Indent, OutputLine};
 use crate::logging::{record_file_log, Log};
 use crate::read::{read, read_stdin};
 use crate::regexes::{ENV_BEGIN, ENV_END, ITEM, RE_SPLITTING, VERBS};
@@ -79,8 +79,8 @@ pub fn format_file(
 
     // Select the character used for indentation.
     let indent_char = match args.tabchar {
-        TabChar::Tab => "\t",
-        TabChar::Space => " ",
+        TabChar::Tab => '\t',
+        TabChar::Space => ' ',
     };
 
     // Get special environments
@@ -99,7 +99,7 @@ pub fn format_file(
         let mut temp_state = state.clone();
         temp_state.linum_old = pending.linum_old;
 
-        if set_ignore_and_report(
+        let output = if set_ignore_and_report(
             text,
             &mut temp_state,
             logs,
@@ -108,7 +108,7 @@ pub fn format_file(
             &verbatims_begin,
             &verbatims_end,
         ) {
-            new_text.push_str(text);
+            OutputLine::unchanged(text)
         } else {
             let mut line = Line::new(text, &pattern);
             // Keep the end offset relative to the queued line after splitting.
@@ -165,12 +165,12 @@ pub fn format_file(
                 }
             }
 
-            let indented = apply_indent(line.text, &indent, args, indent_char);
-            new_text.push_str(&indented);
-        }
+            OutputLine::indented(line.text, trimmed, indent_length)
+        };
 
-        state = temp_state;
+        output.write_to(&mut new_text, indent_char);
         new_text.push_str(LINE_END);
+        state = temp_state;
         state.linum_new += 1;
     }
 

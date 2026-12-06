@@ -262,6 +262,47 @@ pub(crate) fn calculate_line_indent(
     indent
 }
 
+/// A finished line and the indentation to write before its text.
+pub(crate) struct OutputLine<'a> {
+    text: &'a str,
+    indent_chars: usize,
+}
+
+impl<'a> OutputLine<'a> {
+    pub(crate) const fn unchanged(text: &'a str) -> Self {
+        Self {
+            text,
+            indent_chars: 0,
+        }
+    }
+
+    /// Use `trimmed` from the width check to decide whether to replace the indent.
+    pub(crate) fn indented(
+        text: &'a str,
+        trimmed: &'a str,
+        indent_chars: usize,
+    ) -> Self {
+        if trimmed.is_empty() {
+            return Self::unchanged(trimmed);
+        }
+
+        let leading = &text[..text.len() - trimmed.len()];
+        if leading.chars().count() == indent_chars {
+            Self::unchanged(text)
+        } else {
+            Self {
+                text: trimmed,
+                indent_chars,
+            }
+        }
+    }
+
+    pub(crate) fn write_to(self, output: &mut String, indent_char: char) {
+        output.extend(std::iter::repeat_n(indent_char, self.indent_chars));
+        output.push_str(self.text);
+    }
+}
+
 /// Apply the given indentation to a line
 #[must_use]
 pub fn apply_indent(
@@ -270,29 +311,16 @@ pub fn apply_indent(
     args: &Args,
     indent_char: &str,
 ) -> String {
-    let first_non_whitespace = line.chars().position(|c| !c.is_whitespace());
-
-    // If line is blank, return an empty line
-    if first_non_whitespace.is_none() {
-        return String::new();
-    }
-
-    // If line is correctly indented, return it directly
     #[allow(clippy::cast_sign_loss)]
-    let n_indent_chars =
+    let indent_chars =
         (i16::from(indent.visual) * i16::from(args.tabsize)) as usize;
-    if first_non_whitespace == Some(n_indent_chars) {
-        return line.into();
-    }
+    let line = OutputLine::indented(line, line.trim_start(), indent_chars);
 
-    // Otherwise, allocate enough memory to fit line with the added
-    // indentation and insert the appropriate string slices
-    let trimmed_line = line.trim_start();
     let mut new_line =
-        String::with_capacity(trimmed_line.len() + n_indent_chars);
-    for idx in 0..n_indent_chars {
+        String::with_capacity(line.text.len() + line.indent_chars);
+    for idx in 0..line.indent_chars {
         new_line.insert_str(idx, indent_char);
     }
-    new_line.insert_str(n_indent_chars, trimmed_line);
+    new_line.insert_str(line.indent_chars, line.text);
     new_line
 }
