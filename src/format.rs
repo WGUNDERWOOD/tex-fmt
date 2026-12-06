@@ -9,12 +9,45 @@ use crate::regexes::{ENV_BEGIN, ENV_END, ITEM, RE_SPLITTING, VERBS};
 use crate::subs;
 use crate::table::{format_tables, is_inside_table, Table};
 use crate::verbatim::{get_verbatim, Verbatim};
-use crate::wrap::{apply_wrap, needs_wrap};
+use crate::wrap::{apply_wrap, needs_wrap, COMMENT_LINE_START};
 use crate::write::process_output;
 use crate::LINE_END;
 use log::Level::{Info, Warn};
+use std::borrow::Cow;
 use std::iter::zip;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
+
+/// A slice of the cleaned source waiting to be formatted.
+struct PendingLine<'a> {
+    linum_old: usize,
+    source: &'a str,
+    prefix: &'static str,
+}
+
+impl<'a> PendingLine<'a> {
+    fn text(&self) -> Cow<'a, str> {
+        if self.prefix.is_empty() {
+            Cow::Borrowed(self.source)
+        } else {
+            Cow::Owned([self.prefix, self.source].concat())
+        }
+    }
+
+    /// Take a byte range relative to the line including its generated prefix.
+    fn slice(&self, range: Range<usize>) -> Self {
+        let prefix_len = self.prefix.len();
+        let prefix_start = range.start.min(prefix_len);
+        let prefix_end = range.end.min(prefix_len);
+        let source_start = range.start.saturating_sub(prefix_len);
+        let source_end = range.end.saturating_sub(prefix_len);
+        Self {
+            linum_old: self.linum_old,
+            source: &self.source[source_start..source_end],
+            prefix: &self.prefix[prefix_start..prefix_end],
+        }
+    }
+}
 
 /// Central function to format a file
 ///
@@ -36,7 +69,7 @@ pub fn format_file(
 
     // Initialise
     let mut state = State::new();
-    let mut queue: Vec<(usize, String)> = vec![];
+    let mut queue: Vec<PendingLine<'_>> = vec![];
     let mut new_text = String::with_capacity(2 * old_text.len());
 
     // Select the character used for indentation.
@@ -54,19 +87,23 @@ pub fn format_file(
     let no_indent_envs_end = get_ends(&args.no_indent_envs);
 
     loop {
-        if let Some((linum_old, mut line)) = queue.pop() {
+        if let Some(pending) = queue.pop() {
+            let text = pending.text();
+            let mut line = text.as_ref();
+            // Keep the end offset relative to the queued line after splitting.
+            let mut line_end = line.len();
+
             // Read the patterns present on this line.
-            let pattern = Pattern::new(&line);
+            let pattern = Pattern::new(line);
 
             // Temporary state for working on this line.
             let mut temp_state = state.clone();
 
             // Update the state with the line number from the queue.
-            temp_state.linum_old = linum_old;
+            temp_state.linum_old = pending.linum_old;
 
-            // If the line should not be ignored...
-            if !set_ignore_and_report(
-                &line,
+            if set_ignore_and_report(
+                line,
                 &mut temp_state,
                 logs,
                 file,
@@ -74,21 +111,25 @@ pub fn format_file(
                 &verbatims_begin,
                 &verbatims_end,
             ) {
+                new_text.push_str(line);
+            } else {
                 // Check if the line should be split because of a pattern
                 // that should begin on a new line.
-                if subs::needs_split(&line, &pattern) {
+                if subs::needs_split(line, &pattern) {
                     // Split the line into two...
                     let (this_line, next_line) =
-                        subs::split_line(&line, &temp_state, file, args, logs);
+                        subs::split_line(line, &temp_state, file, args, logs);
                     // ... and queue the second part for formatting.
-                    queue.push((linum_old, next_line.to_string()));
-                    line = this_line.to_string();
+                    let split_at = line_end - next_line.len();
+                    queue.push(pending.slice(split_at..line_end));
+                    line_end = split_at;
+                    line = this_line;
                 }
 
                 // Calculate the indent based on the current state
                 // and the patterns in the line.
                 let indent = calculate_indent(
-                    &line,
+                    line,
                     &mut temp_state,
                     logs,
                     file,
@@ -125,26 +166,35 @@ pub fn format_file(
                     if let Some([this_line, next_line_start, next_line]) =
                         wrapped_lines
                     {
-                        queue.push((
-                            linum_old,
-                            [next_line_start, next_line].concat(),
-                        ));
-                        queue.push((linum_old, this_line.to_string()));
+                        let split_at = line_end - next_line.len();
+                        let mut continuation =
+                            pending.slice(split_at..line_end);
+                        if !next_line_start.is_empty() {
+                            continuation.prefix = COMMENT_LINE_START;
+                        }
+                        let first =
+                            pending.slice(split_at - this_line.len()..split_at);
+                        queue.push(continuation);
+                        queue.push(first);
                         continue;
                     }
                 }
 
                 // Lastly, apply the indent if the line didn't need wrapping.
-                line = apply_indent(&line, &indent, args, indent_char);
+                let indented = apply_indent(line, &indent, args, indent_char);
+                new_text.push_str(&indented);
             }
 
             // Add line to new text
             state = temp_state;
-            new_text.push_str(&line);
             new_text.push_str(LINE_END);
             state.linum_new += 1;
         } else if let Some((linum_old, line)) = old_lines.next() {
-            queue.push((linum_old, line.to_string()));
+            queue.push(PendingLine {
+                linum_old,
+                source: line,
+                prefix: "",
+            });
         } else {
             break;
         }
