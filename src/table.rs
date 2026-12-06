@@ -48,78 +48,59 @@ fn add_line_breaks(text: &str) -> (String, bool) {
     (new_text, finished)
 }
 
-// Get the starting positions of all delims
-fn get_positions(text: &str) -> Vec<Vec<usize>> {
-    text.lines()
-        .map(|l| {
-            let mut prev = None;
-            l.char_indices()
-                .filter_map(|(i, c)| {
-                    let is_match = c == '&' && prev != Some('\\');
-                    prev = Some(c);
-                    if is_match {
-                        Some(i)
-                    } else {
-                        None
-                    }
-                })
-                .collect()
+struct Row<'a> {
+    text: &'a str,
+    separators: Vec<usize>,
+}
+
+impl<'a> Row<'a> {
+    fn new(text: &'a str) -> Self {
+        let bytes = text.as_bytes();
+        let separators = text
+            .match_indices('&')
+            .map(|(index, _)| index)
+            .filter(|&index| index == 0 || bytes[index - 1] != b'\\')
+            .collect();
+        Self { text, separators }
+    }
+
+    /// Yield the cells that end in an alignment separator.
+    fn cells(&self) -> impl Iterator<Item = &'a str> + '_ {
+        self.separators.iter().scan(0, move |start, &end| {
+            let cell = &self.text[*start..end];
+            *start = end + 1;
+            Some(cell)
         })
-        .collect()
+    }
 }
 
-// Find the desired new positions of the delims
-fn get_new_positions(positions: &[Vec<usize>]) -> Vec<Vec<usize>> {
-    let n_delims = positions.iter().map(std::vec::Vec::len).max().unwrap();
-    let mut new_positions = positions.to_owned();
-    for j in 0..n_delims {
-        let positions: Vec<Option<usize>> =
-            new_positions.iter().map(|l| l.get(j).copied()).collect();
-        let new_position: usize = positions.iter().max().unwrap().unwrap();
-        for line in &mut new_positions {
-            let n_delims_line = line.len();
-            if n_delims_line > j {
-                let offset = new_position - line[j];
-                for pos in line.iter_mut().skip(j) {
-                    *pos += offset;
-                }
-            }
+fn align_rows(text: &str) -> String {
+    let rows: Vec<_> = text.lines().map(Row::new).collect();
+    let columns = rows
+        .iter()
+        .map(|row| row.separators.len())
+        .max()
+        .unwrap_or(0);
+    let mut widths = vec![0; columns];
+    for row in &rows {
+        for (cell, width) in row.cells().zip(&mut widths) {
+            *width = (*width).max(cell.len());
         }
     }
-    new_positions
-}
 
-// Calculate the cumulative offsets needed
-fn get_offsets(
-    positions: &[Vec<usize>],
-    new_positions: &[Vec<usize>],
-) -> Vec<Vec<usize>> {
-    let mut offsets = vec![];
-    for l in 0..positions.len() {
-        let mut prev_offset = 0;
-        let mut offset = vec![];
-        for j in 0..positions[l].len() {
-            offset.push(new_positions[l][j] - positions[l][j] - prev_offset);
-            prev_offset = new_positions[l][j] - positions[l][j];
+    let mut output = String::with_capacity(text.len());
+    for row in rows {
+        for (cell, width) in row.cells().zip(&widths) {
+            output.push_str(cell);
+            output.extend(std::iter::repeat_n(' ', width - cell.len()));
+            output.push('&');
         }
-        offsets.push(offset);
-    }
-    offsets
-}
 
-// Use the offsets to format one line of the table
-fn format_table_line(line: &str, offsets_delims_row: &[usize]) -> String {
-    let mut new_line = String::new();
-    let mut j = 0;
-    for c in line.chars() {
-        if c == '&' {
-            let offset = offsets_delims_row.get(j).copied().unwrap_or(0);
-            new_line.extend(std::iter::repeat_n(' ', offset));
-            j += 1;
-        }
-        new_line.push(c);
+        let tail = row.separators.last().map_or(0, |index| index + 1);
+        output.push_str(&row.text[tail..]);
+        output.push_str(LINE_END);
     }
-    new_line
+    output
 }
 
 // Format a single table
@@ -137,16 +118,7 @@ fn format_table(text: &str) -> String {
         (clean_text, finished) = add_line_breaks(&clean_text);
     }
 
-    let positions = get_positions(&clean_text);
-    let new_positions = get_new_positions(&positions);
-    let offsets = get_offsets(&positions, &new_positions);
-    let mut new_text = String::new();
-    for (linum, line) in clean_text.lines().enumerate() {
-        let new_line = format_table_line(line, &offsets[linum]);
-        new_text.push_str(&new_line);
-        new_text.push_str(LINE_END);
-    }
-    new_text
+    align_rows(&clean_text)
 }
 
 fn contains_table_begin(line: &str) -> bool {
