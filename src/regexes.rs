@@ -55,6 +55,17 @@ pub static RE_TRAIL: LazyLock<Regex> =
 pub static RE_SPLITTING: LazyLock<RegexSet> =
     LazyLock::new(|| RegexSet::new(SPLITTING).unwrap());
 
+pub(crate) static RE_SPLITTING_COMMAND: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&SPLITTING_STRING).unwrap());
+
+pub(crate) static RE_PATTERN_COMMAND: LazyLock<Regex> = LazyLock::new(|| {
+    let [begin, end, _, section, chapter, part] = SPLITTING;
+    Regex::new(&format!(
+        r"(?:{begin}|{end}|\\item|{section}|{chapter}|{part}|\\(?:[vV]erb|mint|lstinline))"
+    ))
+    .unwrap()
+});
+
 // Matches splitting commands with non-whitespace characters before it.
 pub static RE_SPLITTING_SHARED_LINE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(

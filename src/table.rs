@@ -1,6 +1,6 @@
 //! Formatting tables
 
-use crate::comments::{may_contain_literal, Line};
+use crate::comments::{may_contain_literal, Source};
 use crate::format::{Pattern, State};
 use crate::regexes::{TABLES_BEGIN, TABLES_END};
 use crate::LINE_END;
@@ -146,12 +146,11 @@ fn find_table_positions(text: &str) -> Vec<(usize, usize)> {
     table_positions
 }
 
-fn mask_table_literals(mut text: &str) -> String {
+fn mask_table_literals(text: &str) -> String {
     let mut masked = String::with_capacity(text.len());
-    while !text.is_empty() {
-        let (line, _) = Line::source(text, true);
+    let mut source = Source::new(text);
+    while let Some((line, _)) = source.next(true) {
         masked.push_str(line.masked());
-        text = &text[line.text.len()..];
     }
     masked
 }

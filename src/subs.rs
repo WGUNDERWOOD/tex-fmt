@@ -8,16 +8,21 @@ use crate::regexes;
 use crate::LINE_END;
 use log::Level;
 use log::LevelFilter;
+use std::borrow::Cow;
 use std::ops::Range;
 use std::path::Path;
+use std::sync::LazyLock;
 
 /// Remove multiple line breaks
 #[must_use]
 pub fn remove_extra_newlines(text: &str) -> String {
-    let double_line_end = format!("{LINE_END}{LINE_END}");
-    regexes::RE_NEWLINES
-        .replace_all(text, double_line_end)
-        .into_owned()
+    collapse_newlines(text).into_owned()
+}
+
+pub(crate) fn collapse_newlines(text: &str) -> Cow<'_, str> {
+    static DOUBLE_LINE_END: LazyLock<String> =
+        LazyLock::new(|| LINE_END.repeat(2));
+    regexes::RE_NEWLINES.replace_all(text, DOUBLE_LINE_END.as_str())
 }
 
 /// Replace tabs with spaces
@@ -28,9 +33,6 @@ pub fn remove_tabs(text: &str, args: &Args) -> String {
 }
 
 pub(crate) fn remove_tabs_outside_literals(text: &str, args: &Args) -> String {
-    if !text.contains('\t') {
-        return text.to_owned();
-    }
     let spaces = " ".repeat(usize::from(args.tabsize));
     let mut output = String::with_capacity(text.len());
     for text in text.split_inclusive('\n') {
@@ -38,30 +40,42 @@ pub(crate) fn remove_tabs_outside_literals(text: &str, args: &Args) -> String {
             output.push_str(text);
             continue;
         }
-        let line = Line::new(text, &Pattern::new(text));
         let mut start = 0;
-        for span in line.literals {
-            output.push_str(&text[start..span.start].replace('\t', &spaces));
+        for span in Line::literal_spans(text) {
+            push_expanded_tabs(&mut output, &text[start..span.start], &spaces);
             output.push_str(&text[span.clone()]);
             start = span.end;
         }
-        output.push_str(&text[start..].replace('\t', &spaces));
+        push_expanded_tabs(&mut output, &text[start..], &spaces);
     }
     output
+}
+
+fn push_expanded_tabs(output: &mut String, text: &str, spaces: &str) {
+    let mut parts = text.split('\t');
+    output.push_str(parts.next().unwrap_or_default());
+    for part in parts {
+        output.push_str(spaces);
+        output.push_str(part);
+    }
 }
 
 /// Remove trailing spaces from line endings
 #[must_use]
 pub fn remove_trailing_spaces(text: &str) -> String {
-    regexes::RE_TRAIL.replace_all(text, LINE_END).into_owned()
+    strip_trailing_spaces(text).into_owned()
+}
+
+pub(crate) fn strip_trailing_spaces(text: &str) -> Cow<'_, str> {
+    regexes::RE_TRAIL.replace_all(text, LINE_END)
 }
 
 /// Remove trailing blank lines from file
 #[must_use]
 pub fn remove_trailing_blank_lines(text: &str) -> String {
-    let mut new_text = text.trim_end().to_string();
-    new_text.push_str(LINE_END);
-    new_text
+    let mut text = text.trim_end().to_owned();
+    text.push_str(LINE_END);
+    text
 }
 
 /// Check if a command should be split onto a new line.
@@ -79,10 +93,17 @@ pub(crate) fn find_line_split(
     }
 
     let masked = line.masked();
-    let captures =
-        regexes::RE_SPLITTING_SHARED_LINE_CAPTURE.captures(masked)?;
-    let before = captures.get(1)?.range();
-    let after = captures.get(2)?.range();
+    let [before, after] = if masked.contains('\n') {
+        let captures =
+            regexes::RE_SPLITTING_SHARED_LINE_CAPTURE.captures(masked)?;
+        [captures.get(1)?.range(), captures.get(2)?.range()]
+    } else {
+        let trimmed = masked.trim_start();
+        let start = masked.len() - trimmed.len();
+        let command = regexes::RE_SPLITTING_COMMAND
+            .find_at(masked, start + trimmed.chars().next()?.len_utf8())?;
+        [start..command.start(), command.start()..masked.len()]
+    };
     (after.start <= line.code_len()).then_some([before, after])
 }
 

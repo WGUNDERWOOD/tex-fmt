@@ -1,7 +1,9 @@
 //! Recognising comments and literal inline arguments.
 
 use crate::format::Pattern;
+use regex::bytes::Regex;
 use std::ops::Range;
+use std::sync::LazyLock;
 
 /// A line with the locations of its literal arguments and trailing comment.
 pub(crate) struct Line<'a> {
@@ -40,7 +42,7 @@ impl<'a> Line<'a> {
             return line;
         }
         let mut line =
-            Self::scan(text, text.len(), pattern.contains_comment, false);
+            Self::scan(text, text.len(), pattern.contains_comment, None);
         line.mask_literals();
         line
     }
@@ -63,24 +65,11 @@ impl<'a> Line<'a> {
         );
     }
 
-    /// Read one physical line, extending it through any multiline literals.
-    pub(crate) fn source(text: &'a str, allow_literals: bool) -> (Self, bool) {
-        let first_end = text.find('\n').map_or(text.len(), |index| index + 1);
-        let first_line = &text[..first_end];
-        if !allow_literals || !may_contain_literal(first_line) {
-            return (Self::plain(first_line), false);
-        }
-        let mut line = Self::scan(text, first_end, true, true);
-        let protected = line.incomplete || line.text.len() > first_end;
-        line.mask_literals();
-        (line, protected)
-    }
-
     fn scan(
         text: &'a str,
         mut line_end: usize,
         comments: bool,
-        multiline: bool,
+        mut paragraph: Option<&mut Paragraph>,
     ) -> Self {
         let mut line = Self::plain(text);
         let mut pos = 0;
@@ -118,13 +107,10 @@ impl<'a> Line<'a> {
             let end = literal_end(name, &text[pos..line_end])
                 .map(|suffix| line_end - suffix.len())
                 .or_else(|| {
-                    if multiline && name == "Verb" {
-                        let limit = paragraph_end(text, line_end);
-                        literal_end(name, &text[pos..limit])
-                            .map(|suffix| limit - suffix.len())
-                    } else {
-                        None
+                    if name != "Verb" {
+                        return None;
                     }
+                    paragraph.as_deref_mut()?.verb_end(text, pos, line_end)
                 });
             let Some(end) = end else {
                 line.incomplete = true;
@@ -149,6 +135,13 @@ impl<'a> Line<'a> {
 
     pub(crate) fn comment_index(&self) -> Option<usize> {
         self.comment
+    }
+
+    pub(crate) fn literal_spans(text: &'a str) -> Vec<Range<usize>> {
+        if !may_contain_literal(text) {
+            return Vec::new();
+        }
+        Self::scan(text, text.len(), true, None).literals
     }
 
     /// Preserve byte positions while hiding literal syntax from formatting rules.
@@ -178,10 +171,130 @@ impl<'a> Line<'a> {
     }
 }
 
+/// Read source lines, caching the paragraph boundary for multiline literals.
+pub(crate) struct Source<'a> {
+    rest: &'a str,
+    paragraph: Paragraph,
+}
+
+impl<'a> Source<'a> {
+    pub(crate) fn new(text: &'a str) -> Self {
+        Self {
+            rest: text,
+            paragraph: Paragraph::default(),
+        }
+    }
+
+    /// Skip lines that cannot contain literals or change the verbatim state.
+    pub(crate) fn next_relevant(
+        &mut self,
+        allow_literals: bool,
+    ) -> Option<(Line<'a>, bool)> {
+        static SOURCE_COMMAND: LazyLock<Regex> = LazyLock::new(|| {
+            Regex::new(r"\\(?:begin\{|end\{|[vV]erb|mint|lstinline)").unwrap()
+        });
+        let command = SOURCE_COMMAND.find(self.rest.as_bytes())?;
+        let start = self.rest[..command.start()]
+            .rfind('\n')
+            .map_or(0, |index| index + 1);
+        self.rest = &self.rest[start..];
+        self.paragraph.advance(start);
+        self.next(allow_literals)
+    }
+
+    pub(crate) fn next(
+        &mut self,
+        allow_literals: bool,
+    ) -> Option<(Line<'a>, bool)> {
+        if self.rest.is_empty() {
+            return None;
+        }
+        let first_end = self
+            .rest
+            .find('\n')
+            .map_or(self.rest.len(), |index| index + 1);
+        let first_line = &self.rest[..first_end];
+        let line = if allow_literals && may_contain_literal(first_line) {
+            let mut line = Line::scan(
+                self.rest,
+                first_end,
+                true,
+                Some(&mut self.paragraph),
+            );
+            line.mask_literals();
+            line
+        } else {
+            Line::plain(first_line)
+        };
+        let len = line.text.len();
+        self.rest = &self.rest[len..];
+        self.paragraph.advance(len);
+        let protected = line.incomplete || len > first_end;
+        Some((line, protected))
+    }
+}
+
+#[derive(Default)]
+struct Paragraph {
+    end: usize,
+    last_brace: Option<usize>,
+    last_bracket: Option<usize>,
+}
+
+impl Paragraph {
+    fn advance(&mut self, len: usize) {
+        if self.end == 0 {
+            return;
+        }
+        self.end = self.end.saturating_sub(len);
+        for offset in [&mut self.last_brace, &mut self.last_bracket]
+            .into_iter()
+            .flatten()
+        {
+            *offset = offset.saturating_sub(len);
+        }
+    }
+
+    fn verb_end(
+        &mut self,
+        text: &str,
+        start: usize,
+        line_end: usize,
+    ) -> Option<usize> {
+        if self.end < line_end {
+            *self = Self {
+                end: paragraph_end(text, line_end),
+                ..Self::default()
+            };
+        }
+        let paragraph = &text[..self.end];
+        let rest = &paragraph[start..];
+        let argument = rest
+            .strip_prefix('*')
+            .unwrap_or(rest)
+            .trim_start_matches([' ', '\t']);
+        let closer = match argument.as_bytes().first() {
+            Some(b'{') => Some(('}', &mut self.last_brace)),
+            Some(b'[') => Some((']', &mut self.last_bracket)),
+            _ => None,
+        };
+        if let Some((close, last_close)) = closer {
+            let last_close = last_close.get_or_insert_with(|| {
+                paragraph.rfind(close).map_or(0, |index| index + 1)
+            });
+            if *last_close <= start {
+                return None;
+            }
+        }
+        literal_end("Verb", rest).map(|suffix| self.end - suffix.len())
+    }
+}
+
 pub(crate) fn may_contain_literal(text: &str) -> bool {
-    ["\\verb", "\\Verb", "\\mint", "\\lstinline"]
-        .iter()
-        .any(|name| text.contains(name))
+    static LITERAL_COMMAND: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"\\(?:verb|Verb|mint|lstinline)").unwrap()
+    });
+    LITERAL_COMMAND.is_match(text.as_bytes())
 }
 
 fn paragraph_end(text: &str, first_end: usize) -> usize {

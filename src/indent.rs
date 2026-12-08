@@ -11,11 +11,6 @@ use log::Level;
 use log::LevelFilter;
 use std::path::Path;
 
-/// Opening delimiters
-const OPENS: [char; 3] = ['{', '(', '['];
-/// Closing delimiters
-const CLOSES: [char; 3] = ['}', ')', ']'];
-
 /// Information on the indentation state of a line
 #[derive(Debug, Clone)]
 pub struct Indent {
@@ -100,9 +95,12 @@ fn environment_indent(
 fn get_diff_back_delim(line: &str) -> (i8, i8) {
     let mut diff: i8 = 0;
     let mut back: i8 = 0;
-    for c in line.chars() {
-        diff -= i8::from(OPENS.contains(&c));
-        diff += i8::from(CLOSES.contains(&c));
+    for byte in line.bytes() {
+        diff += match byte {
+            b'{' | b'(' | b'[' => -1,
+            b'}' | b')' | b']' => 1,
+            _ => continue,
+        };
         back = max(diff, back);
     }
     (-diff, back)

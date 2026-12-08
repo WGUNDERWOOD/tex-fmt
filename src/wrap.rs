@@ -22,6 +22,7 @@ pub fn needs_wrap(
     state: &State,
 ) -> bool {
     args.wrap
+        && (line.len() + indent_length > args.wraplen)
         && (line.chars().count() + indent_length > args.wraplen)
         && !(state.table.visual && args.format_tables)
 }
@@ -38,6 +39,26 @@ fn find_wrap_point(
         return None;
     }
     let wrap_boundary = args.wrapmin - indent_length;
+    let text = &line.text[trim_start..];
+
+    if line.literals.is_empty() && args.wrap_chars == [' '] && text.is_ascii() {
+        // Leading comment markers and spaces are too short to wrap on their own.
+        let content = text.find(|c| c != ' ' && c != '%')?;
+        let limit = text.len() - 1;
+        let boundary = wrap_boundary.min(limit).max(content + 1);
+        let can_wrap = |index| text.as_bytes()[index - 1] != b'\\';
+        return text[content + 1..boundary]
+            .rmatch_indices(' ')
+            .map(|(index, _)| content + 1 + index)
+            .find(|&index| can_wrap(index))
+            .or_else(|| {
+                text[boundary.min(limit)..limit]
+                    .match_indices(' ')
+                    .map(|(index, _)| boundary.min(limit) + index)
+                    .find(|&index| can_wrap(index))
+            })
+            .map(|index| index + 1);
+    }
 
     let mut literals = line.literals.iter().peekable();
     let mut after_non_percent =
@@ -45,7 +66,6 @@ fn find_wrap_point(
     let mut wrap_point = None;
     let mut prev_c = None;
 
-    let text = &line.text[trim_start..];
     for (i_char, (i_byte, c)) in text.char_indices().enumerate() {
         if i_char >= wrap_boundary && wrap_point.is_some() {
             break;

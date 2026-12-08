@@ -1,7 +1,7 @@
 //! Core methodology for formatting a file
 
 use crate::args::{Args, TabChar};
-use crate::comments::{may_contain_literal, Line};
+use crate::comments::{may_contain_literal, Line, Source};
 use crate::environment::EnvironmentMatcher;
 use crate::ignore::{get_ignore, Ignore};
 use crate::indent::{
@@ -9,7 +9,7 @@ use crate::indent::{
 };
 use crate::logging::{record_file_log, record_line_log, Log};
 use crate::read::{read, read_stdin};
-use crate::regexes::{ENV_BEGIN, ENV_END, ITEM, RE_SPLITTING};
+use crate::regexes::{ENV_BEGIN, ENV_END, RE_PATTERN_COMMAND};
 use crate::subs;
 use crate::table::{format_tables, is_inside_table, Table};
 use crate::verbatim::{get_line_verbatim, Verbatim};
@@ -73,21 +73,24 @@ pub fn format_file(
     let (old_text, protected) = clean_source(old_text, args);
     let mut protected = protected.iter().peekable();
     let mut old_lines = zip(1.., old_text.lines()).map(|(linum_old, line)| {
-        let offset = line.as_ptr().addr() - old_text.as_ptr().addr();
-        while protected
-            .peek()
-            .is_some_and(|(start, masked)| start + masked.len() <= offset)
-        {
-            protected.next();
-        }
+        let mask = (|| {
+            protected.peek()?;
+            let offset = line.as_ptr().addr() - old_text.as_ptr().addr();
+            while protected
+                .peek()
+                .is_some_and(|(start, masked)| start + masked.len() <= offset)
+            {
+                protected.next();
+            }
+            let (start, masked) = protected.peek()?;
+            let start = offset.checked_sub(*start)?;
+            Some(&masked[start..start + line.len()])
+        })();
         PendingLine {
             linum_old,
             source: line,
             prefix: "",
-            protected: protected.peek().and_then(|(start, masked)| {
-                let start = offset.checked_sub(*start)?;
-                Some(&masked[start..start + line.len()])
-            }),
+            protected: mask,
         }
     });
 
@@ -235,8 +238,11 @@ pub fn format_file(
         if args.format_tables {
             new_text = format_tables(&new_text);
         }
-        new_text = subs::remove_trailing_spaces(&new_text);
-        new_text = subs::remove_trailing_blank_lines(&new_text);
+        if let Cow::Owned(trimmed) = subs::strip_trailing_spaces(&new_text) {
+            new_text = trimmed;
+        }
+        new_text.truncate(new_text.trim_end().len());
+        new_text.push_str(LINE_END);
     } else {
         new_text = clean_output(&new_text, &protected_output);
         if args.format_tables {
@@ -275,30 +281,35 @@ fn set_ignore_and_report(
 
 /// Cleans the given text by removing extra line breaks and trailing spaces,
 /// and also tabs if they shouldn't be used.
-fn clean_text(text: &str, args: &Args) -> String {
-    let mut text = subs::remove_extra_newlines(text);
+fn clean_text<'a>(text: &'a str, args: &Args) -> Cow<'a, str> {
+    let mut text = subs::collapse_newlines(text);
 
-    if args.tabchar != TabChar::Tab {
-        text = subs::remove_tabs_outside_literals(&text, args);
+    if args.tabchar != TabChar::Tab && text.contains('\t') {
+        text = Cow::Owned(subs::remove_tabs_outside_literals(&text, args));
     }
 
-    subs::remove_trailing_spaces(&text)
+    if let Cow::Owned(trimmed) = subs::strip_trailing_spaces(&text) {
+        return Cow::Owned(trimmed);
+    }
+    text
 }
 
 /// Keep physical lines occupied by a multiline or unfinished inline literal.
-fn clean_source(text: &str, args: &Args) -> (String, Vec<(usize, String)>) {
+fn clean_source<'a>(
+    text: &'a str,
+    args: &Args,
+) -> (Cow<'a, str>, Vec<(usize, String)>) {
     if !may_contain_literal(text) {
         return (clean_text(text, args), Vec::new());
     }
     let mut protected = Vec::new();
     let mut output = String::new();
     let mut plain_start = 0;
-    let mut cursor = 0;
+    let mut source = Source::new(text);
     let verbatims = EnvironmentMatcher::new(&args.verbatims);
     let mut verbatim_depth = 0usize;
-    while cursor < text.len() {
-        let (line, protect) =
-            Line::source(&text[cursor..], verbatim_depth == 0);
+    while let Some((line, protect)) = source.next_relevant(verbatim_depth == 0)
+    {
         for markers in line.masked().lines() {
             if markers.contains(ENV_BEGIN) && verbatims.begins_on(markers) {
                 verbatim_depth += 1;
@@ -310,30 +321,32 @@ fn clean_source(text: &str, args: &Args) -> (String, Vec<(usize, String)>) {
             }
         }
         if protect {
+            let cursor = line.text.as_ptr().addr() - text.as_ptr().addr();
             output.push_str(&clean_text(&text[plain_start..cursor], args));
             protected.push((output.len(), line.masked().to_owned()));
             output.push_str(line.text);
             plain_start = cursor + line.text.len();
         }
-        cursor += line.text.len();
+    }
+    if protected.is_empty() {
+        return (clean_text(text, args), protected);
     }
     output.push_str(&clean_text(&text[plain_start..], args));
-    (output, protected)
+    (Cow::Owned(output), protected)
 }
 
 fn clean_output(text: &str, protected: &[Range<usize>]) -> String {
     let mut output = String::with_capacity(text.len());
     let mut start = 0;
     for span in protected {
-        output
-            .push_str(&subs::remove_trailing_spaces(&text[start..span.start]));
+        output.push_str(&subs::strip_trailing_spaces(&text[start..span.start]));
         output.push_str(&text[span.clone()]);
         start = span.end;
     }
     let tail = &text[start..];
     if !tail.trim_end().is_empty() {
         output.push_str(&subs::remove_trailing_blank_lines(
-            &subs::remove_trailing_spaces(tail),
+            &subs::strip_trailing_spaces(tail),
         ));
     }
     output
@@ -423,15 +436,36 @@ impl Pattern {
     /// Check if a string contains patterns
     #[must_use]
     pub fn new(s: &str) -> Self {
-        let contains_splitting = RE_SPLITTING.is_match(s);
-        Self {
-            contains_env_begin: contains_splitting && s.contains(ENV_BEGIN),
-            contains_env_end: contains_splitting && s.contains(ENV_END),
-            contains_item: contains_splitting && s.contains(ITEM),
-            contains_splitting,
+        let mut pattern = Self {
+            contains_env_begin: false,
+            contains_env_end: false,
+            contains_item: false,
+            contains_splitting: false,
             contains_comment: s.contains('%'),
-            contains_verb: may_contain_literal(s),
+            contains_verb: false,
+        };
+        if !s.contains('\\') {
+            return pattern;
         }
+        for command in RE_PATTERN_COMMAND.find_iter(s) {
+            match s.as_bytes()[command.start() + 1] {
+                b'v' | b'V' | b'm' | b'l' => pattern.contains_verb = true,
+                b'i' => {
+                    pattern.contains_item = true;
+                    pattern.contains_splitting |= s
+                        .as_bytes()
+                        .get(command.end())
+                        .is_none_or(|byte| !byte.is_ascii_alphabetic());
+                }
+                first => {
+                    pattern.contains_splitting = true;
+                    pattern.contains_env_begin |= first == b'b';
+                    pattern.contains_env_end |= first == b'e';
+                }
+            }
+        }
+        pattern.contains_item &= pattern.contains_splitting;
+        pattern
     }
 }
 
