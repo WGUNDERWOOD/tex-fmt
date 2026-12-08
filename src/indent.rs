@@ -5,7 +5,7 @@ use crate::comments::Line;
 use crate::environment::EnvironmentMatcher;
 use crate::format::{Pattern, State};
 use crate::logging::Log;
-use crate::regexes::{ENV_BEGIN, ENV_END, ITEM, VERBS};
+use crate::regexes::{ENV_BEGIN, ENV_END, ITEM};
 use core::cmp::max;
 use log::Level;
 use log::LevelFilter;
@@ -70,10 +70,6 @@ fn environment_indent(
     {
         return (0, 0);
     }
-    if pattern.contains_verb && VERBS.iter().any(|x| line.contains(x)) {
-        return (0, 0);
-    }
-
     let begins = pattern.contains_env_begin && line.contains(ENV_BEGIN);
     let ends = pattern.contains_env_end && line.contains(ENV_END);
     let closing = if ends && !environments.no_indent.ends_on(line) {
@@ -130,7 +126,7 @@ pub fn calculate_indent(
     no_indent_envs_end: &[String],
 ) -> Indent {
     calculate_line_indent(
-        Line::new(line, pattern),
+        &Line::new(line, pattern),
         state,
         logs,
         file,
@@ -147,7 +143,7 @@ pub fn calculate_indent(
 }
 
 pub(crate) fn calculate_line_indent(
-    line: Line<'_>,
+    line: &Line<'_>,
     state: &mut State,
     logs: &mut Vec<Log>,
     file: &Path,
@@ -155,7 +151,8 @@ pub(crate) fn calculate_line_indent(
     pattern: &Pattern,
     environments: &IndentEnvironments<impl AsRef<[String]>>,
 ) -> Indent {
-    let code = line.code();
+    let masked = line.masked();
+    let code = &masked[..line.code_len()];
     let previous = state.indent.actual;
     let (change, dedent) =
         environment_indent(code, pattern, previous, environments);

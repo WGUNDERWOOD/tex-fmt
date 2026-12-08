@@ -204,6 +204,26 @@ fn test_all() {
 }
 
 #[test]
+fn split_line_ignores_commands_in_literals() {
+    use crate::format::{Pattern, State};
+    use crate::subs::{needs_split, split_line};
+    use std::path::Path;
+
+    let line = r"\verb|fake \section{Inside}| \section{Outside}";
+    assert!(needs_split(line, &Pattern::new(line)));
+    assert_eq!(
+        split_line(
+            line,
+            &State::new(),
+            Path::new("inline.tex"),
+            &Args::from(OptionArgs::default()),
+            &mut Vec::new(),
+        ),
+        (r"\verb|fake \section{Inside}| ", r"\section{Outside}")
+    );
+}
+
+#[test]
 #[ignore = "no specific subset of tests to run"]
 fn test_subset() {
     let test_names = [

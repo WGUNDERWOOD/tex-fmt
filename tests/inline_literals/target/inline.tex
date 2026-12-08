@@ -1,0 +1,38 @@
+\begin{document}
+\begin{quote}
+  \verb|({a % b| words words words
+  words words
+  \verb*!a|b % c! and \verb+{[ d % e+ %
+  % real comment
+  \mintinline[mathescape]{c}{a % {b}} %
+  % real comment
+  \lstinline[language=C]!a % b! % real
+  % comment
+  \mint{text}!fake \begin{itemize}!
+  \section{Real}
+  \verb%literal { text% after
+  \verb|tab	kept|
+   \Verb|first % {
+     middle	 text
+   last ]| % actual comment
+  body still in quote
+   \verb|unfinished % line
+  text after unfinished verb
+\end{quote}
+outside
+\begin{quote}
+  \Verb|first
+last| % tex-fmt: off
+     keep this indentation
+% tex-fmt: on
+  \Verb|another
+last|\end{quote}
+outside
+\begin{itemize}
+  \item First
+  \item\lstinline|code|
+\end{itemize}
+\begin{verbatim}
+   \Verb|unfinished example % {
+\end{verbatim}
+\end{document}

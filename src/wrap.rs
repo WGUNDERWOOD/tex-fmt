@@ -4,7 +4,6 @@ use crate::args::Args;
 use crate::comments::Line;
 use crate::format::{Pattern, State};
 use crate::logging::Log;
-use crate::regexes::VERBS;
 use log::Level;
 use log::LevelFilter;
 use std::path::Path;
@@ -29,41 +28,39 @@ pub fn needs_wrap(
 
 /// Find the byte offset where the continuation should start.
 fn find_wrap_point(
-    line: &str,
+    line: &Line<'_>,
+    trim_start: usize,
     indent_length: usize,
     args: &Args,
-    pattern: &Pattern,
 ) -> Option<usize> {
     // A break cannot shorten the line if indentation reaches the wrap column.
-    if indent_length >= args.wrapmin {
+    if indent_length >= args.wrapmin || line.incomplete {
         return None;
     }
     let wrap_boundary = args.wrapmin - indent_length;
 
-    let verb_start = if pattern.contains_verb {
-        VERBS.iter().filter_map(|&verb| line.find(verb)).min()
-    } else {
-        None
-    };
-    let verb_span = verb_start.and_then(|start| {
-        let (end, _) = line[start..].match_indices(['|', '+']).nth(1)?;
-        Some(start..=start + end)
-    });
-    let mut after_non_percent = verb_start == Some(0);
+    let mut literals = line.literals.iter().peekable();
+    let mut after_non_percent =
+        literals.peek().is_some_and(|span| span.start == trim_start);
     let mut wrap_point = None;
     let mut prev_c = None;
 
-    for (i_char, (i_byte, c)) in line.char_indices().enumerate() {
+    let text = &line.text[trim_start..];
+    for (i_char, (i_byte, c)) in text.char_indices().enumerate() {
         if i_char >= wrap_boundary && wrap_point.is_some() {
             break;
         }
         let split_at = i_byte + c.len_utf8();
+        let source_byte = trim_start + i_byte;
+        while literals.peek().is_some_and(|span| span.end <= source_byte) {
+            literals.next();
+        }
         let can_wrap = args.wrap_chars.contains(&c)
             && prev_c != Some('\\')
-            && split_at < line.len()
-            && verb_span
-                .as_ref()
-                .is_none_or(|span| !span.contains(&i_byte));
+            && split_at < text.len()
+            && literals
+                .peek()
+                .is_none_or(|span| !span.contains(&source_byte));
         if can_wrap {
             if after_non_percent {
                 wrap_point = Some(split_at);
@@ -88,37 +85,32 @@ pub fn apply_wrap<'a>(
     pattern: &Pattern,
 ) -> Option<[&'a str; 3]> {
     let (split_at, prefix) = wrap_line(
-        Line::new(line, pattern),
+        &Line::new(line, pattern),
+        0,
         indent_length,
         state,
         file,
         args,
         logs,
-        pattern,
     )?;
     Some([&line[..split_at], prefix, &line[split_at..]])
 }
 
 /// Return the byte offset and generated prefix of the continuation.
 pub(crate) fn wrap_line(
-    line: Line<'_>,
+    line: &Line<'_>,
+    trim_start: usize,
     indent_length: usize,
     state: &State,
     file: &Path,
     args: &Args,
     logs: &mut Vec<Log>,
-    pattern: &Pattern,
 ) -> Option<(usize, &'static str)> {
+    let text = &line.text[trim_start..];
     if args.verbosity == LevelFilter::Trace {
-        state.log_line(
-            logs,
-            Level::Trace,
-            file,
-            line.text,
-            "Wrapping long line.",
-        );
+        state.log_line(logs, Level::Trace, file, text, "Wrapping long line.");
     }
-    let wrap_point = find_wrap_point(line.text, indent_length, args, pattern);
+    let wrap_point = find_wrap_point(line, trim_start, indent_length, args);
 
     // The warning compares the last byte before the break with the limit.
     if wrap_point.is_none_or(|split_at| split_at - 1 > args.wraplen) {
@@ -126,7 +118,7 @@ pub(crate) fn wrap_line(
             logs,
             Level::Warn,
             file,
-            line.text,
+            text,
             "Line cannot be wrapped.",
         );
     }
@@ -134,7 +126,7 @@ pub(crate) fn wrap_line(
     wrap_point.map(|split_at| {
         let prefix = if line
             .comment_index()
-            .is_some_and(|index| split_at - 1 > index)
+            .is_some_and(|index| trim_start + split_at - 1 > index)
         {
             COMMENT_LINE_START
         } else {

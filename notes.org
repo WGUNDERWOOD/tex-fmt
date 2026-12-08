@@ -1,5 +1,10 @@
 #+title: tex-fmt
 * Tasks
+** Fixing #122
+** Also fixing bugs relating to % inside verb etc
+** Current performance regression to fix
+** Then check #122 may be closed
+** Add some more tests too
 * Release process
 ** Checkout main branch
 ** Update release notes in NEWS.md

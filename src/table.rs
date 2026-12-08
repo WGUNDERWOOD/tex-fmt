@@ -1,5 +1,6 @@
 //! Formatting tables
 
+use crate::comments::{may_contain_literal, Line};
 use crate::format::{Pattern, State};
 use crate::regexes::{TABLES_BEGIN, TABLES_END};
 use crate::LINE_END;
@@ -7,45 +8,52 @@ use itertools::Itertools;
 use regex::Regex;
 
 // Remove all double spaces from the table
-fn remove_double_spaces(text: &str) -> String {
+fn remove_double_spaces(text: &str, masked: &str) -> (String, String) {
     let re = Regex::new(r"(\S) {2,}").unwrap();
-    re.replace_all(text, "$1 ").to_string()
+    let mut output = String::with_capacity(text.len());
+    let mut mask = String::with_capacity(masked.len());
+    let mut start = 0;
+    for m in re.find_iter(masked) {
+        let end = m.start() + m.as_str().trim_end_matches(' ').len() + 1;
+        output.push_str(&text[start..end]);
+        mask.push_str(&masked[start..end]);
+        start = m.end();
+    }
+    output.push_str(&text[start..]);
+    mask.push_str(&masked[start..]);
+    (output, mask)
 }
 
 // Add line breaks after "\\"
-fn add_line_breaks(text: &str) -> (String, bool) {
+fn add_line_breaks(text: &str, masked: &str) -> (String, String) {
     let re_break = Regex::new(r"\\\\ .*\S").unwrap();
-    let re_indent = Regex::new(r"^\s*\S").unwrap();
-    let re_first_non_white = Regex::new(r"\S.*").unwrap();
-    let re_to_break = Regex::new(r"^.*?\\\\").unwrap();
     let mut new_text = String::new();
-    let mut finished: bool = true;
-    for line in text.lines() {
-        if re_break.is_match(line) {
-            finished = false;
-            let indent = re_indent.find(line).map_or("", |m| {
-                let s = m.as_str();
-                &s[..s.len() - 1]
-            });
-            let next_line_long = re_break.find(line).map_or("", |m| {
-                let s = m.as_str();
-                &s[2..]
-            });
-            let next_line = re_first_non_white
-                .find(next_line_long)
-                .map_or("", |m| m.as_str());
-            let this_line = re_to_break.find(line).map_or("", |m| m.as_str());
-            new_text.push_str(this_line);
-            new_text.push_str(LINE_END);
-            new_text.push_str(indent);
-            new_text.push_str(next_line);
-            new_text.push_str(LINE_END);
-        } else {
-            new_text.push_str(line);
-            new_text.push_str(LINE_END);
+    let mut new_mask = String::new();
+    for (line, mask) in text.lines().zip(masked.lines()) {
+        let indent = mask.len() - mask.trim_start().len();
+        let mut start = 0;
+        let mut end = mask.len();
+        for _ in 0..11 {
+            let Some(row_end) = re_break.find(&mask[start..end]) else {
+                break;
+            };
+            let split = start + row_end.start() + 2;
+            for (input, output) in
+                [(line, &mut new_text), (mask, &mut new_mask)]
+            {
+                output.push_str(&input[start..split]);
+                output.push_str(LINE_END);
+                output.push_str(&input[..indent]);
+            }
+            end = start + row_end.end();
+            start = end - mask[split..end].trim_start().len();
+        }
+        for (input, output) in [(line, &mut new_text), (mask, &mut new_mask)] {
+            output.push_str(&input[start..end]);
+            output.push_str(LINE_END);
         }
     }
-    (new_text, finished)
+    (new_text, new_mask)
 }
 
 struct Row<'a> {
@@ -54,9 +62,9 @@ struct Row<'a> {
 }
 
 impl<'a> Row<'a> {
-    fn new(text: &'a str) -> Self {
-        let bytes = text.as_bytes();
-        let separators = text
+    fn new(text: &'a str, masked: &str) -> Self {
+        let bytes = masked.as_bytes();
+        let separators = masked
             .match_indices('&')
             .map(|(index, _)| index)
             .filter(|&index| index == 0 || bytes[index - 1] != b'\\')
@@ -74,8 +82,12 @@ impl<'a> Row<'a> {
     }
 }
 
-fn align_rows(text: &str) -> String {
-    let rows: Vec<_> = text.lines().map(Row::new).collect();
+fn align_rows(text: &str, masked: &str) -> String {
+    let rows: Vec<_> = text
+        .lines()
+        .zip(masked.lines())
+        .map(|(line, mask)| Row::new(line, mask))
+        .collect();
     let columns = rows
         .iter()
         .map(|row| row.separators.len())
@@ -104,21 +116,10 @@ fn align_rows(text: &str) -> String {
 }
 
 // Format a single table
-fn format_table(text: &str) -> String {
-    let mut clean_text = remove_double_spaces(text);
-
-    // add line breaks
-    let mut finished: bool;
-    (clean_text, finished) = add_line_breaks(&clean_text);
-    let max_line_break_attempts = 10;
-    for _attempt in 0..max_line_break_attempts {
-        if finished {
-            break;
-        }
-        (clean_text, finished) = add_line_breaks(&clean_text);
-    }
-
-    align_rows(&clean_text)
+fn format_table(text: &str, masked: &str) -> String {
+    let (text, masked) = remove_double_spaces(text, masked);
+    let (text, masked) = add_line_breaks(&text, &masked);
+    align_rows(&text, &masked)
 }
 
 fn contains_table_begin(line: &str) -> bool {
@@ -145,10 +146,22 @@ fn find_table_positions(text: &str) -> Vec<(usize, usize)> {
     table_positions
 }
 
+fn mask_table_literals(mut text: &str) -> String {
+    let mut masked = String::with_capacity(text.len());
+    while !text.is_empty() {
+        let (line, _) = Line::source(text, true);
+        masked.push_str(line.masked());
+        text = &text[line.text.len()..];
+    }
+    masked
+}
+
 // Format all the tables in the text
 #[must_use]
 pub fn format_tables(text: &str) -> String {
-    let table_positions = find_table_positions(text);
+    let mask = may_contain_literal(text).then(|| mask_table_literals(text));
+    let mask = mask.as_deref().unwrap_or(text);
+    let table_positions = find_table_positions(mask);
     if table_positions.is_empty() {
         return text.to_string();
     }
@@ -167,7 +180,12 @@ pub fn format_tables(text: &str) -> String {
             .skip(begin)
             .take(end - begin + 1)
             .join(LINE_END);
-        let new_table_text = format_table(&table_text);
+        let table_mask = mask
+            .lines()
+            .skip(begin)
+            .take(end - begin + 1)
+            .join(LINE_END);
+        let new_table_text = format_table(&table_text, &table_mask);
         new_text.push_str(&new_table_text);
 
         // format text following each table

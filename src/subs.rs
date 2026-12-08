@@ -8,7 +8,6 @@ use crate::regexes;
 use crate::LINE_END;
 use log::Level;
 use log::LevelFilter;
-use regex::Captures;
 use std::ops::Range;
 use std::path::Path;
 
@@ -28,6 +27,29 @@ pub fn remove_tabs(text: &str, args: &Args) -> String {
     text.replace('\t', &replace)
 }
 
+pub(crate) fn remove_tabs_outside_literals(text: &str, args: &Args) -> String {
+    if !text.contains('\t') {
+        return text.to_owned();
+    }
+    let spaces = " ".repeat(usize::from(args.tabsize));
+    let mut output = String::with_capacity(text.len());
+    for text in text.split_inclusive('\n') {
+        if !text.contains('\t') {
+            output.push_str(text);
+            continue;
+        }
+        let line = Line::new(text, &Pattern::new(text));
+        let mut start = 0;
+        for span in line.literals {
+            output.push_str(&text[start..span.start].replace('\t', &spaces));
+            output.push_str(&text[span.clone()]);
+            start = span.end;
+        }
+        output.push_str(&text[start..].replace('\t', &spaces));
+    }
+    output
+}
+
 /// Remove trailing spaces from line endings
 #[must_use]
 pub fn remove_trailing_spaces(text: &str) -> String {
@@ -45,25 +67,23 @@ pub fn remove_trailing_blank_lines(text: &str) -> String {
 /// Check if a command should be split onto a new line.
 #[must_use]
 pub fn needs_split(line: &str, pattern: &Pattern) -> bool {
-    find_line_split(Line::new(line, pattern), pattern).is_some()
+    find_line_split(&Line::new(line, pattern), pattern).is_some()
 }
 
-pub(crate) fn find_line_split<'a>(
-    line: Line<'a>,
+pub(crate) fn find_line_split(
+    line: &Line<'_>,
     pattern: &Pattern,
-) -> Option<Captures<'a>> {
-    // Don't split anything if the line contains a \verb|...|
-    if !pattern.contains_splitting
-        || (pattern.contains_verb
-            && regexes::VERBS.iter().any(|x| line.text.contains(x)))
-    {
+) -> Option<[Range<usize>; 2]> {
+    if !pattern.contains_splitting || line.incomplete {
         return None;
     }
 
+    let masked = line.masked();
     let captures =
-        regexes::RE_SPLITTING_SHARED_LINE_CAPTURE.captures(line.text)?;
-    let command = captures.get(2)?;
-    (command.start() <= line.code().len()).then_some(captures)
+        regexes::RE_SPLITTING_SHARED_LINE_CAPTURE.captures(masked)?;
+    let before = captures.get(1)?.range();
+    let after = captures.get(2)?.range();
+    (after.start <= line.code_len()).then_some([before, after])
 }
 
 /// Ensure lines are split correctly.
@@ -74,7 +94,7 @@ pub(crate) fn find_line_split<'a>(
 ///
 /// # Panics
 ///
-/// This function should not panic as all regexes are validated.
+/// Panics if the line has no split point. Use [`needs_split`] to check first.
 pub fn split_line<'a>(
     line: &'a str,
     state: &State,
@@ -82,32 +102,27 @@ pub fn split_line<'a>(
     args: &Args,
     logs: &mut Vec<Log>,
 ) -> (&'a str, &'a str) {
-    let captures = regexes::RE_SPLITTING_SHARED_LINE_CAPTURE
-        .captures(line)
-        .unwrap();
-
-    let [before, after] = split_ranges(&captures, state, file, args, logs);
+    let pattern = Pattern::new(line);
+    let [before, after] = find_line_split(&Line::new(line, &pattern), &pattern)
+        .expect("Line has a split point");
+    log_split(&line[before.start..after.end], state, file, args, logs);
     (&line[before], &line[after])
 }
 
-pub(crate) fn split_ranges(
-    captures: &Captures<'_>,
+pub(crate) fn log_split(
+    line: &str,
     state: &State,
     file: &Path,
     args: &Args,
     logs: &mut Vec<Log>,
-) -> [Range<usize>; 2] {
+) {
     if args.verbosity == LevelFilter::Trace {
         state.log_line(
             logs,
             Level::Trace,
             file,
-            &captures[0],
+            line,
             "Placing environment on new line.",
         );
     }
-    [
-        captures.get(1).unwrap().range(),
-        captures.get(2).unwrap().range(),
-    ]
 }

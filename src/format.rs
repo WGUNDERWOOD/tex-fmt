@@ -1,7 +1,7 @@
 //! Core methodology for formatting a file
 
 use crate::args::{Args, TabChar};
-use crate::comments::Line;
+use crate::comments::{may_contain_literal, Line};
 use crate::environment::EnvironmentMatcher;
 use crate::ignore::{get_ignore, Ignore};
 use crate::indent::{
@@ -9,7 +9,7 @@ use crate::indent::{
 };
 use crate::logging::{record_file_log, record_line_log, Log};
 use crate::read::{read, read_stdin};
-use crate::regexes::{ENV_BEGIN, ENV_END, ITEM, RE_SPLITTING, VERBS};
+use crate::regexes::{ENV_BEGIN, ENV_END, ITEM, RE_SPLITTING};
 use crate::subs;
 use crate::table::{format_tables, is_inside_table, Table};
 use crate::verbatim::{get_line_verbatim, Verbatim};
@@ -28,6 +28,7 @@ struct PendingLine<'a> {
     linum_old: usize,
     source: &'a str,
     prefix: &'static str,
+    protected: Option<&'a str>,
 }
 
 impl<'a> PendingLine<'a> {
@@ -50,6 +51,7 @@ impl<'a> PendingLine<'a> {
             linum_old: self.linum_old,
             source: &self.source[source_start..source_end],
             prefix: &self.prefix[prefix_start..prefix_end],
+            protected: None,
         }
     }
 }
@@ -68,18 +70,32 @@ pub fn format_file(
 ) -> String {
     record_file_log(logs, Info, file, "Formatting started.");
 
-    let old_text = clean_text(old_text, args);
-    let mut old_lines =
-        zip(1.., old_text.lines()).map(|(linum_old, line)| PendingLine {
+    let (old_text, protected) = clean_source(old_text, args);
+    let mut protected = protected.iter().peekable();
+    let mut old_lines = zip(1.., old_text.lines()).map(|(linum_old, line)| {
+        let offset = line.as_ptr().addr() - old_text.as_ptr().addr();
+        while protected
+            .peek()
+            .is_some_and(|(start, masked)| start + masked.len() <= offset)
+        {
+            protected.next();
+        }
+        PendingLine {
             linum_old,
             source: line,
             prefix: "",
-        });
+            protected: protected.peek().and_then(|(start, masked)| {
+                let start = offset.checked_sub(*start)?;
+                Some(&masked[start..start + line.len()])
+            }),
+        }
+    });
 
     // Initialise
     let mut state = State::new();
     let mut queue: Vec<PendingLine<'_>> = vec![];
     let mut new_text = String::with_capacity(2 * old_text.len());
+    let mut protected_output = Vec::new();
 
     // Select the character used for indentation.
     let indent_char = match args.tabchar {
@@ -94,35 +110,60 @@ pub fn format_file(
     while let Some(pending) = queue.pop().or_else(|| old_lines.next()) {
         let text = pending.text();
         let text = text.as_ref();
-        let pattern = Pattern::new(text);
+        let syntax = pending.protected.unwrap_or(text);
+        let pattern = Pattern::new(syntax);
+        let mut line =
+            if pending.protected.is_none() && state.verbatim.actual > 0 {
+                Line::plain(text)
+            } else {
+                Line::new(syntax, &pattern)
+            };
 
         let mut temp_state = state.clone();
         temp_state.linum_old = pending.linum_old;
 
-        let output = if set_ignore_and_report(
-            text,
+        let ignored = set_ignore_and_report(
+            line.masked(),
             &mut temp_state,
             logs,
             file,
             &pattern,
             &verbatim_envs,
-        ) {
+        );
+        let output = if ignored || line.incomplete {
+            OutputLine::unchanged(text)
+        } else if pending.protected.is_some() {
+            calculate_line_indent(
+                &line,
+                &mut temp_state,
+                logs,
+                file,
+                args,
+                &pattern,
+                &indent_envs,
+            );
             OutputLine::unchanged(text)
         } else {
-            let mut line = Line::new(text, &pattern);
             // Keep the end offset relative to the queued line after splitting.
             let mut line_end = text.len();
 
-            if let Some(split) = subs::find_line_split(line, &pattern) {
-                let [before, after] =
-                    subs::split_ranges(&split, &temp_state, file, args, logs);
+            if let Some([before, after]) =
+                subs::find_line_split(&line, &pattern)
+            {
+                subs::log_split(
+                    &text[before.start..after.end],
+                    &temp_state,
+                    file,
+                    args,
+                    logs,
+                );
                 queue.push(pending.slice(after));
                 line_end = before.end;
                 line = line.slice(before);
             }
 
             let indent = calculate_line_indent(
-                line,
+                &line,
                 &mut temp_state,
                 logs,
                 file,
@@ -142,13 +183,13 @@ pub fn format_file(
             if needs_wrap(trimmed, indent_length, args, &temp_state) {
                 let trim_start = line.text.len() - trimmed.len();
                 if let Some((offset, prefix)) = wrap_line(
-                    line.slice(trim_start..line.text.len()),
+                    &line,
+                    trim_start,
                     indent_length,
                     &temp_state,
                     file,
                     args,
                     logs,
-                    &pattern,
                 ) {
                     let start = line_end - trimmed.len();
                     let split_at = start + offset;
@@ -164,8 +205,12 @@ pub fn format_file(
             OutputLine::indented(line.text, trimmed, indent_length)
         };
 
+        let start = new_text.len();
         output.write_to(&mut new_text, indent_char);
         new_text.push_str(LINE_END);
+        if pending.protected.is_some() {
+            protected_output.push(start..new_text.len());
+        }
         state = temp_state;
         state.linum_new += 1;
     }
@@ -186,13 +231,19 @@ pub fn format_file(
         record_file_log(logs, Warn, file, &msg);
     }
 
-    // Format tables
-    if args.format_tables {
-        new_text = format_tables(&new_text);
+    if protected_output.is_empty() {
+        if args.format_tables {
+            new_text = format_tables(&new_text);
+        }
+        new_text = subs::remove_trailing_spaces(&new_text);
+        new_text = subs::remove_trailing_blank_lines(&new_text);
+    } else {
+        new_text = clean_output(&new_text, &protected_output);
+        if args.format_tables {
+            new_text =
+                subs::remove_trailing_blank_lines(&format_tables(&new_text));
+        }
     }
-
-    new_text = subs::remove_trailing_spaces(&new_text);
-    new_text = subs::remove_trailing_blank_lines(&new_text);
     record_file_log(logs, Info, file, "Formatting complete.");
     new_text
 }
@@ -228,10 +279,64 @@ fn clean_text(text: &str, args: &Args) -> String {
     let mut text = subs::remove_extra_newlines(text);
 
     if args.tabchar != TabChar::Tab {
-        text = subs::remove_tabs(&text, args);
+        text = subs::remove_tabs_outside_literals(&text, args);
     }
 
     subs::remove_trailing_spaces(&text)
+}
+
+/// Keep physical lines occupied by a multiline or unfinished inline literal.
+fn clean_source(text: &str, args: &Args) -> (String, Vec<(usize, String)>) {
+    if !may_contain_literal(text) {
+        return (clean_text(text, args), Vec::new());
+    }
+    let mut protected = Vec::new();
+    let mut output = String::new();
+    let mut plain_start = 0;
+    let mut cursor = 0;
+    let verbatims = EnvironmentMatcher::new(&args.verbatims);
+    let mut verbatim_depth = 0usize;
+    while cursor < text.len() {
+        let (line, protect) =
+            Line::source(&text[cursor..], verbatim_depth == 0);
+        for markers in line.masked().lines() {
+            if markers.contains(ENV_BEGIN) && verbatims.begins_on(markers) {
+                verbatim_depth += 1;
+            } else if verbatim_depth > 0
+                && markers.contains(ENV_END)
+                && verbatims.ends_on(markers)
+            {
+                verbatim_depth -= 1;
+            }
+        }
+        if protect {
+            output.push_str(&clean_text(&text[plain_start..cursor], args));
+            protected.push((output.len(), line.masked().to_owned()));
+            output.push_str(line.text);
+            plain_start = cursor + line.text.len();
+        }
+        cursor += line.text.len();
+    }
+    output.push_str(&clean_text(&text[plain_start..], args));
+    (output, protected)
+}
+
+fn clean_output(text: &str, protected: &[Range<usize>]) -> String {
+    let mut output = String::with_capacity(text.len());
+    let mut start = 0;
+    for span in protected {
+        output
+            .push_str(&subs::remove_trailing_spaces(&text[start..span.start]));
+        output.push_str(&text[span.clone()]);
+        start = span.end;
+    }
+    let tail = &text[start..];
+    if !tail.trim_end().is_empty() {
+        output.push_str(&subs::remove_trailing_blank_lines(
+            &subs::remove_trailing_spaces(tail),
+        ));
+    }
+    output
 }
 
 /// Information on the current state during formatting
@@ -325,7 +430,7 @@ impl Pattern {
             contains_item: contains_splitting && s.contains(ITEM),
             contains_splitting,
             contains_comment: s.contains('%'),
-            contains_verb: VERBS.iter().any(|verb| s.contains(verb)),
+            contains_verb: may_contain_literal(s),
         }
     }
 }
