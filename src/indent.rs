@@ -92,15 +92,23 @@ fn environment_indent(
 }
 
 /// Calculate delimiter-based indent and dedent together for performance
+// Change in bracket depth for each byte, so counting needs no branches
+const DELIM_CHANGE: [i8; 256] = {
+    let mut table = [0; 256];
+    table[b'{' as usize] = -1;
+    table[b'(' as usize] = -1;
+    table[b'[' as usize] = -1;
+    table[b'}' as usize] = 1;
+    table[b')' as usize] = 1;
+    table[b']' as usize] = 1;
+    table
+};
+
 fn get_diff_back_delim(line: &str) -> (i8, i8) {
     let mut diff: i8 = 0;
     let mut back: i8 = 0;
     for byte in line.bytes() {
-        diff += match byte {
-            b'{' | b'(' | b'[' => -1,
-            b'}' | b')' | b']' => 1,
-            _ => continue,
-        };
+        diff += DELIM_CHANGE[usize::from(byte)];
         back = max(diff, back);
     }
     (-diff, back)
