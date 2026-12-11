@@ -22,7 +22,7 @@ Use rustfmt with the repository's 80-column maximum and default four-space Rust 
 
 ## Testing Guidelines
 
-Use Rust's built-in test framework. Add regression fixtures with descriptive directory names and identical filenames under `source/` and `target/`. The harness checks expected output and idempotence. Supply case-specific configuration when needed. No numeric coverage threshold is configured. CI tests stable Rust on Linux, macOS, and Windows.
+Use Rust's built-in test framework. Add regression fixtures with descriptive directory names and identical filenames under `source/` and `target/`. The harness checks expected output and idempotence. Supply case-specific configuration when needed. No numeric coverage threshold is configured. CI tests stable Rust on Linux, macOS, and Windows. Do not run clippy or performance tests too frequently. Never try to build the LaTeX documents as this is very slow.
 
 ## Commit & Pull Request Guidelines
 
@@ -31,3 +31,7 @@ Recent commits use short, direct subjects such as `Fix table regex bug`; no mand
 ## Configuration Tips
 
 The repository's `tex-fmt.toml` applies automatically when running inside this checkout. Use `--noconfig` or `--config <PATH>` for controlled experiments.
+
+## Discussion Style
+
+Keep explanations and questions brief and concise.
