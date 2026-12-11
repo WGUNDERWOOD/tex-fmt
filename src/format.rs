@@ -303,7 +303,7 @@ fn clean_source<'a>(
         return (clean_text(text, args), Vec::new());
     }
     let mut protected = Vec::new();
-    let mut output = String::new();
+    let mut output = String::with_capacity(text.len());
     let mut plain_start = 0;
     let mut source = Source::new(text);
     let verbatims = EnvironmentMatcher::new(&args.verbatims);
