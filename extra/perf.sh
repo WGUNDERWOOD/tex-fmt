@@ -12,13 +12,13 @@ echo
 
 # tex-fmt
 TEXFMTFILE="hyperfine-tex-fmt.csv"
-hyperfine --warmup 10 \
-    --min-runs 20 \
+hyperfine --warmup 20 \
+    --min-runs 50 \
     --export-csv $TEXFMTFILE \
     --command-name "tex-fmt" \
     --prepare "cp -r ../tests/* $DIR" \
     "../target/release/tex-fmt $DIR/*/source/* $DIR/*/target/*"
 
-# print results
-TEXFMT=$(cat $TEXFMTFILE | tail -n 1 | cut -d "," -f 2)
-echo "tex-fmt: ${TEXFMT}s"
+# hyperfine does not print the median
+TEXFMT=$(tail -n 1 $TEXFMTFILE | cut -d "," -f 4)
+echo "tex-fmt median: ${TEXFMT}s"

@@ -14,8 +14,8 @@ echo
 
 # tex-fmt
 TEXFMTFILE="hyperfine-tex-fmt.csv"
-hyperfine --warmup 10 \
-    --min-runs 20 \
+hyperfine --warmup 20 \
+    --min-runs 200 \
     --export-csv $TEXFMTFILE \
     --command-name "tex-fmt" \
     --prepare "cp -r ../tests/* $DIR" \
@@ -40,13 +40,13 @@ hyperfine --warmup 0 \
     "latexindent -m $DIR/*/source/* $DIR/*/target/*"
 
 # print results
-TEXFMT=$(cat $TEXFMTFILE | tail -n 1 | cut -d "," -f 2)
+TEXFMT=$(cat $TEXFMTFILE | tail -n 1 | cut -d "," -f 4)
 echo "tex-fmt: ${TEXFMT}s"
 
-LATEXINDENT=$(cat $LATEXINDENTFILE | tail -n 1 | cut -d "," -f 2)
+LATEXINDENT=$(cat $LATEXINDENTFILE | tail -n 1 | cut -d "," -f 4)
 LATEXINDENTTIMES=$(calc "$LATEXINDENT"/"$TEXFMT")
 echo "latexindent: ${LATEXINDENT}s, x$LATEXINDENTTIMES"
 
-LATEXINDENTM=$(cat $LATEXINDENTMFILE | tail -n 1 | cut -d "," -f 2)
+LATEXINDENTM=$(cat $LATEXINDENTMFILE | tail -n 1 | cut -d "," -f 4)
 LATEXINDENTMTIMES=$(calc "$LATEXINDENTM"/"$TEXFMT")
 echo "latexindent -m: ${LATEXINDENTM}s, x$LATEXINDENTMTIMES"
