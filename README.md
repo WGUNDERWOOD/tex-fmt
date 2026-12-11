@@ -272,7 +272,7 @@ tex-fmt can be run before every git commit using
 ```yaml
 repos:
   - repo: https://github.com/WGUNDERWOOD/tex-fmt
-    rev: v0.5.7
+    rev: v0.5.8
     hooks:
       - id: tex-fmt
 ```
@@ -291,7 +291,7 @@ tex-fmt is over a thousand times faster than latexindent.
 
 | **Files** | **Lines** | **Size** | **tex-fmt** | **latexindent** | **latexindent -m** |
 | --- | --- | --- | --- | --- | --- |
-| 51 | 94k | 3.5M | **0.055s** | 106s [x1927] | 127s [x2309] |
+| 80 | 95k | 3.7M | **0.032s** | 69s [x2159] | 74s [x2328] |
 
 ## Contribution
 

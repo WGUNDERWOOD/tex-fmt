@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 echo "Comparing performance with latexindent"
-DIR="$(mktemp -d)"
+echo "latexindent version: $(latexindent --version)"
+DIR="$(mktemp -d -p /dev/shm)"
+trap 'rm -rf "$DIR"' EXIT
 cp -r ../tests/* "$DIR"
 RUSTFLAGS="-C target-cpu=native" cargo build --release
 
 calc(){ awk "BEGIN { print ""$*"" }"; }
+median(){ awk -F, 'NR==1{for(i=1;i<=NF;i++)if($i~/median/){c=i;break}}NR==2{print $c}' "$1"; }
 
 echo
 echo -n "Test files: $(find "$DIR"/*/source/* "$DIR"/*/target/* | wc -l) files,"
@@ -14,7 +17,7 @@ echo
 
 # tex-fmt
 TEXFMTFILE="hyperfine-tex-fmt.csv"
-hyperfine --warmup 20 \
+hyperfine --shell=default --warmup 20 \
     --min-runs 200 \
     --export-csv $TEXFMTFILE \
     --command-name "tex-fmt" \
@@ -23,7 +26,7 @@ hyperfine --warmup 20 \
 
 # latexindent
 LATEXINDENTFILE="hyperfine-latexindent.csv"
-hyperfine --warmup 0 \
+hyperfine --shell=default --warmup 0 \
     --export-csv $LATEXINDENTFILE \
     --runs 1 \
     --command-name "latexindent" \
@@ -32,7 +35,7 @@ hyperfine --warmup 0 \
 
 # latexindent -m
 LATEXINDENTMFILE="hyperfine-latexindent-m.csv"
-hyperfine --warmup 0 \
+hyperfine --shell=default --warmup 0 \
     --export-csv $LATEXINDENTMFILE \
     --runs 1 \
     --command-name "latexindent -m" \
@@ -40,13 +43,13 @@ hyperfine --warmup 0 \
     "latexindent -m $DIR/*/source/* $DIR/*/target/*"
 
 # print results
-TEXFMT=$(cat $TEXFMTFILE | tail -n 1 | cut -d "," -f 4)
+TEXFMT=$(median $TEXFMTFILE)
 echo "tex-fmt: ${TEXFMT}s"
 
-LATEXINDENT=$(cat $LATEXINDENTFILE | tail -n 1 | cut -d "," -f 4)
+LATEXINDENT=$(median $LATEXINDENTFILE)
 LATEXINDENTTIMES=$(calc "$LATEXINDENT"/"$TEXFMT")
 echo "latexindent: ${LATEXINDENT}s, x$LATEXINDENTTIMES"
 
-LATEXINDENTM=$(cat $LATEXINDENTMFILE | tail -n 1 | cut -d "," -f 4)
+LATEXINDENTM=$(median $LATEXINDENTMFILE)
 LATEXINDENTMTIMES=$(calc "$LATEXINDENTM"/"$TEXFMT")
 echo "latexindent -m: ${LATEXINDENTM}s, x$LATEXINDENTMTIMES"

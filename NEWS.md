@@ -1,3 +1,15 @@
+# v0.5.8
+
+- Support `longtable`, `xltabular` and `tabularx` with `--format-tables`.
+- Correctly align nested tables with `--format-tables`.
+- Protect inline literals such as `\verb` and `\mintinline` from formatting.
+- Preserve percent signs inside delimited `\mintinline` code.
+- Fix panic when wrapping verb-like commands without `|` or `+` delimiters.
+- Fix panic when formatting deeply indented lines.
+- Fix bug in table detection regex.
+- Show version number in the web app.
+- Substantially improve performance by replacing regexes with byte scans.
+
 # v0.5.7
 
 - New `--format-tables` option to align ampersands and insert line breaks in table environments.

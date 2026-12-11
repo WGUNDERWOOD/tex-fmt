@@ -21,7 +21,7 @@ pub fn process_output(
     logs: &mut Vec<Log>,
 ) -> u8 {
     if args.print {
-        print!("{}", &new_text);
+        print!("{new_text}");
     } else if args.check && text != new_text {
         record_file_log(logs, Error, file, "Incorrect formatting.");
         return 1;

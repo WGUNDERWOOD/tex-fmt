@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 echo "Getting performance metrics"
-DIR="$(mktemp -d)"
+DIR="$(mktemp -d -p /dev/shm)"
+trap 'rm -rf "$DIR"' EXIT
 cp -r ../tests/* "$DIR"
 RUSTFLAGS="-C target-cpu=native" cargo build --release
 
@@ -12,7 +13,7 @@ echo
 
 # tex-fmt
 TEXFMTFILE="hyperfine-tex-fmt.csv"
-hyperfine --warmup 20 \
+hyperfine --shell=default --warmup 20 \
     --min-runs 100 \
     --export-csv $TEXFMTFILE \
     --command-name "tex-fmt" \
@@ -20,5 +21,6 @@ hyperfine --warmup 20 \
     "../target/release/tex-fmt $DIR/*/source/* $DIR/*/target/*"
 
 # hyperfine does not print the median
-TEXFMT=$(tail -n 1 $TEXFMTFILE | cut -d "," -f 4)
+median(){ awk -F, 'NR==1{for(i=1;i<=NF;i++)if($i~/median/){c=i;break}}NR==2{print $c}' "$1"; }
+TEXFMT=$(median $TEXFMTFILE)
 echo "tex-fmt median: ${TEXFMT}s"

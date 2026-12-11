@@ -52,10 +52,7 @@ fn find_git_root() -> Option<PathBuf> {
     let mut current_dir = current_dir().unwrap();
     while depth < 100 {
         depth += 1;
-        if metadata(current_dir.join(".git"))
-            .map(|m| m.is_dir())
-            .unwrap_or(false)
-        {
+        if metadata(current_dir.join(".git")).is_ok_and(|m| m.is_dir()) {
             return Some(current_dir);
         }
         if !current_dir.pop() {
