@@ -91,7 +91,6 @@ fn environment_indent(
     (change, dedent)
 }
 
-/// Calculate delimiter-based indent and dedent together for performance
 // Change in bracket depth for each byte, so counting needs no branches
 const DELIM_CHANGE: [i8; 256] = {
     let mut table = [0; 256];
@@ -104,6 +103,7 @@ const DELIM_CHANGE: [i8; 256] = {
     table
 };
 
+/// Calculate delimiter-based indent and dedent together for performance
 fn get_diff_back_delim(line: &str) -> (i8, i8) {
     let mut diff: i8 = 0;
     let mut back: i8 = 0;

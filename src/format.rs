@@ -1,7 +1,7 @@
 //! Core methodology for formatting a file
 
 use crate::args::{Args, TabChar};
-use crate::comments::{may_contain_literal, Line, Source};
+use crate::comments::{is_literal_command, may_contain_literal, Line, Source};
 use crate::environment::EnvironmentMatcher;
 use crate::ignore::{get_ignore, Ignore};
 use crate::indent::{
@@ -72,27 +72,27 @@ pub fn format_file(
 
     let (old_text, protected) = clean_source(old_text, args);
     let mut protected = protected.iter().peekable();
-    let mut old_lines = zip(1.., old_text.lines()).map(|(linum_old, line)| {
-        let mask = (|| {
-            protected.peek()?;
-            let offset = line.as_ptr().addr() - old_text.as_ptr().addr();
-            while protected
-                .peek()
-                .is_some_and(|(start, masked)| start + masked.len() <= offset)
-            {
-                protected.next();
+    let mut old_lines =
+        zip(1.., subs::lines(&old_text)).map(|(linum_old, line)| {
+            let mask = (|| {
+                protected.peek()?;
+                let offset = line.as_ptr().addr() - old_text.as_ptr().addr();
+                while protected.peek().is_some_and(|(start, masked)| {
+                    start + masked.len() <= offset
+                }) {
+                    protected.next();
+                }
+                let (start, masked) = protected.peek()?;
+                let start = offset.checked_sub(*start)?;
+                Some(&masked[start..start + line.len()])
+            })();
+            PendingLine {
+                linum_old,
+                source: line,
+                prefix: "",
+                protected: mask,
             }
-            let (start, masked) = protected.peek()?;
-            let start = offset.checked_sub(*start)?;
-            Some(&masked[start..start + line.len()])
-        })();
-        PendingLine {
-            linum_old,
-            source: line,
-            prefix: "",
-            protected: mask,
-        }
-    });
+        });
 
     // Initialise
     let mut state = State::new();
@@ -436,25 +436,19 @@ impl Pattern {
     /// Check if a string contains patterns
     #[must_use]
     pub fn new(s: &str) -> Self {
+        let bytes = s.as_bytes();
         let mut pattern = Self {
             contains_env_begin: false,
             contains_env_end: false,
             contains_item: false,
             contains_splitting: false,
-            contains_comment: s.contains('%'),
+            contains_comment: memchr::memchr(b'%', bytes).is_some(),
             contains_verb: false,
         };
-        let bytes = s.as_bytes();
-        for (index, _) in s.match_indices('\\') {
+        for index in memchr::memchr_iter(b'\\', bytes) {
             let rest = &bytes[index + 1..];
             match rest.first() {
-                Some(b'v' | b'V') if rest[1..].starts_with(b"erb") => {
-                    pattern.contains_verb = true;
-                }
-                Some(b'm') if rest.starts_with(b"mint") => {
-                    pattern.contains_verb = true;
-                }
-                Some(b'l') if rest.starts_with(b"lstinline") => {
+                Some(b'v' | b'V' | b'm' | b'l') if is_literal_command(rest) => {
                     pattern.contains_verb = true;
                 }
                 Some(b'i') if rest.starts_with(b"item") => {

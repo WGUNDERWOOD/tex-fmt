@@ -1,9 +1,7 @@
 //! Recognising comments and literal inline arguments.
 
 use crate::format::Pattern;
-use regex::bytes::Regex;
 use std::ops::Range;
-use std::sync::LazyLock;
 
 /// A line with the locations of its literal arguments and trailing comment.
 pub(crate) struct Line<'a> {
@@ -190,11 +188,14 @@ impl<'a> Source<'a> {
         &mut self,
         allow_literals: bool,
     ) -> Option<(Line<'a>, bool)> {
-        static SOURCE_COMMAND: LazyLock<Regex> = LazyLock::new(|| {
-            Regex::new(r"\\(?:begin\{|end\{|[vV]erb|mint|lstinline)").unwrap()
-        });
-        let command = SOURCE_COMMAND.find(self.rest.as_bytes())?;
-        let start = self.rest[..command.start()]
+        let bytes = self.rest.as_bytes();
+        let command = memchr::memchr_iter(b'\\', bytes).find(|&index| {
+            let rest = &bytes[index + 1..];
+            rest.starts_with(b"begin{")
+                || rest.starts_with(b"end{")
+                || is_literal_command(rest)
+        })?;
+        let start = self.rest[..command]
             .rfind('\n')
             .map_or(0, |index| index + 1);
         self.rest = &self.rest[start..];
@@ -291,10 +292,20 @@ impl Paragraph {
 }
 
 pub(crate) fn may_contain_literal(text: &str) -> bool {
-    static LITERAL_COMMAND: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"\\(?:verb|Verb|mint|lstinline)").unwrap()
-    });
-    LITERAL_COMMAND.is_match(text.as_bytes())
+    let bytes = text.as_bytes();
+    memchr::memchr_iter(b'\\', bytes)
+        .any(|index| is_literal_command(&bytes[index + 1..]))
+}
+
+/// Check if a command name (after the backslash) starts with `verb`,
+/// `Verb`, `mint` or `lstinline`.
+pub(crate) fn is_literal_command(rest: &[u8]) -> bool {
+    match rest.first() {
+        Some(b'v' | b'V') => rest[1..].starts_with(b"erb"),
+        Some(b'm') => rest.starts_with(b"mint"),
+        Some(b'l') => rest.starts_with(b"lstinline"),
+        _ => false,
+    }
 }
 
 fn paragraph_end(text: &str, first_end: usize) -> usize {

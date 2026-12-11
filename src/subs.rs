@@ -20,9 +20,42 @@ pub fn remove_extra_newlines(text: &str) -> String {
 }
 
 pub(crate) fn collapse_newlines(text: &str) -> Cow<'_, str> {
-    static DOUBLE_LINE_END: LazyLock<String> =
-        LazyLock::new(|| LINE_END.repeat(2));
-    regexes::RE_NEWLINES.replace_all(text, DOUBLE_LINE_END.as_str())
+    static TRIPLE_LINE_END: LazyLock<String> =
+        LazyLock::new(|| LINE_END.repeat(3));
+    let finder = memchr::memmem::Finder::new(TRIPLE_LINE_END.as_bytes());
+    let mut output = String::new();
+    let mut copied = 0;
+    while let Some(offset) = finder.find(&text.as_bytes()[copied..]) {
+        let run_start = copied + offset;
+        output.push_str(&text[copied..run_start]);
+        output.push_str(LINE_END);
+        output.push_str(LINE_END);
+        copied = run_start + LINE_END.len() * 3;
+        while text[copied..].starts_with(LINE_END) {
+            copied += LINE_END.len();
+        }
+    }
+    if copied == 0 {
+        return Cow::Borrowed(text);
+    }
+    output.push_str(&text[copied..]);
+    Cow::Owned(output)
+}
+
+/// Iterate over lines like [`str::lines`], using the faster `memchr`
+pub(crate) fn lines(text: &str) -> impl Iterator<Item = &str> {
+    let mut rest = text;
+    std::iter::from_fn(move || {
+        if rest.is_empty() {
+            return None;
+        }
+        let Some(newline) = memchr::memchr(b'\n', rest.as_bytes()) else {
+            return Some(std::mem::take(&mut rest));
+        };
+        let line = &rest[..newline];
+        rest = &rest[newline + 1..];
+        Some(line.strip_suffix('\r').unwrap_or(line))
+    })
 }
 
 /// Replace tabs with spaces
@@ -67,7 +100,22 @@ pub fn remove_trailing_spaces(text: &str) -> String {
 }
 
 pub(crate) fn strip_trailing_spaces(text: &str) -> Cow<'_, str> {
-    regexes::RE_TRAIL.replace_all(text, LINE_END)
+    static SPACE_LINE_END: LazyLock<String> =
+        LazyLock::new(|| [" ", LINE_END].concat());
+    let finder = memchr::memmem::Finder::new(SPACE_LINE_END.as_bytes());
+    let mut matches = finder.find_iter(text.as_bytes()).peekable();
+    if matches.peek().is_none() {
+        return Cow::Borrowed(text);
+    }
+    let mut output = String::with_capacity(text.len());
+    let mut copied = 0;
+    for space in matches {
+        let line_end = space + 1;
+        output.push_str(text[copied..line_end].trim_end_matches(' '));
+        copied = line_end;
+    }
+    output.push_str(&text[copied..]);
+    Cow::Owned(output)
 }
 
 /// Remove trailing blank lines from file

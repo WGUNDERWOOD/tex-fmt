@@ -594,6 +594,7 @@ dependencies = [
  "ignore",
  "js-sys",
  "log",
+ "memchr",
  "merge",
  "regex",
  "similar",

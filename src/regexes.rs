@@ -1,6 +1,5 @@
 //! Regexes and matching utilities
 
-use crate::LINE_END;
 use regex::{Regex, RegexSet};
 use std::sync::LazyLock;
 
@@ -35,15 +34,6 @@ pub const TABLES: [&str; 4] = ["tabular", "tabularx", "longtable", "xltabular"];
 // A static `String` which is a regex to match any of [`SPLITTING_COMMANDS`].
 static SPLITTING_STRING: LazyLock<String> =
     LazyLock::new(|| ["(", SPLITTING.join("|").as_str(), ")"].concat());
-
-// Regex to match newlines
-pub static RE_NEWLINES: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!(r"{LINE_END}{LINE_END}({LINE_END})+")).unwrap()
-});
-
-// Regex to match trailing new ines
-pub static RE_TRAIL: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&format!(r" +{LINE_END}")).unwrap());
 
 // Regex that matches splitting commands
 pub static RE_SPLITTING: LazyLock<RegexSet> =
