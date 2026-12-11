@@ -1,6 +1,11 @@
-default: test doc clippy format shellcheck shellinstall wasm todo
+default: \
+  test doc clippy format \
+  shellcheck shellinstall wasm perf todo
 
-all: default prof binary logo ctan perf latex
+all: \
+  test doc clippy format \
+  shellcheck shellinstall wasm todo \
+  prof binary logo ctan perfcomp latex
 
 alias b := build
 alias d := doc
@@ -43,6 +48,9 @@ wasm:
 
 perf:
   @cd extra && bash perf.sh
+
+perfcomp:
+  @cd extra && bash perfcomp.sh
 
 prof:
   @cd extra && bash prof.sh

@@ -2,9 +2,8 @@
 
 use crate::comments::{may_contain_literal, Source};
 use crate::format::{Pattern, State};
-use crate::regexes::{TABLES_BEGIN, TABLES_END};
+use crate::regexes::TABLES;
 use crate::LINE_END;
-use itertools::Itertools;
 use regex::Regex;
 
 // Remove all double spaces from the table
@@ -88,21 +87,23 @@ fn align_rows(text: &str, masked: &str) -> String {
         .zip(masked.lines())
         .map(|(line, mask)| Row::new(line, mask))
         .collect();
-    let columns = rows
-        .iter()
-        .map(|row| row.separators.len())
-        .max()
-        .unwrap_or(0);
-    let mut widths = vec![0; columns];
-    for row in &rows {
-        for (cell, width) in row.cells().zip(&mut widths) {
-            *width = (*width).max(cell.len());
+
+    // Each nested table is aligned independently of its parent
+    let groups = nesting_groups(masked);
+    let mut widths: Vec<Vec<usize>> = vec![vec![]; groups.len()];
+    for (row, &group) in rows.iter().zip(&groups) {
+        let widths = &mut widths[group];
+        for (column, cell) in row.cells().enumerate() {
+            if column == widths.len() {
+                widths.push(0);
+            }
+            widths[column] = widths[column].max(cell.len());
         }
     }
 
     let mut output = String::with_capacity(text.len());
-    for row in rows {
-        for (cell, width) in row.cells().zip(&widths) {
+    for (row, &group) in rows.iter().zip(&groups) {
+        for (cell, width) in row.cells().zip(&widths[group]) {
             output.push_str(cell);
             output.extend(std::iter::repeat_n(' ', width - cell.len()));
             output.push('&');
@@ -115,6 +116,32 @@ fn align_rows(text: &str, masked: &str) -> String {
     output
 }
 
+/// Assign each line of a table to the (possibly nested) table it belongs to.
+///
+/// The outermost table is group 0 and each nested table gets a new group.
+/// Lines opening or closing a nested table belong to the enclosing table.
+fn nesting_groups(masked: &str) -> Vec<usize> {
+    let mut stack: Vec<usize> = vec![];
+    let mut count = 0;
+    masked
+        .lines()
+        .map(|line| {
+            let (opens, closes) = count_table_delims(line);
+            for _ in 0..closes.saturating_sub(opens) {
+                stack.pop();
+            }
+            let group = stack.last().copied().unwrap_or(0);
+            for _ in 0..opens.saturating_sub(closes) {
+                if !stack.is_empty() {
+                    count += 1;
+                }
+                stack.push(count);
+            }
+            group
+        })
+        .collect()
+}
+
 // Format a single table
 fn format_table(text: &str, masked: &str) -> String {
     let (text, masked) = remove_double_spaces(text, masked);
@@ -122,25 +149,41 @@ fn format_table(text: &str, masked: &str) -> String {
     align_rows(&text, &masked)
 }
 
-fn contains_table_begin(line: &str) -> bool {
-    TABLES_BEGIN.iter().any(|r| line.contains(r))
+// Count the table environments opened and closed on a line
+fn count_table_delims(line: &str) -> (usize, usize) {
+    let mut opens = 0;
+    let mut closes = 0;
+    for (index, _) in line.match_indices('{') {
+        let name = &line[index + 1..];
+        let is_table = TABLES.iter().any(|table| {
+            name.strip_prefix(table).is_some_and(|r| r.starts_with('}'))
+        });
+        if is_table {
+            let command = &line[..index];
+            if command.ends_with("\\begin") {
+                opens += 1;
+            } else if command.ends_with("\\end") {
+                closes += 1;
+            }
+        }
+    }
+    (opens, closes)
 }
 
-fn contains_table_end(line: &str) -> bool {
-    TABLES_END.iter().any(|r| line.contains(r))
-}
-
-// Locate all the tables in the text
+// Locate the line ranges of all the outermost tables in the text
 fn find_table_positions(text: &str) -> Vec<(usize, usize)> {
     let mut table_positions = vec![];
     let mut begin: usize = 0;
-    let mut end: usize;
+    let mut depth: usize = 0;
     for (linum, line) in text.lines().enumerate() {
-        if contains_table_begin(line) {
+        let (opens, closes) = count_table_delims(line);
+        if depth == 0 && opens > closes {
             begin = linum;
-        } else if contains_table_end(line) {
-            end = linum;
-            table_positions.push((begin, end));
+        }
+        let previous_depth = depth;
+        depth = (depth + opens).saturating_sub(closes);
+        if previous_depth > 0 && depth == 0 {
+            table_positions.push((begin, linum));
         }
     }
     table_positions
@@ -165,51 +208,33 @@ pub fn format_tables(text: &str) -> String {
         return text.to_string();
     }
 
-    let first_table_begin = table_positions[0].0;
-    let mut new_text: String =
-        text.lines().take(first_table_begin).join(LINE_END);
-    new_text.push_str(LINE_END);
+    let lines: Vec<&str> = text.lines().collect();
+    let masks: Vec<&str> = mask.lines().collect();
+    let mut new_text = String::with_capacity(text.len());
+    let push_lines = |new_text: &mut String, lines: &[&str]| {
+        for line in lines {
+            new_text.push_str(line);
+            new_text.push_str(LINE_END);
+        }
+    };
 
-    for (t, table_position) in table_positions.iter().enumerate() {
-        // format each table
-        let begin = table_position.0;
-        let end = table_position.1;
-        let table_text: String = text
-            .lines()
-            .skip(begin)
-            .take(end - begin + 1)
-            .join(LINE_END);
-        let table_mask = mask
-            .lines()
-            .skip(begin)
-            .take(end - begin + 1)
-            .join(LINE_END);
-        let new_table_text = format_table(&table_text, &table_mask);
-        new_text.push_str(&new_table_text);
-
-        // format text following each table
-        let next_table_begin = if t + 1 < table_positions.len() {
-            table_positions[t + 1].0
-        } else {
-            text.lines().count()
-        };
-        let next_text: String = text
-            .lines()
-            .skip(end + 1)
-            .take(next_table_begin - end - 1)
-            .join(LINE_END);
-        new_text.push_str(&next_text);
-        new_text.push_str(LINE_END);
+    let mut next = 0;
+    for (begin, end) in table_positions {
+        push_lines(&mut new_text, &lines[next..begin]);
+        let table_text = lines[begin..=end].join(LINE_END);
+        let table_mask = masks[begin..=end].join(LINE_END);
+        new_text.push_str(&format_table(&table_text, &table_mask));
+        next = end + 1;
     }
-
+    push_lines(&mut new_text, &lines[next..]);
     new_text
 }
 
 /// Information on the table state of a line
 #[derive(Clone, Debug)]
 pub struct Table {
-    /// Whether the line is in a table
-    pub actual: bool,
+    /// The number of tables enclosing the end of the line
+    pub depth: usize,
     /// Whether the line appears to be in a table
     pub visual: bool,
 }
@@ -219,7 +244,7 @@ impl Table {
     #[must_use]
     pub const fn new() -> Self {
         Self {
-            actual: false,
+            depth: 0,
             visual: false,
         }
     }
@@ -234,20 +259,13 @@ impl Default for Table {
 // Check if a line is inside a table
 #[must_use]
 pub fn is_inside_table(line: &str, state: &State, pattern: &Pattern) -> Table {
-    let begin = pattern.contains_env_begin && contains_table_begin(line);
-    let end = pattern.contains_env_end && contains_table_end(line);
-    let actual: bool;
-    let visual: bool;
-    if begin {
-        actual = true;
-        visual = true;
-    } else if end {
-        actual = false;
-        visual = true;
-    } else {
-        actual = state.table.actual;
-        visual = state.table.actual;
-    }
-
-    Table { actual, visual }
+    let (opens, closes) =
+        if pattern.contains_env_begin || pattern.contains_env_end {
+            count_table_delims(line)
+        } else {
+            (0, 0)
+        };
+    let depth = (state.table.depth + opens).saturating_sub(closes);
+    let visual = opens > 0 || state.table.depth > 0;
+    Table { depth, visual }
 }

@@ -30,13 +30,7 @@ const SPLITTING: [&str; 6] = [
 ];
 
 /// Match table commands
-const TABLES: [&str; 4] = ["tabular", "tabularx", "longtable", "xltabular"];
-pub static TABLES_BEGIN: LazyLock<[String; 4]> = LazyLock::new(|| {
-    std::array::from_fn(|s| format!("\\begin{{{}}}", TABLES[s]))
-});
-pub static TABLES_END: LazyLock<[String; 4]> = LazyLock::new(|| {
-    std::array::from_fn(|s| format!("\\end{{{}}}", TABLES[s]))
-});
+pub const TABLES: [&str; 4] = ["tabular", "tabularx", "longtable", "xltabular"];
 
 // A static `String` which is a regex to match any of [`SPLITTING_COMMANDS`].
 static SPLITTING_STRING: LazyLock<String> =

@@ -15,7 +15,7 @@
 *** Update bindgen version in CI GitHub action file from Cargo.toml
 ** Run tests
 *** just
-*** just perf
+*** just perfcomp
 *** Update performance results in README.md
 ** Push to GitHub and check action tests pass
 ** Create a git tag
