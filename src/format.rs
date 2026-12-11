@@ -9,7 +9,7 @@ use crate::indent::{
 };
 use crate::logging::{record_file_log, record_line_log, Log};
 use crate::read::{read, read_stdin};
-use crate::regexes::{ENV_BEGIN, ENV_END, RE_PATTERN_COMMAND};
+use crate::regexes::{ENV_BEGIN, ENV_END};
 use crate::subs;
 use crate::table::{format_tables, is_inside_table, Table};
 use crate::verbatim::{get_line_verbatim, Verbatim};
@@ -444,29 +444,63 @@ impl Pattern {
             contains_comment: s.contains('%'),
             contains_verb: false,
         };
-        if !s.contains('\\') {
-            return pattern;
-        }
-        for command in RE_PATTERN_COMMAND.find_iter(s) {
-            match s.as_bytes()[command.start() + 1] {
-                b'v' | b'V' | b'm' | b'l' => pattern.contains_verb = true,
-                b'i' => {
+        let bytes = s.as_bytes();
+        for (index, _) in s.match_indices('\\') {
+            let rest = &bytes[index + 1..];
+            match rest.first() {
+                Some(b'v' | b'V') if rest[1..].starts_with(b"erb") => {
+                    pattern.contains_verb = true;
+                }
+                Some(b'm') if rest.starts_with(b"mint") => {
+                    pattern.contains_verb = true;
+                }
+                Some(b'l') if rest.starts_with(b"lstinline") => {
+                    pattern.contains_verb = true;
+                }
+                Some(b'i') if rest.starts_with(b"item") => {
                     pattern.contains_item = true;
-                    pattern.contains_splitting |= s
-                        .as_bytes()
-                        .get(command.end())
+                    pattern.contains_splitting |= rest
+                        .get(4)
                         .is_none_or(|byte| !byte.is_ascii_alphabetic());
                 }
-                first => {
+                Some(b'b') if rest.starts_with(b"begin{") => {
                     pattern.contains_splitting = true;
-                    pattern.contains_env_begin |= first == b'b';
-                    pattern.contains_env_end |= first == b'e';
+                    pattern.contains_env_begin = true;
                 }
+                Some(b'e') if rest.starts_with(b"end{") => {
+                    pattern.contains_splitting = true;
+                    pattern.contains_env_end = true;
+                }
+                Some(b'c' | b'p' | b's') if is_sectioning(rest) => {
+                    pattern.contains_splitting = true;
+                }
+                _ => {}
             }
         }
         pattern.contains_item &= pattern.contains_splitting;
         pattern
     }
+}
+
+/// Check if a command name (after the backslash) is `\chapter{`,
+/// `\part{` or `\section{`, allowing a star and up to two `sub` prefixes.
+fn is_sectioning(rest: &[u8]) -> bool {
+    let after = if let Some(after) = rest.strip_prefix(b"chapter") {
+        after
+    } else if let Some(after) = rest.strip_prefix(b"part") {
+        after
+    } else {
+        let mut name = rest;
+        for _ in 0..2 {
+            name = name.strip_prefix(b"sub").unwrap_or(name);
+        }
+        let Some(after) = name.strip_prefix(b"section") else {
+            return false;
+        };
+        after
+    };
+    let after = after.strip_prefix(b"*").unwrap_or(after);
+    after.first() == Some(&b'{')
 }
 
 /// Run tex-fmt with the provided arguments
