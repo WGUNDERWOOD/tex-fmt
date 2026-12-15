@@ -98,7 +98,14 @@ impl<'a> Line<'a> {
             pos += name_len;
             if !matches!(
                 name,
-                "verb" | "Verb" | "lstinline" | "mintinline" | "mint"
+                "verb"
+                    | "Verb"
+                    | "lstinline"
+                    | "mintinline"
+                    | "mint"
+                    | "url"
+                    | "nolinkurl"
+                    | "href"
             ) {
                 continue;
             }
@@ -298,14 +305,25 @@ pub(crate) fn may_contain_literal(text: &str) -> bool {
 }
 
 /// Check if a command name (after the backslash) starts with `verb`,
-/// `Verb`, `mint` or `lstinline`.
+/// `Verb`, `mint`, `lstinline`, `url`, `nolinkurl` or `href`.
+///
+/// URL arguments only need protecting from being read as comments,
+/// so URL commands count only when a `%` follows them on the same line.
 pub(crate) fn is_literal_command(rest: &[u8]) -> bool {
     match rest.first() {
         Some(b'v' | b'V') => rest[1..].starts_with(b"erb"),
         Some(b'm') => rest.starts_with(b"mint"),
         Some(b'l') => rest.starts_with(b"lstinline"),
+        Some(b'u') => rest.starts_with(b"url") && percent_on_line(rest),
+        Some(b'n') => rest.starts_with(b"nolinkurl") && percent_on_line(rest),
+        Some(b'h') => rest.starts_with(b"href") && percent_on_line(rest),
         _ => false,
     }
+}
+
+fn percent_on_line(rest: &[u8]) -> bool {
+    let line = memchr::memchr(b'\n', rest).map_or(rest, |end| &rest[..end]);
+    memchr::memchr(b'%', line).is_some()
 }
 
 fn paragraph_end(text: &str, first_end: usize) -> usize {
@@ -320,6 +338,9 @@ fn paragraph_end(text: &str, first_end: usize) -> usize {
 }
 
 fn literal_end<'a>(name: &str, rest: &'a str) -> Option<&'a str> {
+    if matches!(name, "url" | "nolinkurl" | "href") {
+        return url_end(name, rest);
+    }
     let mut rest = rest
         .strip_prefix('*')
         .filter(|_| matches!(name, "verb" | "Verb"))
@@ -349,6 +370,32 @@ fn literal_end<'a>(name: &str, rest: &'a str) -> Option<&'a str> {
     }
     let end = payload.find(delimiter)?;
     Some(&payload[end + delimiter.len_utf8()..])
+}
+
+/// Return the text after the URL argument of `\url`, `\nolinkurl` or `\href`.
+/// Only the URL is literal; the link text of `\href` is formatted as usual.
+fn url_end<'a>(name: &str, rest: &'a str) -> Option<&'a str> {
+    let mut rest = rest.trim_start_matches([' ', '\t']);
+    if name == "href" {
+        if let Some(options) = rest.strip_prefix('[') {
+            rest = after_group(options, '[', ']', false)?
+                .trim_start_matches([' ', '\t']);
+        }
+    }
+    let delimiter = rest.chars().next()?;
+    let payload = &rest[delimiter.len_utf8()..];
+    match delimiter {
+        '{' => after_group(payload, '{', '}', true),
+        // `\url` also accepts verb-style delimiters.
+        _ if name != "href"
+            && !delimiter.is_whitespace()
+            && !delimiter.is_alphanumeric() =>
+        {
+            let end = payload.find(delimiter)?;
+            Some(&payload[end + delimiter.len_utf8()..])
+        }
+        _ => None,
+    }
 }
 
 /// Return the text after a balanced group whose opener has been consumed.

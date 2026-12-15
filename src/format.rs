@@ -475,6 +475,12 @@ impl Pattern {
                 Some(b'v' | b'V' | b'm' | b'l') if is_literal_command(rest) => {
                     pattern.contains_verb = true;
                 }
+                // URL commands only matter if there is a percent sign.
+                Some(b'u' | b'n' | b'h')
+                    if pattern.contains_comment && is_literal_command(rest) =>
+                {
+                    pattern.contains_verb = true;
+                }
                 Some(b'i') if rest.starts_with(b"item") => {
                     pattern.contains_item = true;
                     pattern.contains_splitting |= rest

@@ -1,0 +1,15 @@
+\documentclass{article}
+\usepackage{hyperref}
+
+\begin{document}
+
+\href{https://example.com/a%20b.pdf}{Link with \%}.
+
+\begin{itemize}
+\item Some words before a link \href{https://example.com/aaaaaaaaaa?bbbbbbbbbb=cc%3Add+ee%3Aff+gg%3Ahh}{link text that is long} and then some more words.
+\item \url{https://example.com/a%20b#c} and \nolinkurl{a%b}
+\item \url{https://example.com/a-b#c} and \href{https://example.com/d}{text {e}}
+\item \url|https://example.com/{%| and \href[opt]{https://example.com/%7B}{text} % comment {
+\end{itemize}
+
+\end{document}
