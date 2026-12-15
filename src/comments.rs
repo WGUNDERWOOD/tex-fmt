@@ -109,9 +109,14 @@ impl<'a> Line<'a> {
             ) {
                 continue;
             }
-            let end = literal_end(name, &text[pos..line_end])
-                .map(|suffix| line_end - suffix.len())
-                .or_else(|| {
+            let is_url = matches!(name, "url" | "nolinkurl" | "href");
+            let suffix = literal_end(name, &text[pos..line_end]);
+            if is_url && suffix.is_none() {
+                // Without a complete URL argument, format as usual.
+                continue;
+            }
+            let end =
+                suffix.map(|suffix| line_end - suffix.len()).or_else(|| {
                     if name != "Verb" {
                         return None;
                     }
@@ -389,7 +394,8 @@ fn url_end<'a>(name: &str, rest: &'a str) -> Option<&'a str> {
         // `\url` also accepts verb-style delimiters.
         _ if name != "href"
             && !delimiter.is_whitespace()
-            && !delimiter.is_alphanumeric() =>
+            && !delimiter.is_alphanumeric()
+            && delimiter != '}' =>
         {
             let end = payload.find(delimiter)?;
             Some(&payload[end + delimiter.len_utf8()..])
