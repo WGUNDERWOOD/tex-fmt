@@ -97,7 +97,7 @@ fn align_rows(text: &str, masked: &str) -> String {
             if column == widths.len() {
                 widths.push(0);
             }
-            widths[column] = widths[column].max(cell.len());
+            widths[column] = widths[column].max(cell.chars().count());
         }
     }
 
@@ -105,7 +105,8 @@ fn align_rows(text: &str, masked: &str) -> String {
     for (row, &group) in rows.iter().zip(&groups) {
         for (cell, width) in row.cells().zip(&widths[group]) {
             output.push_str(cell);
-            output.extend(std::iter::repeat_n(' ', width - cell.len()));
+            output
+                .extend(std::iter::repeat_n(' ', width - cell.chars().count()));
             output.push('&');
         }
 
