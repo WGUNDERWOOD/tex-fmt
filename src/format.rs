@@ -58,11 +58,35 @@ impl<'a> PendingLine<'a> {
 
 /// Central function to format a file
 ///
+/// The output uses the line endings of the input, as determined by its first
+/// line break: CRLF if that is preceded by a carriage return, LF otherwise.
+///
 /// # Panics
 ///
 /// This function panics upon an unrecoverable formatting error
-#[allow(clippy::too_many_lines)]
 pub fn format_file(
+    old_text: &str,
+    file: &Path,
+    args: &Args,
+    logs: &mut Vec<Log>,
+) -> String {
+    if uses_crlf(old_text) {
+        let old_text = old_text.replace("\r\n", LINE_END);
+        format_text(&old_text, file, args, logs).replace(LINE_END, "\r\n")
+    } else {
+        format_text(old_text, file, args, logs)
+    }
+}
+
+/// Whether the first line break in the text is CRLF
+fn uses_crlf(text: &str) -> bool {
+    memchr::memchr(b'\n', text.as_bytes())
+        .is_some_and(|i| i > 0 && text.as_bytes()[i - 1] == b'\r')
+}
+
+/// Format text with LF line endings
+#[allow(clippy::too_many_lines)]
+fn format_text(
     old_text: &str,
     file: &Path,
     args: &Args,
