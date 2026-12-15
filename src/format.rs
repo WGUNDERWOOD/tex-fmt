@@ -472,7 +472,9 @@ impl Pattern {
         for index in memchr::memchr_iter(b'\\', bytes) {
             let rest = &bytes[index + 1..];
             match rest.first() {
-                Some(b'v' | b'V' | b'm' | b'l') if is_literal_command(rest) => {
+                Some(b'v' | b'V' | b'm' | b'l' | b'u' | b'h')
+                    if is_literal_command(rest) =>
+                {
                     pattern.contains_verb = true;
                 }
                 Some(b'i') if rest.starts_with(b"item") => {

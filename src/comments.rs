@@ -98,8 +98,19 @@ impl<'a> Line<'a> {
             pos += name_len;
             if !matches!(
                 name,
-                "verb" | "Verb" | "lstinline" | "mintinline" | "mint"
+                "verb"
+                    | "Verb"
+                    | "lstinline"
+                    | "mintinline"
+                    | "mint"
+                    | "url"
+                    | "href"
             ) {
+                continue;
+            }
+            if matches!(name, "url" | "href")
+                && !text[pos..line_end].starts_with('{')
+            {
                 continue;
             }
             let end = literal_end(name, &text[pos..line_end])
@@ -298,12 +309,14 @@ pub(crate) fn may_contain_literal(text: &str) -> bool {
 }
 
 /// Check if a command name (after the backslash) starts with `verb`,
-/// `Verb`, `mint` or `lstinline`.
+/// `Verb`, `mint`, `lstinline`, `url` or `href`.
 pub(crate) fn is_literal_command(rest: &[u8]) -> bool {
     match rest.first() {
         Some(b'v' | b'V') => rest[1..].starts_with(b"erb"),
         Some(b'm') => rest.starts_with(b"mint"),
         Some(b'l') => rest.starts_with(b"lstinline"),
+        Some(b'u') => rest.starts_with(b"url"),
+        Some(b'h') => rest.starts_with(b"href"),
         _ => false,
     }
 }
