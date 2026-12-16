@@ -70,3 +70,11 @@ pub static RE_SPLITTING_SHARED_LINE_CAPTURE: LazyLock<Regex> =
         )
         .unwrap()
     });
+
+/// Multiple spaces after a non-space character, to remove from tables
+pub(crate) static RE_DOUBLE_SPACES: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(\S) {2,}").unwrap());
+
+/// A table row break followed by more content on the same line
+pub(crate) static RE_TABLE_BREAK: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\\\\ .*\S").unwrap());

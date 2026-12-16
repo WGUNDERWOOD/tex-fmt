@@ -2,17 +2,16 @@
 
 use crate::comments::{may_contain_literal, Source};
 use crate::format::{Pattern, State};
-use crate::regexes::TABLES;
+use crate::regexes::{RE_DOUBLE_SPACES, RE_TABLE_BREAK, TABLES};
 use crate::LINE_END;
-use regex::Regex;
+use std::ops::Range;
 
 // Remove all double spaces from the table
 fn remove_double_spaces(text: &str, masked: &str) -> (String, String) {
-    let re = Regex::new(r"(\S) {2,}").unwrap();
     let mut output = String::with_capacity(text.len());
     let mut mask = String::with_capacity(masked.len());
     let mut start = 0;
-    for m in re.find_iter(masked) {
+    for m in RE_DOUBLE_SPACES.find_iter(masked) {
         let end = m.start() + m.as_str().trim_end_matches(' ').len() + 1;
         output.push_str(&text[start..end]);
         mask.push_str(&masked[start..end]);
@@ -25,7 +24,6 @@ fn remove_double_spaces(text: &str, masked: &str) -> (String, String) {
 
 // Add line breaks after "\\"
 fn add_line_breaks(text: &str, masked: &str) -> (String, String) {
-    let re_break = Regex::new(r"\\\\ .*\S").unwrap();
     let mut new_text = String::new();
     let mut new_mask = String::new();
     for (line, mask) in text.lines().zip(masked.lines()) {
@@ -33,7 +31,7 @@ fn add_line_breaks(text: &str, masked: &str) -> (String, String) {
         let mut start = 0;
         let mut end = mask.len();
         for _ in 0..11 {
-            let Some(row_end) = re_break.find(&mask[start..end]) else {
+            let Some(row_end) = RE_TABLE_BREAK.find(&mask[start..end]) else {
                 break;
             };
             let split = start + row_end.start() + 2;
@@ -154,38 +152,52 @@ fn format_table(text: &str, masked: &str) -> String {
 fn count_table_delims(line: &str) -> (usize, usize) {
     let mut opens = 0;
     let mut closes = 0;
-    for (index, _) in line.match_indices('{') {
-        let name = &line[index + 1..];
-        let is_table = TABLES.iter().any(|table| {
+    for index in memchr::memchr_iter(b'\\', line.as_bytes()) {
+        let rest = &line[index + 1..];
+        let (name, count) = if let Some(name) = rest.strip_prefix("begin{") {
+            (name, &mut opens)
+        } else if let Some(name) = rest.strip_prefix("end{") {
+            (name, &mut closes)
+        } else {
+            continue;
+        };
+        if TABLES.iter().any(|table| {
             name.strip_prefix(table).is_some_and(|r| r.starts_with('}'))
-        });
-        if is_table {
-            let command = &line[..index];
-            if command.ends_with("\\begin") {
-                opens += 1;
-            } else if command.ends_with("\\end") {
-                closes += 1;
-            }
+        }) {
+            *count += 1;
         }
     }
     (opens, closes)
 }
 
-// Locate the line ranges of all the outermost tables in the text
-fn find_table_positions(text: &str) -> Vec<(usize, usize)> {
+// Locate the byte ranges of the lines of all the outermost tables in the
+// text, excluding the final line break
+fn find_table_positions(text: &str) -> Vec<Range<usize>> {
+    // Every table name contains "tab", so only check lines containing it.
+    debug_assert!(TABLES.iter().all(|table| table.contains("tab")));
+    let finder = memchr::memmem::Finder::new("tab");
+    let bytes = text.as_bytes();
     let mut table_positions = vec![];
     let mut begin: usize = 0;
     let mut depth: usize = 0;
-    for (linum, line) in text.lines().enumerate() {
-        let (opens, closes) = count_table_delims(line);
+    let mut search = 0;
+    while let Some(found) = finder.find(&bytes[search..]) {
+        let index = search + found;
+        let start =
+            memchr::memrchr(b'\n', &bytes[..index]).map_or(0, |i| i + 1);
+        let end = memchr::memchr(b'\n', &bytes[index..])
+            .map_or(text.len(), |i| index + i);
+        let (opens, closes) = count_table_delims(&text[start..end]);
         if depth == 0 && opens > closes {
-            begin = linum;
+            begin = start;
         }
         let previous_depth = depth;
         depth = (depth + opens).saturating_sub(closes);
         if previous_depth > 0 && depth == 0 {
-            table_positions.push((begin, linum));
+            let end = start + text[start..end].trim_end_matches('\r').len();
+            table_positions.push(begin..end);
         }
+        search = end;
     }
     table_positions
 }
@@ -202,32 +214,34 @@ fn mask_table_literals(text: &str) -> String {
 // Format all the tables in the text
 #[must_use]
 pub fn format_tables(text: &str) -> String {
-    let mask = may_contain_literal(text).then(|| mask_table_literals(text));
-    let mask = mask.as_deref().unwrap_or(text);
-    let table_positions = find_table_positions(mask);
+    // Masking literals can only remove tables, so check for them first.
+    let mut table_positions = find_table_positions(text);
     if table_positions.is_empty() {
         return text.to_string();
     }
-
-    let lines: Vec<&str> = text.lines().collect();
-    let masks: Vec<&str> = mask.lines().collect();
-    let mut new_text = String::with_capacity(text.len());
-    let push_lines = |new_text: &mut String, lines: &[&str]| {
-        for line in lines {
-            new_text.push_str(line);
-            new_text.push_str(LINE_END);
-        }
-    };
-
-    let mut next = 0;
-    for (begin, end) in table_positions {
-        push_lines(&mut new_text, &lines[next..begin]);
-        let table_text = lines[begin..=end].join(LINE_END);
-        let table_mask = masks[begin..=end].join(LINE_END);
-        new_text.push_str(&format_table(&table_text, &table_mask));
-        next = end + 1;
+    let masked = may_contain_literal(text).then(|| mask_table_literals(text));
+    if let Some(masked) = &masked {
+        table_positions = find_table_positions(masked);
     }
-    push_lines(&mut new_text, &lines[next..]);
+    let mask = masked.as_deref().unwrap_or(text);
+
+    let mut new_text = String::with_capacity(text.len());
+    let mut next = 0;
+    for range in table_positions {
+        new_text.push_str(&text[next..range.start]);
+        new_text.push_str(&format_table(
+            &text[range.clone()],
+            &mask[range.clone()],
+        ));
+        // Each formatted row already ends with a line break.
+        next = text[range.end..]
+            .find('\n')
+            .map_or(text.len(), |index| range.end + index + 1);
+    }
+    new_text.push_str(&text[next..]);
+    if !new_text.ends_with('\n') {
+        new_text.push_str(LINE_END);
+    }
     new_text
 }
 
