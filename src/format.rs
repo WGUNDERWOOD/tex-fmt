@@ -3,7 +3,7 @@
 use crate::args::{Args, TabChar};
 use crate::comments::{is_literal_command, may_contain_literal, Line, Source};
 use crate::environment::EnvironmentMatcher;
-use crate::ignore::{get_ignore, Ignore};
+use crate::ignore::{get_ignore, ignore_marker, Ignore, IGNORE_MARKER};
 use crate::indent::{
     calculate_line_indent, Indent, IndentEnvironments, OutputLine,
 };
@@ -139,12 +139,11 @@ fn format_text(
         let text = text.as_ref();
         let syntax = pending.protected.unwrap_or(text);
         let pattern = Pattern::new(syntax);
-        let mut line =
-            if pending.protected.is_none() && state.verbatim.actual > 0 {
-                Line::plain(text)
-            } else {
-                Line::new(syntax, &pattern)
-            };
+        let mut line = if state.verbatim.actual > 0 {
+            Line::plain(text)
+        } else {
+            Line::new(syntax, &pattern)
+        };
 
         let mut temp_state = state.clone();
         temp_state.linum_old = pending.linum_old;
@@ -318,23 +317,33 @@ fn clean_text<'a>(text: &'a str, args: &Args) -> Cow<'a, str> {
     text
 }
 
-/// Keep physical lines occupied by a multiline or unfinished inline literal.
+/// Keep physical lines occupied by a multiline or unfinished inline literal,
+/// or by the contents of a verbatim environment or ignore block.
 fn clean_source<'a>(
     text: &'a str,
     args: &Args,
 ) -> (Cow<'a, str>, Vec<(usize, String)>) {
-    if !may_contain_literal(text) {
+    let verbatims = EnvironmentMatcher::new(&args.verbatims);
+    if !may_contain_literal(text)
+        && !verbatims.begins_on(text)
+        && !text.contains(IGNORE_MARKER)
+    {
         return (clean_text(text, args), Vec::new());
     }
-    let mut protected = Vec::new();
-    let mut output = String::with_capacity(text.len());
-    let mut plain_start = 0;
+    // Ranges of the source to keep unchanged, with any literal masks
+    let mut kept: Vec<(Range<usize>, Option<String>)> = Vec::new();
     let mut source = Source::new(text);
-    let verbatims = EnvironmentMatcher::new(&args.verbatims);
     let mut verbatim_depth = 0usize;
-    while let Some((line, protect)) = source.next_relevant(verbatim_depth == 0)
+    let mut ignore = false;
+    let mut raw_start = 0;
+    while let Some((line, protect)) =
+        source.next_relevant(verbatim_depth == 0 && !ignore)
     {
+        let start = line.text.as_ptr().addr() - text.as_ptr().addr();
+        let end = start + line.text.len();
+        let raw_before = verbatim_depth > 0 || ignore;
         for markers in line.masked().lines() {
+            ignore = ignore_marker(markers).unwrap_or(ignore);
             if markers.contains(ENV_BEGIN) && verbatims.begins_on(markers) {
                 verbatim_depth += 1;
             } else if verbatim_depth > 0
@@ -344,16 +353,35 @@ fn clean_source<'a>(
                 verbatim_depth -= 1;
             }
         }
+        let raw_after = verbatim_depth > 0 || ignore;
+        if !raw_before && raw_after {
+            raw_start = end;
+        } else if raw_before && !raw_after {
+            kept.push((raw_start..start, None));
+        }
         if protect {
-            let cursor = line.text.as_ptr().addr() - text.as_ptr().addr();
-            output.push_str(&clean_text(&text[plain_start..cursor], args));
-            protected.push((output.len(), line.masked().to_owned()));
-            output.push_str(line.text);
-            plain_start = cursor + line.text.len();
+            kept.push((start..end, Some(line.masked().to_owned())));
         }
     }
-    if protected.is_empty() {
-        return (clean_text(text, args), protected);
+    if verbatim_depth > 0 || ignore {
+        // Keep an unfinished block up to its last nonblank line.
+        let end = text.trim_end().len();
+        let end = text[end..].find('\n').map_or(text.len(), |i| end + i + 1);
+        kept.push((raw_start..end, None));
+    }
+    kept.retain(|(range, _)| !range.is_empty());
+    if kept.is_empty() {
+        return (clean_text(text, args), Vec::new());
+    }
+    let mut protected = Vec::with_capacity(kept.len());
+    let mut output = String::with_capacity(text.len());
+    let mut plain_start = 0;
+    for (range, mask) in kept {
+        output.push_str(&clean_text(&text[plain_start..range.start], args));
+        let contents = &text[range.clone()];
+        protected.push((output.len(), mask.unwrap_or_else(|| contents.into())));
+        output.push_str(contents);
+        plain_start = range.end;
     }
     output.push_str(&clean_text(&text[plain_start..], args));
     (Cow::Owned(output), protected)

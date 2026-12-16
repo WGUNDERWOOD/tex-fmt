@@ -1,6 +1,7 @@
 //! Recognising comments and literal inline arguments.
 
 use crate::format::Pattern;
+use crate::ignore::IGNORE_MARKER;
 use std::ops::Range;
 
 /// A line with the locations of its literal arguments and trailing comment.
@@ -195,18 +196,21 @@ impl<'a> Source<'a> {
         }
     }
 
-    /// Skip lines that cannot contain literals or change the verbatim state.
+    /// Skip lines that cannot contain literals or change the verbatim or
+    /// ignore state.
     pub(crate) fn next_relevant(
         &mut self,
         allow_literals: bool,
     ) -> Option<(Line<'a>, bool)> {
         let bytes = self.rest.as_bytes();
-        let command = memchr::memchr_iter(b'\\', bytes).find(|&index| {
-            let rest = &bytes[index + 1..];
-            rest.starts_with(b"begin{")
-                || rest.starts_with(b"end{")
-                || is_literal_command(rest)
-        })?;
+        let command =
+            memchr::memchr2_iter(b'\\', b'%', bytes).find(|&index| {
+                let rest = &bytes[index..];
+                rest.starts_with(IGNORE_MARKER.as_bytes())
+                    || rest.starts_with(b"\\begin{")
+                    || rest.starts_with(b"\\end{")
+                    || rest[0] == b'\\' && is_literal_command(&rest[1..])
+            })?;
         let start = self.rest[..command]
             .rfind('\n')
             .map_or(0, |index| index + 1);

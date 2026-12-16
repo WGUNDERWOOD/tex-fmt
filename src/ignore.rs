@@ -31,6 +31,21 @@ impl Default for Ignore {
     }
 }
 
+/// Prefix shared by the markers which begin and end an ignore block
+pub(crate) const IGNORE_MARKER: &str = "% tex-fmt: o";
+
+/// Check if a line begins or ends an ignore block, returning the new state
+pub(crate) fn ignore_marker(line: &str) -> Option<bool> {
+    let line = line.trim_end();
+    if line.ends_with("% tex-fmt: off") {
+        Some(true)
+    } else if line.ends_with("% tex-fmt: on") {
+        Some(false)
+    } else {
+        None
+    }
+}
+
 /// Determine whether a line should be ignored
 pub fn get_ignore(
     line: &str,

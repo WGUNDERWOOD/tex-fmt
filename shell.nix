@@ -12,7 +12,6 @@ pkgs.mkShell {
         pillow
       ]);
   in
-    # latexindent must precede texliveFull to take priority on PATH
     pkgs.lib.optional (latexindent != null) latexindent
     ++ [
       pkgs.alejandra
