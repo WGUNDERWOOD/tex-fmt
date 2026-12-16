@@ -11,7 +11,9 @@ use crate::logging::{record_file_log, record_line_log, Log};
 use crate::read::{read, read_stdin};
 use crate::regexes::{ENV_BEGIN, ENV_END};
 use crate::subs;
-use crate::table::{format_tables, is_inside_table, Table};
+use crate::table::{
+    format_tables, format_tables_with_protected, is_inside_table, Table,
+};
 use crate::verbatim::{get_line_verbatim, Verbatim};
 use crate::wrap::{needs_wrap, wrap_line};
 use crate::write::process_output;
@@ -28,7 +30,7 @@ struct PendingLine<'a> {
     linum_old: usize,
     source: &'a str,
     prefix: &'static str,
-    protected: Option<&'a str>,
+    protected: Option<(&'a str, bool)>,
 }
 
 impl<'a> PendingLine<'a> {
@@ -102,14 +104,14 @@ fn format_text(
             let mask = (|| {
                 protected.peek()?;
                 let offset = line.as_ptr().addr() - old_text.as_ptr().addr();
-                while protected.peek().is_some_and(|(start, masked)| {
+                while protected.peek().is_some_and(|(start, masked, _)| {
                     start + masked.len() <= offset
                 }) {
                     protected.next();
                 }
-                let (start, masked) = protected.peek()?;
+                let (start, masked, mask_for_tables) = protected.peek()?;
                 let start = offset.checked_sub(*start)?;
-                Some(&masked[start..start + line.len()])
+                Some((&masked[start..start + line.len()], *mask_for_tables))
             })();
             PendingLine {
                 linum_old,
@@ -137,7 +139,7 @@ fn format_text(
     while let Some(pending) = queue.pop().or_else(|| old_lines.next()) {
         let text = pending.text();
         let text = text.as_ref();
-        let syntax = pending.protected.unwrap_or(text);
+        let syntax = pending.protected.map_or(text, |(mask, _)| mask);
         let pattern = Pattern::new(syntax);
         let mut line = if state.verbatim.actual > 0 {
             Line::plain(text)
@@ -234,8 +236,8 @@ fn format_text(
         let start = new_text.len();
         output.write_to(&mut new_text, indent_char);
         new_text.push_str(LINE_END);
-        if pending.protected.is_some() {
-            protected_output.push(start..new_text.len());
+        if let Some((_, mask_for_tables)) = pending.protected {
+            protected_output.push((start..new_text.len(), mask_for_tables));
         }
         state = temp_state;
         state.linum_new += 1;
@@ -267,11 +269,14 @@ fn format_text(
         new_text.truncate(new_text.trim_end().len());
         new_text.push_str(LINE_END);
     } else {
-        new_text = clean_output(&new_text, &protected_output);
-        if args.format_tables {
-            new_text =
-                subs::remove_trailing_blank_lines(&format_tables(&new_text));
-        }
+        let (cleaned, protected) = clean_output(&new_text, &protected_output);
+        new_text = if args.format_tables {
+            subs::remove_trailing_blank_lines(&format_tables_with_protected(
+                &cleaned, &protected,
+            ))
+        } else {
+            cleaned
+        };
     }
     record_file_log(logs, Info, file, "Formatting complete.");
     new_text
@@ -323,7 +328,7 @@ fn clean_source<'a>(
     text: &'a str,
     args: &Args,
     verbatims: &EnvironmentMatcher<Vec<String>>,
-) -> (Cow<'a, str>, Vec<(usize, String)>) {
+) -> (Cow<'a, str>, Vec<(usize, String, bool)>) {
     let bytes = text.as_bytes();
     let relevant = memchr::memchr_iter(b'\\', bytes).any(|index| {
         let rest = &bytes[index + 1..];
@@ -335,17 +340,28 @@ fn clean_source<'a>(
         return (clean_text(text, args), Vec::new());
     }
     // Ranges of the source to keep unchanged, with any literal masks
-    let mut kept: Vec<(Range<usize>, Option<String>)> = Vec::new();
+    let mut kept: Vec<(Range<usize>, Option<String>, bool)> = Vec::new();
     let mut source = Source::new(text);
     let mut verbatim_depth = 0usize;
     let mut ignore = false;
     let mut raw_start = 0;
+    // Ignored LaTeX still contributes table delimiters. Only the contents of
+    // literal environments should be invisible to the table pass.
+    let raw_kind = |depth, ignored| {
+        if depth > 0 {
+            Some(true)
+        } else if ignored {
+            Some(false)
+        } else {
+            None
+        }
+    };
     while let Some((line, protect)) =
         source.next_relevant(verbatim_depth == 0 && !ignore)
     {
         let start = line.text.as_ptr().addr() - text.as_ptr().addr();
         let end = start + line.text.len();
-        let raw_before = verbatim_depth > 0 || ignore;
+        let raw_before = raw_kind(verbatim_depth, ignore);
         for markers in line.masked().lines() {
             ignore = ignore_marker(markers).unwrap_or(ignore);
             if markers.contains(ENV_BEGIN) && verbatims.begins_on(markers) {
@@ -357,33 +373,41 @@ fn clean_source<'a>(
                 verbatim_depth -= 1;
             }
         }
-        let raw_after = verbatim_depth > 0 || ignore;
-        if !raw_before && raw_after {
-            raw_start = end;
-        } else if raw_before && !raw_after {
-            kept.push((raw_start..start, None));
+        let raw_after = raw_kind(verbatim_depth, ignore);
+        if raw_before != raw_after {
+            if let Some(mask_for_tables) = raw_before {
+                let raw_end = if raw_after.is_some() { end } else { start };
+                kept.push((raw_start..raw_end, None, mask_for_tables));
+            }
+            if raw_after.is_some() {
+                raw_start = end;
+            }
         }
         if protect {
-            kept.push((start..end, Some(line.masked().to_owned())));
+            kept.push((start..end, Some(line.masked().to_owned()), false));
         }
     }
-    if verbatim_depth > 0 || ignore {
+    if let Some(mask_for_tables) = raw_kind(verbatim_depth, ignore) {
         // Keep an unfinished block up to its last nonblank line.
         let end = text.trim_end().len();
         let end = text[end..].find('\n').map_or(text.len(), |i| end + i + 1);
-        kept.push((raw_start..end, None));
+        kept.push((raw_start..end, None, mask_for_tables));
     }
-    kept.retain(|(range, _)| !range.is_empty());
+    kept.retain(|(range, _, _)| !range.is_empty());
     if kept.is_empty() {
         return (clean_text(text, args), Vec::new());
     }
     let mut protected = Vec::with_capacity(kept.len());
     let mut output = String::with_capacity(text.len());
     let mut plain_start = 0;
-    for (range, mask) in kept {
+    for (range, mask, mask_for_tables) in kept {
         output.push_str(&clean_text(&text[plain_start..range.start], args));
         let contents = &text[range.clone()];
-        protected.push((output.len(), mask.unwrap_or_else(|| contents.into())));
+        protected.push((
+            output.len(),
+            mask.unwrap_or_else(|| contents.into()),
+            mask_for_tables,
+        ));
         output.push_str(contents);
         plain_start = range.end;
     }
@@ -391,12 +415,20 @@ fn clean_source<'a>(
     (Cow::Owned(output), protected)
 }
 
-fn clean_output(text: &str, protected: &[Range<usize>]) -> String {
+fn clean_output(
+    text: &str,
+    protected: &[(Range<usize>, bool)],
+) -> (String, Vec<Range<usize>>) {
     let mut output = String::with_capacity(text.len());
+    let mut updated = Vec::with_capacity(protected.len());
     let mut start = 0;
-    for span in protected {
+    for (span, mask_for_tables) in protected {
         output.push_str(&subs::strip_trailing_spaces(&text[start..span.start]));
+        let output_start = output.len();
         output.push_str(&text[span.clone()]);
+        if *mask_for_tables {
+            updated.push(output_start..output.len());
+        }
         start = span.end;
     }
     let tail = &text[start..];
@@ -405,7 +437,7 @@ fn clean_output(text: &str, protected: &[Range<usize>]) -> String {
             &subs::strip_trailing_spaces(tail),
         ));
     }
-    output
+    (output, updated)
 }
 
 /// Information on the current state during formatting

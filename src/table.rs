@@ -5,6 +5,7 @@ use crate::format::{Pattern, State};
 use crate::regexes::TABLES;
 use crate::LINE_END;
 use regex::Regex;
+use std::ops::Range;
 
 // Remove all double spaces from the table
 fn remove_double_spaces(text: &str, masked: &str) -> (String, String) {
@@ -202,8 +203,30 @@ fn mask_table_literals(text: &str) -> String {
 // Format all the tables in the text
 #[must_use]
 pub fn format_tables(text: &str) -> String {
-    let mask = may_contain_literal(text).then(|| mask_table_literals(text));
-    let mask = mask.as_deref().unwrap_or(text);
+    format_tables_with_protected(text, &[])
+}
+
+/// Format tables without treating protected lines as table syntax.
+pub(crate) fn format_tables_with_protected(
+    text: &str,
+    protected: &[Range<usize>],
+) -> String {
+    // The mask must retain byte and line offsets into the original text.
+    let protected_mask = (!protected.is_empty()).then(|| {
+        let mut mask = text.to_owned();
+        for range in protected {
+            let blank: String = text[range.clone()]
+                .bytes()
+                .map(|byte| if byte == b'\n' { '\n' } else { ' ' })
+                .collect();
+            mask.replace_range(range.clone(), &blank);
+        }
+        mask
+    });
+    let syntax = protected_mask.as_deref().unwrap_or(text);
+    let literal_mask =
+        may_contain_literal(syntax).then(|| mask_table_literals(syntax));
+    let mask = literal_mask.as_deref().unwrap_or(syntax);
     let table_positions = find_table_positions(mask);
     if table_positions.is_empty() {
         return text.to_string();
