@@ -504,18 +504,20 @@ impl Pattern {
             contains_env_end: false,
             contains_item: false,
             contains_splitting: false,
-            contains_comment: memchr::memchr(b'%', bytes).is_some(),
+            contains_comment: false,
             contains_verb: false,
         };
-        for index in memchr::memchr_iter(b'\\', bytes) {
+        // Find backslashes and percent signs in a single pass.
+        for index in memchr::memchr2_iter(b'\\', b'%', bytes) {
+            if bytes[index] == b'%' {
+                pattern.contains_comment = true;
+                continue;
+            }
             let rest = &bytes[index + 1..];
             match rest.first() {
-                Some(b'v' | b'V' | b'm' | b'l') if is_literal_command(rest) => {
-                    pattern.contains_verb = true;
-                }
-                // URL commands only matter if there is a percent sign.
-                Some(b'u' | b'n' | b'h')
-                    if pattern.contains_comment && is_literal_command(rest) =>
+                // URL commands only count if a percent sign follows them.
+                Some(b'v' | b'V' | b'm' | b'l' | b'u' | b'n' | b'h')
+                    if is_literal_command(rest) =>
                 {
                     pattern.contains_verb = true;
                 }

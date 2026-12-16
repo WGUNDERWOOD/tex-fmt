@@ -28,10 +28,7 @@ impl<T: AsRef<[String]>> EnvironmentMatcher<T> {
     }
 
     pub(crate) fn begins_on(&self, line: &str) -> bool {
-        self.begin
-            .as_ref()
-            .iter()
-            .any(|marker| line.contains(marker))
+        contains_any(line, self.begin.as_ref())
     }
 
     /// Check if the text starts with a begin marker.
@@ -43,6 +40,22 @@ impl<T: AsRef<[String]>> EnvironmentMatcher<T> {
     }
 
     pub(crate) fn ends_on(&self, line: &str) -> bool {
-        self.end.as_ref().iter().any(|marker| line.contains(marker))
+        contains_any(line, self.end.as_ref())
     }
+}
+
+/// Check if the line contains any of the markers.
+///
+/// Markers normally start with a backslash, so rather than searching the
+/// line for each marker, compare the markers at each backslash.
+fn contains_any(line: &str, markers: &[String]) -> bool {
+    let unusual = markers.iter().any(|marker| {
+        !marker.starts_with('\\') && line.contains(marker.as_str())
+    });
+    unusual
+        || memchr::memchr_iter(b'\\', line.as_bytes()).any(|index| {
+            markers
+                .iter()
+                .any(|marker| line[index..].starts_with(marker.as_str()))
+        })
 }
