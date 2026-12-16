@@ -26,14 +26,16 @@ pkgs.mkShell {
       pkgs.gh
       pkgs.hyperfine
       pkgs.lld
-      pkgs.perf
       pkgs.poppler-utils
       pkgs.ripgrep
       pkgs.rustfmt
       pkgs.shellcheck
       pkgs.texliveFull
-      pkgs.valgrind
       pkgs.wasm-bindgen-cli
       python
+    ]
+    ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+      pkgs.perf
+      pkgs.valgrind
     ];
 }
