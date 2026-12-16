@@ -6,7 +6,7 @@ use crate::environment::EnvironmentMatcher;
 use crate::format::{Pattern, State};
 use crate::logging::Log;
 use crate::regexes::{ENV_BEGIN, ENV_END, ITEM};
-use core::cmp::max;
+use core::cmp::{max, min};
 use log::Level;
 use log::LevelFilter;
 use std::path::Path;
@@ -91,6 +91,52 @@ fn environment_indent(
     (change, dedent)
 }
 
+/// Change in depth for each byte, so counting needs no branches
+const fn delim_change(open: &[u8], close: &[u8]) -> [i8; 256] {
+    let mut table = [0; 256];
+    let mut i = 0;
+    while i < open.len() {
+        table[open[i] as usize] = 1;
+        table[close[i] as usize] = -1;
+        i += 1;
+    }
+    table
+}
+
+const BRACE_CHANGE: [i8; 256] = delim_change(b"{", b"}");
+const BRACKET_CHANGE: [i8; 256] = delim_change(b"([", b")]");
+
+// For speed, the counts are packed into 16-bit lanes of a u64 so one
+// addition updates all of them: the total depth in the top lane, so the
+// minimum of the packed value gives the minimum total, then the brace and
+// bracket depths. Each lane is offset by `LANE_BIAS`, so it never borrows
+// from its neighbour and its bit 14 is cleared exactly when it goes negative.
+const LANE_BIAS: u64 = 1 << 14;
+const TOTAL: u32 = 48;
+const BRACE: u32 = 32;
+const BRACKET: u32 = 16;
+const NOT_NEGATIVE: u64 = LANE_BIAS << BRACE | LANE_BIAS << BRACKET;
+
+/// Change in the packed depths for each byte
+const PACKED_CHANGE: [u64; 256] = {
+    let brace: u64 = (1 << TOTAL) + (1 << BRACE);
+    let bracket: u64 = (1 << TOTAL) + (1 << BRACKET);
+    let mut table = [0; 256];
+    table[b'{' as usize] = brace;
+    table[b'}' as usize] = brace.wrapping_neg();
+    table[b'(' as usize] = bracket;
+    table[b'[' as usize] = bracket;
+    table[b')' as usize] = bracket.wrapping_neg();
+    table[b']' as usize] = bracket.wrapping_neg();
+    table
+};
+
+/// Read the depth in a lane of packed depths
+#[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
+const fn lane(packed: u64, shift: u32) -> i8 {
+    ((packed >> shift & 0xFFFF) as i64 - LANE_BIAS as i64) as i8
+}
+
 /// Calculate delimiter-based indent and dedent together for performance,
 /// updating the numbers of open braces and open brackets or parentheses.
 ///
@@ -103,31 +149,44 @@ fn get_diff_back_delim(
     braces: &mut i8,
     brackets: &mut i8,
 ) -> (i8, i8, bool) {
-    let start = *braces + *brackets;
-    let mut back: i8 = 0;
+    // Count assuming every closing delimiter is matched, which is fast.
+    #[allow(clippy::cast_sign_loss)]
+    let start = LANE_BIAS << TOTAL
+        | (LANE_BIAS + *braces as u64) << BRACE
+        | (LANE_BIAS + *brackets as u64) << BRACKET;
+    let (mut depth, mut lowest, mut all) = (start, start, start);
+    for byte in line.bytes() {
+        depth = depth.wrapping_add(PACKED_CHANGE[usize::from(byte)]);
+        lowest = min(lowest, depth);
+        all &= depth;
+    }
+    if all & NOT_NEGATIVE == NOT_NEGATIVE {
+        *braces = lane(depth, BRACE);
+        *brackets = lane(depth, BRACKET);
+        return (lane(depth, TOTAL), -lane(lowest, TOTAL), false);
+    }
+
+    // Otherwise recount, ignoring closing delimiters when none are open.
+    let (mut open_braces, mut open_brackets) = (*braces, *brackets);
+    let start = open_braces + open_brackets;
+    let mut lowest = start;
     let mut unmatched_brace = false;
     for byte in line.bytes() {
-        let depth = match byte {
-            b'{' => {
-                *braces += 1;
-                continue;
-            }
-            b'(' | b'[' => {
-                *brackets += 1;
-                continue;
-            }
-            b'}' => &mut *braces,
-            b')' | b']' => &mut *brackets,
-            _ => continue,
-        };
-        if *depth == 0 {
-            unmatched_brace |= byte == b'}';
-            continue;
-        }
-        *depth -= 1;
-        back = max(start - (*braces + *brackets), back);
+        let brace = open_braces + BRACE_CHANGE[usize::from(byte)];
+        let bracket = open_brackets + BRACKET_CHANGE[usize::from(byte)];
+        unmatched_brace |= brace < 0;
+        // Ignore closing delimiters when none are open.
+        open_braces = max(brace, 0);
+        open_brackets = max(bracket, 0);
+        lowest = min(lowest, open_braces + open_brackets);
     }
-    (*braces + *brackets - start, back, unmatched_brace)
+    *braces = open_braces;
+    *brackets = open_brackets;
+    (
+        open_braces + open_brackets - start,
+        start - lowest,
+        unmatched_brace,
+    )
 }
 
 /// Calculates the indent for `line` based on its contents.
