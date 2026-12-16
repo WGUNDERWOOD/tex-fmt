@@ -9,6 +9,7 @@ use crate::regexes::{ENV_BEGIN, ENV_END, ITEM};
 use core::cmp::{max, min};
 use log::Level;
 use log::LevelFilter;
+use std::borrow::Cow;
 use std::path::Path;
 
 /// Information on the indentation state of a line
@@ -137,6 +138,49 @@ const fn lane(packed: u64, shift: u32) -> i8 {
     ((packed >> shift & 0xFFFF) as i64 - LANE_BIAS as i64) as i8
 }
 
+/// Rewrite `\left` and `\right` as an opening and a closing parenthesis,
+/// whatever delimiter follows them, so that `\left\{ ... \right.` balances.
+fn mask_left_right(bytes: &[u8]) -> Cow<'_, [u8]> {
+    let mut masked: Option<Vec<u8>> = None;
+    for index in memchr::memchr_iter(b'\\', bytes) {
+        let rest = &bytes[index + 1..];
+        let (bracket, len) = if rest.starts_with(b"left") {
+            (b'(', 4)
+        } else if rest.starts_with(b"right") {
+            (b')', 5)
+        } else {
+            continue;
+        };
+        // Skip longer commands like `\leftarrow`, and escaped backslashes
+        // like `\\left`, but not `\\\left`.
+        let end = index + 1 + len;
+        let escapes = bytes[..index]
+            .iter()
+            .rev()
+            .take_while(|&&b| b == b'\\')
+            .count();
+        if bytes.get(end).is_some_and(u8::is_ascii_alphabetic)
+            || escapes % 2 == 1
+        {
+            continue;
+        }
+        let masked = masked.get_or_insert_with(|| bytes.to_vec());
+        masked[index + 1] = bracket;
+        // Hide the delimiter itself, which may be escaped or follow spaces.
+        let mut delim = end;
+        while bytes.get(delim) == Some(&b' ') {
+            delim += 1;
+        }
+        if bytes.get(delim) == Some(&b'\\') {
+            delim += 1;
+        }
+        if bytes.get(delim).is_some_and(|b| b"()[]{}".contains(b)) {
+            masked[delim] = b' ';
+        }
+    }
+    masked.map_or(Cow::Borrowed(bytes), Cow::Owned)
+}
+
 /// Calculate delimiter-based indent and dedent together for performance,
 /// updating the numbers of open braces and open brackets or parentheses.
 ///
@@ -145,7 +189,7 @@ const fn lane(packed: u64, shift: u32) -> i8 {
 /// Brackets and parentheses share a count, so `[0, 1)` is still balanced.
 /// Also returns whether an unmatched closing brace was ignored.
 fn get_diff_back_delim(
-    line: &str,
+    line: &[u8],
     braces: &mut i8,
     brackets: &mut i8,
 ) -> (i8, i8, bool) {
@@ -155,7 +199,7 @@ fn get_diff_back_delim(
         | (LANE_BIAS + *braces as u64) << BRACE
         | (LANE_BIAS + *brackets as u64) << BRACKET;
     let (mut depth, mut lowest, mut all) = (start, start, start);
-    for byte in line.bytes() {
+    for &byte in line {
         depth = depth.wrapping_add(PACKED_CHANGE[usize::from(byte)]);
         lowest = min(lowest, depth);
         all &= depth;
@@ -171,7 +215,7 @@ fn get_diff_back_delim(
     let start = open_braces + open_brackets;
     let mut lowest = start;
     let mut unmatched_brace = false;
-    for byte in line.bytes() {
+    for &byte in line {
         let brace = open_braces + BRACE_CHANGE[usize::from(byte)];
         let bracket = open_brackets + BRACKET_CHANGE[usize::from(byte)];
         unmatched_brace |= brace < 0;
@@ -239,7 +283,11 @@ pub(crate) fn calculate_line_indent(
         environment_indent(code, pattern, previous, environments);
     let (delimiter_change, delimiter_dedent, unmatched_brace) =
         get_diff_back_delim(
-            code,
+            &if pattern.contains_left_right {
+                mask_left_right(code.as_bytes())
+            } else {
+                Cow::Borrowed(code.as_bytes())
+            },
             &mut state.brace_depth,
             &mut state.bracket_depth,
         );

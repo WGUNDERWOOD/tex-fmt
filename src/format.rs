@@ -501,6 +501,8 @@ pub struct Pattern {
     pub contains_comment: bool,
     /// Whether a verb environment is present
     pub contains_verb: bool,
+    /// Whether a `\left` or `\right` delimiter command may be present
+    pub contains_left_right: bool,
 }
 
 impl Pattern {
@@ -530,6 +532,7 @@ impl Pattern {
             contains_splitting: false,
             contains_comment: false,
             contains_verb: false,
+            contains_left_right: false,
         }
     }
 
@@ -558,6 +561,12 @@ impl Pattern {
             }
             Some(b'c' | b'p' | b's') if is_sectioning(rest) => {
                 self.contains_splitting = true;
+            }
+            Some(b'l') if rest.starts_with(b"left") => {
+                self.contains_left_right = true;
+            }
+            Some(b'r') if rest.starts_with(b"right") => {
+                self.contains_left_right = true;
             }
             _ => {}
         }
