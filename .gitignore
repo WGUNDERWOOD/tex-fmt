@@ -10,6 +10,9 @@ perf.data*
 *.pdf
 *.png
 cachegrind.out
+callgrind.out
+callgrind.txt
+profile.txt
 /web/pkg
 /ctan/latex-formatter/
 *.tar.gz

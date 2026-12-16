@@ -16,6 +16,14 @@ tex-fmt is a LaTeX formatter written in Rust (edition 2021). `src/bin.rs` provid
 - `cargo doc`: generate documentation for the internals.
 - `just wasm`: build the browser package; requires the WASM target, wasm-bindgen, and wasm-opt.
 
+## Performance
+
+- `just perf`: time formatting the test files with hyperfine and print the median.
+- `just callgrind`: count instructions for one run over the test files and list the busiest functions; the full output is in `extra/callgrind.txt`. Counts are deterministic, so prefer this for comparing small changes.
+- `just prof`: record a flamegraph (`extra/flamegraph.svg`) and text profile (`extra/profile.txt`). This needs sudo, so agents should ask the user to run it and then read `extra/profile.txt`.
+
+These commands are CPU-intensive; run them only when measuring a change.
+
 ## Coding Style & Naming Conventions
 
 Use rustfmt with the repository's 80-column maximum and default four-space Rust indentation. Follow existing `snake_case` names for modules, functions, and variables, and `PascalCase` for types. The library enables Clippy's pedantic warnings. Keep formatting behavior in the relevant focused module.

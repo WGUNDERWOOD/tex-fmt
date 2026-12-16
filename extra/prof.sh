@@ -20,4 +20,12 @@ echo -n "$(wc -l --total=only "$DIR"/*) lines, "
 du -hs "$DIR" | cut -f 1
 echo
 
-flamegraph --root -F 10000 -- "$BIN" "$DIR"/*
+RUNS=50
+flamegraph --root --cmd "record -F 5000 --call-graph dwarf" -- \
+    bash -c "for _ in \$(seq $RUNS); do $BIN $DIR/*; done"
+
+# Text summary of the hottest functions, for reading and comparing,
+# written as the current user rather than root
+# shellcheck disable=SC2024
+sudo perf report -i perf.data --no-children --stdio --percent-limit 0.5 \
+    > profile.txt

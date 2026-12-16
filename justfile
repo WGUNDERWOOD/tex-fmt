@@ -5,7 +5,7 @@ default: \
 all: \
   test doc clippy format \
   shellcheck shellinstall wasm todo \
-  prof binary logo ctan perfcomp latex
+  prof callgrind binary logo ctan perfcomp latex
 
 alias b := build
 alias d := doc
@@ -55,6 +55,9 @@ perfcomp:
 prof:
   @cd extra && bash prof.sh
 
+callgrind:
+  @cd extra && bash callgrind.sh
+
 binary:
   @cd extra && bash binary.sh
 
@@ -94,6 +97,7 @@ clean:
   @rm -fv result
   @rm -fv extra/perf.data extra/perf.data.old
   @rm -fv extra/flamegraph.svg extra/card.png
+  @rm -fv extra/profile.txt extra/callgrind.out extra/callgrind.txt
   @rm -fv extra/hyperfine-*.csv
   @rm -rfv web/pkg/
   @rm -rfv ctan/latex-formatter/
