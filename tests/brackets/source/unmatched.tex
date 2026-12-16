@@ -1,0 +1,81 @@
+\documentclass{article}
+
+\begin{document}
+
+% Unmatched closing delimiters are ignored
+
+There are two parts: 1) the first part, and 2) the second part.
+\begin{enumerate}
+\item The rest of the document is still indented.
+\end{enumerate}
+
+\begin{enumerate}[label=\alph*)]
+\item First item
+\item Second item
+\end{enumerate}
+
+\begin{enumerate}
+\item[a)] First item
+\item[b)] Second item
+\end{enumerate}
+
+This sentence (which I am writing right
+here) has two parts: 1) the first part,
+and 2) the second part.
+
+Point 1) is followed by (an open
+parenthesis over
+several lines).
+
+\textbf{Some bold text
+with an item 1) inside it
+over several lines}
+
+% Mixed brackets and parentheses still match
+
+The interval $[0, 1)$ is half open.
+\begin{itemize}
+\item The interval $(0, 1]$ is also half open.
+\end{itemize}
+
+$$
+\left(1 + 2
++ 3 + 4
++ 5 + 6\right)
+$$
+
+\begin{itemize}
+\item Text with options [like
+these on
+several lines]
+\end{itemize}
+
+% Unmatched closers inside an open bracket close it early
+
+Consider this (a long sentence in parentheses
+over multiple lines, which should indent
+appropriately, but also has numbered items
+1) number one and 2) number two.
+).
+
+% Unmatched closing braces are ignored with a warning
+
+\begin{itemize}
+\item An extra closing brace}
+\item The next item is still indented.
+\item Two extra closing braces}}
+\item The next item is still indented.
+\end{itemize}
+
+Text (with a stray } brace
+inside
+parentheses).
+
+% Unmatched opening delimiters must be skipped
+
+The interval $]0, 1[$ is open. % tex-fmt: skip
+\begin{itemize}
+\item The rest of the document is still indented.
+\end{itemize}
+
+\end{document}

@@ -427,6 +427,10 @@ pub struct State {
     pub linum_first_negative_indent: Option<usize>,
     /// Table status of the current line
     pub table: Table,
+    /// Number of open braces
+    pub brace_depth: i8,
+    /// Number of open brackets and parentheses
+    pub bracket_depth: i8,
 }
 
 impl State {
@@ -442,6 +446,8 @@ impl State {
             linum_last_zero_indent: 1,
             linum_first_negative_indent: None,
             table: Table::new(),
+            brace_depth: 0,
+            bracket_depth: 0,
         }
     }
 

@@ -91,27 +91,43 @@ fn environment_indent(
     (change, dedent)
 }
 
-// Change in bracket depth for each byte, so counting needs no branches
-const DELIM_CHANGE: [i8; 256] = {
-    let mut table = [0; 256];
-    table[b'{' as usize] = -1;
-    table[b'(' as usize] = -1;
-    table[b'[' as usize] = -1;
-    table[b'}' as usize] = 1;
-    table[b')' as usize] = 1;
-    table[b']' as usize] = 1;
-    table
-};
-
-/// Calculate delimiter-based indent and dedent together for performance
-fn get_diff_back_delim(line: &str) -> (i8, i8) {
-    let mut diff: i8 = 0;
+/// Calculate delimiter-based indent and dedent together for performance,
+/// updating the numbers of open braces and open brackets or parentheses.
+///
+/// Closing delimiters with no open delimiter of their kind are ignored, so
+/// stray delimiters such as in `1)` do not dedent the rest of the document.
+/// Brackets and parentheses share a count, so `[0, 1)` is still balanced.
+/// Also returns whether an unmatched closing brace was ignored.
+fn get_diff_back_delim(
+    line: &str,
+    braces: &mut i8,
+    brackets: &mut i8,
+) -> (i8, i8, bool) {
+    let start = *braces + *brackets;
     let mut back: i8 = 0;
+    let mut unmatched_brace = false;
     for byte in line.bytes() {
-        diff += DELIM_CHANGE[usize::from(byte)];
-        back = max(diff, back);
+        let depth = match byte {
+            b'{' => {
+                *braces += 1;
+                continue;
+            }
+            b'(' | b'[' => {
+                *brackets += 1;
+                continue;
+            }
+            b'}' => &mut *braces,
+            b')' | b']' => &mut *brackets,
+            _ => continue,
+        };
+        if *depth == 0 {
+            unmatched_brace |= byte == b'}';
+            continue;
+        }
+        *depth -= 1;
+        back = max(start - (*braces + *brackets), back);
     }
-    (-diff, back)
+    (*braces + *brackets - start, back, unmatched_brace)
 }
 
 /// Calculates the indent for `line` based on its contents.
@@ -162,7 +178,21 @@ pub(crate) fn calculate_line_indent(
     let previous = state.indent.actual;
     let (change, dedent) =
         environment_indent(code, pattern, previous, environments);
-    let (delimiter_change, delimiter_dedent) = get_diff_back_delim(code);
+    let (delimiter_change, delimiter_dedent, unmatched_brace) =
+        get_diff_back_delim(
+            code,
+            &mut state.brace_depth,
+            &mut state.bracket_depth,
+        );
+    if unmatched_brace {
+        state.log_line(
+            logs,
+            Level::Warn,
+            file,
+            line.text,
+            "Unmatched closing brace.",
+        );
+    }
     let mut indent = Indent {
         actual: previous + (change + delimiter_change),
         visual: previous - (dedent + delimiter_dedent),
