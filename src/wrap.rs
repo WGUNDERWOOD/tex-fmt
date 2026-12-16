@@ -7,11 +7,30 @@ use crate::logging::Log;
 use log::Level;
 use log::LevelFilter;
 use std::path::Path;
+use unicode_width::UnicodeWidthChar;
 
 /// String slice to start wrapped text lines
 pub const TEXT_LINE_START: &str = "";
 /// String slice to start wrapped comment lines
 pub const COMMENT_LINE_START: &str = "% ";
+
+/// Display width of a character, counting ASCII as one column
+fn char_width(c: char) -> usize {
+    if c.is_ascii() {
+        1
+    } else {
+        c.width().unwrap_or(0)
+    }
+}
+
+/// Display width of a string, counting ASCII as one column per byte
+fn line_width(text: &str) -> usize {
+    if text.is_ascii() {
+        text.len()
+    } else {
+        text.chars().map(char_width).sum()
+    }
+}
 
 /// Check if a line needs wrapping
 #[must_use]
@@ -23,7 +42,7 @@ pub fn needs_wrap(
 ) -> bool {
     args.wrap
         && (line.len() + indent_length > args.wraplen)
-        && (line.chars().count() + indent_length > args.wraplen)
+        && (line.is_ascii() || line_width(line) + indent_length > args.wraplen)
         && !(state.table.visual && args.format_tables)
 }
 
@@ -65,11 +84,13 @@ fn find_wrap_point(
         literals.peek().is_some_and(|span| span.start == trim_start);
     let mut wrap_point = None;
     let mut prev_c = None;
+    let mut column = 0;
 
-    for (i_char, (i_byte, c)) in text.char_indices().enumerate() {
-        if i_char >= wrap_boundary && wrap_point.is_some() {
+    for (i_byte, c) in text.char_indices() {
+        if column >= wrap_boundary && wrap_point.is_some() {
             break;
         }
+        column += char_width(c);
         let split_at = i_byte + c.len_utf8();
         let source_byte = trim_start + i_byte;
         while literals.peek().is_some_and(|span| span.end <= source_byte) {
@@ -132,8 +153,12 @@ pub(crate) fn wrap_line(
     }
     let wrap_point = find_wrap_point(line, trim_start, indent_length, args);
 
-    // The warning compares the last byte before the break with the limit.
-    if wrap_point.is_none_or(|split_at| split_at - 1 > args.wraplen) {
+    // The warning compares the width before the break character with the limit.
+    if wrap_point.is_none_or(|split_at| {
+        let prefix = &text[..split_at];
+        let last = prefix.chars().next_back().map_or(0, char_width);
+        line_width(prefix) - last > args.wraplen
+    }) {
         state.log_line(
             logs,
             Level::Warn,
