@@ -42,22 +42,6 @@ pub(crate) fn collapse_newlines(text: &str) -> Cow<'_, str> {
     Cow::Owned(output)
 }
 
-/// Iterate over lines like [`str::lines`], using the faster `memchr`
-pub(crate) fn lines(text: &str) -> impl Iterator<Item = &str> {
-    let mut rest = text;
-    std::iter::from_fn(move || {
-        if rest.is_empty() {
-            return None;
-        }
-        let Some(newline) = memchr::memchr(b'\n', rest.as_bytes()) else {
-            return Some(std::mem::take(&mut rest));
-        };
-        let line = &rest[..newline];
-        rest = &rest[newline + 1..];
-        Some(line.strip_suffix('\r').unwrap_or(line))
-    })
-}
-
 /// Replace tabs with spaces
 #[must_use]
 pub fn remove_tabs(text: &str, args: &Args) -> String {

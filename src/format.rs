@@ -29,6 +29,8 @@ struct PendingLine<'a> {
     source: &'a str,
     prefix: &'static str,
     protected: Option<&'a str>,
+    /// Patterns found while splitting the source into lines
+    pattern: Option<Pattern>,
 }
 
 impl<'a> PendingLine<'a> {
@@ -52,6 +54,7 @@ impl<'a> PendingLine<'a> {
             source: &self.source[source_start..source_end],
             prefix: &self.prefix[prefix_start..prefix_end],
             protected: None,
+            pattern: None,
         }
     }
 }
@@ -97,8 +100,8 @@ fn format_text(
     let verbatim_envs = EnvironmentMatcher::new(&args.verbatims);
     let (old_text, protected) = clean_source(old_text, args, &verbatim_envs);
     let mut protected = protected.iter().peekable();
-    let mut old_lines =
-        zip(1.., subs::lines(&old_text)).map(|(linum_old, line)| {
+    let mut old_lines = zip(1.., lines_with_patterns(&old_text)).map(
+        |(linum_old, (line, pattern))| {
             let mask = (|| {
                 protected.peek()?;
                 let offset = line.as_ptr().addr() - old_text.as_ptr().addr();
@@ -116,8 +119,10 @@ fn format_text(
                 source: line,
                 prefix: "",
                 protected: mask,
+                pattern: Some(pattern),
             }
-        });
+        },
+    );
 
     // Initialise
     let mut state = State::new();
@@ -138,7 +143,10 @@ fn format_text(
         let text = pending.text();
         let text = text.as_ref();
         let syntax = pending.protected.unwrap_or(text);
-        let pattern = Pattern::new(syntax);
+        let pattern = match &pending.pattern {
+            Some(pattern) if pending.protected.is_none() => pattern.clone(),
+            _ => Pattern::new(syntax),
+        };
         let mut line = if state.verbatim.actual > 0 {
             Line::plain(text)
         } else {
@@ -479,6 +487,7 @@ impl Default for State {
 
 /// Record whether a line contains certain patterns to avoid recomputing
 #[allow(clippy::struct_excessive_bools)]
+#[derive(Clone)]
 pub struct Pattern {
     /// Whether a begin environment pattern is present
     pub contains_env_begin: bool,
@@ -499,51 +508,93 @@ impl Pattern {
     #[must_use]
     pub fn new(s: &str) -> Self {
         let bytes = s.as_bytes();
-        let mut pattern = Self {
+        let mut pattern = Self::empty();
+        // Find backslashes and percent signs in a single pass.
+        for index in memchr::memchr2_iter(b'\\', b'%', bytes) {
+            if bytes[index] == b'%' {
+                pattern.contains_comment = true;
+            } else {
+                pattern.add_command(&bytes[index + 1..]);
+            }
+        }
+        pattern.finish();
+        pattern
+    }
+
+    /// A pattern for a line containing nothing of interest
+    const fn empty() -> Self {
+        Self {
             contains_env_begin: false,
             contains_env_end: false,
             contains_item: false,
             contains_splitting: false,
             contains_comment: false,
             contains_verb: false,
-        };
-        // Find backslashes and percent signs in a single pass.
-        for index in memchr::memchr2_iter(b'\\', b'%', bytes) {
-            if bytes[index] == b'%' {
-                pattern.contains_comment = true;
-                continue;
+        }
+    }
+
+    /// Record the command following a backslash. The text may continue
+    /// past the end of the line, as no command check spans a line break.
+    fn add_command(&mut self, rest: &[u8]) {
+        match rest.first() {
+            // URL commands only count if a percent sign follows them.
+            Some(b'v' | b'V' | b'm' | b'l' | b'u' | b'n' | b'h')
+                if is_literal_command(rest) =>
+            {
+                self.contains_verb = true;
             }
-            let rest = &bytes[index + 1..];
-            match rest.first() {
-                // URL commands only count if a percent sign follows them.
-                Some(b'v' | b'V' | b'm' | b'l' | b'u' | b'n' | b'h')
-                    if is_literal_command(rest) =>
-                {
-                    pattern.contains_verb = true;
+            Some(b'i') if rest.starts_with(b"item") => {
+                self.contains_item = true;
+                self.contains_splitting |=
+                    rest.get(4).is_none_or(|byte| !byte.is_ascii_alphabetic());
+            }
+            Some(b'b') if rest.starts_with(b"begin{") => {
+                self.contains_splitting = true;
+                self.contains_env_begin = true;
+            }
+            Some(b'e') if rest.starts_with(b"end{") => {
+                self.contains_splitting = true;
+                self.contains_env_end = true;
+            }
+            Some(b'c' | b'p' | b's') if is_sectioning(rest) => {
+                self.contains_splitting = true;
+            }
+            _ => {}
+        }
+    }
+
+    /// Finish recording patterns, as items only matter when they split.
+    const fn finish(&mut self) {
+        self.contains_item &= self.contains_splitting;
+    }
+}
+
+/// Split text into lines like [`str::lines`], finding the [Pattern] of each
+/// line in the same pass to avoid scanning it twice.
+fn lines_with_patterns(text: &str) -> impl Iterator<Item = (&str, Pattern)> {
+    let mut rest = text;
+    std::iter::from_fn(move || {
+        if rest.is_empty() {
+            return None;
+        }
+        let bytes = rest.as_bytes();
+        let mut pattern = Pattern::empty();
+        let (mut end, mut next) = (rest.len(), rest.len());
+        for index in memchr::memchr3_iter(b'\\', b'%', b'\n', bytes) {
+            match bytes[index] {
+                b'\n' => {
+                    (end, next) = (index, index + 1);
+                    break;
                 }
-                Some(b'i') if rest.starts_with(b"item") => {
-                    pattern.contains_item = true;
-                    pattern.contains_splitting |= rest
-                        .get(4)
-                        .is_none_or(|byte| !byte.is_ascii_alphabetic());
-                }
-                Some(b'b') if rest.starts_with(b"begin{") => {
-                    pattern.contains_splitting = true;
-                    pattern.contains_env_begin = true;
-                }
-                Some(b'e') if rest.starts_with(b"end{") => {
-                    pattern.contains_splitting = true;
-                    pattern.contains_env_end = true;
-                }
-                Some(b'c' | b'p' | b's') if is_sectioning(rest) => {
-                    pattern.contains_splitting = true;
-                }
-                _ => {}
+                b'%' => pattern.contains_comment = true,
+                _ => pattern.add_command(&bytes[index + 1..]),
             }
         }
-        pattern.contains_item &= pattern.contains_splitting;
-        pattern
-    }
+        pattern.finish();
+        let line = &rest[..end];
+        rest = &rest[next..];
+        Some((line.strip_suffix('\r').unwrap_or(line), pattern))
+    })
 }
 
 /// Check if a command name (after the backslash) is `\chapter{`,
