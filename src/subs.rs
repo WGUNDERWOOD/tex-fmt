@@ -67,20 +67,28 @@ pub fn remove_tabs(text: &str, args: &Args) -> String {
 
 pub(crate) fn remove_tabs_outside_literals(text: &str, args: &Args) -> String {
     let spaces = " ".repeat(usize::from(args.tabsize));
+    let bytes = text.as_bytes();
     let mut output = String::with_capacity(text.len());
-    for text in text.split_inclusive('\n') {
-        if !text.contains('\t') {
-            output.push_str(text);
-            continue;
-        }
+    let mut copied = 0;
+    // Jump between lines containing tabs, copying other lines unchanged.
+    while let Some(tab) = memchr::memchr(b'\t', &bytes[copied..]) {
+        let tab = copied + tab;
+        let line_start = memchr::memrchr(b'\n', &bytes[copied..tab])
+            .map_or(copied, |index| copied + index + 1);
+        let line_end = memchr::memchr(b'\n', &bytes[tab..])
+            .map_or(text.len(), |index| tab + index + 1);
+        output.push_str(&text[copied..line_start]);
+        let line = &text[line_start..line_end];
         let mut start = 0;
-        for span in Line::literal_spans(text) {
-            push_expanded_tabs(&mut output, &text[start..span.start], &spaces);
-            output.push_str(&text[span.clone()]);
+        for span in Line::literal_spans(line) {
+            push_expanded_tabs(&mut output, &line[start..span.start], &spaces);
+            output.push_str(&line[span.clone()]);
             start = span.end;
         }
-        push_expanded_tabs(&mut output, &text[start..], &spaces);
+        push_expanded_tabs(&mut output, &line[start..], &spaces);
+        copied = line_end;
     }
+    output.push_str(&text[copied..]);
     output
 }
 

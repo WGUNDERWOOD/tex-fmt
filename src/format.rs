@@ -1,7 +1,7 @@
 //! Core methodology for formatting a file
 
 use crate::args::{Args, TabChar};
-use crate::comments::{is_literal_command, may_contain_literal, Line, Source};
+use crate::comments::{is_literal_command, Line, Source};
 use crate::environment::EnvironmentMatcher;
 use crate::ignore::{get_ignore, ignore_marker, Ignore, IGNORE_MARKER};
 use crate::indent::{
@@ -94,7 +94,8 @@ fn format_text(
 ) -> String {
     record_file_log(logs, Info, file, "Formatting started.");
 
-    let (old_text, protected) = clean_source(old_text, args);
+    let verbatim_envs = EnvironmentMatcher::new(&args.verbatims);
+    let (old_text, protected) = clean_source(old_text, args, &verbatim_envs);
     let mut protected = protected.iter().peekable();
     let mut old_lines =
         zip(1.., subs::lines(&old_text)).map(|(linum_old, line)| {
@@ -132,7 +133,6 @@ fn format_text(
 
     let indent_envs =
         IndentEnvironments::new(&args.lists, &args.no_indent_envs);
-    let verbatim_envs = EnvironmentMatcher::new(&args.verbatims);
 
     while let Some(pending) = queue.pop().or_else(|| old_lines.next()) {
         let text = pending.text();
@@ -322,12 +322,16 @@ fn clean_text<'a>(text: &'a str, args: &Args) -> Cow<'a, str> {
 fn clean_source<'a>(
     text: &'a str,
     args: &Args,
+    verbatims: &EnvironmentMatcher<Vec<String>>,
 ) -> (Cow<'a, str>, Vec<(usize, String)>) {
-    let verbatims = EnvironmentMatcher::new(&args.verbatims);
-    if !may_contain_literal(text)
-        && !verbatims.begins_on(text)
-        && !text.contains(IGNORE_MARKER)
-    {
+    let bytes = text.as_bytes();
+    let relevant = memchr::memchr_iter(b'\\', bytes).any(|index| {
+        let rest = &bytes[index + 1..];
+        is_literal_command(rest)
+            || rest.starts_with(b"begin{")
+                && verbatims.begins_at(&text[index..])
+    });
+    if !relevant && !text.contains(IGNORE_MARKER) {
         return (clean_text(text, args), Vec::new());
     }
     // Ranges of the source to keep unchanged, with any literal masks

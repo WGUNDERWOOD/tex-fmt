@@ -34,6 +34,14 @@ impl<T: AsRef<[String]>> EnvironmentMatcher<T> {
             .any(|marker| line.contains(marker))
     }
 
+    /// Check if the text starts with a begin marker.
+    pub(crate) fn begins_at(&self, text: &str) -> bool {
+        self.begin
+            .as_ref()
+            .iter()
+            .any(|marker| text.starts_with(marker.as_str()))
+    }
+
     pub(crate) fn ends_on(&self, line: &str) -> bool {
         self.end.as_ref().iter().any(|marker| line.contains(marker))
     }
