@@ -4,7 +4,6 @@ use crate::config::*;
 use crate::format::format_file;
 use crate::logging::*;
 use colored::Colorize;
-use merge::Merge;
 use similar::{ChangeTag, TextDiff};
 use std::fs;
 use std::path::PathBuf;

@@ -2,7 +2,6 @@
 
 use clap::crate_version;
 use js_sys::{Object, Reflect};
-use merge::Merge;
 use std::path::PathBuf;
 use wasm_bindgen::prelude::*;
 

@@ -38,6 +38,7 @@
 *** Clap attributes set the CLI flag and help text
 *** Serde attributes set the config file key
 *** Use arg(skip) for config-only and serde(skip) for CLI-only options
+** Add to OptionArgs::merge()
 ** Add a default in OptionArgs::defaults() if needed
 ** Add to the Args struct and Args::from() if used internally
 ** Implement behaviour and add tests

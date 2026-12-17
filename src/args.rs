@@ -9,7 +9,6 @@ use clap_complete::Shell;
 use colored::Colorize;
 use log::Level;
 use log::LevelFilter;
-use merge::Merge;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt;
 use std::path::PathBuf;
@@ -108,9 +107,8 @@ fn serialize_verbosity<S: Serializer>(
 /// CLI flags use `num_args = 0` with `default_missing_value` rather than
 /// `ArgAction::SetTrue`, so that an absent flag is `None` rather than
 /// `Some(false)` and does not override the config file.
-#[derive(Clone, Debug, Default, Merge, Deserialize, Parser)]
+#[derive(Clone, Debug, Default, Deserialize, Parser)]
 #[serde(rename_all = "kebab-case")]
-#[merge(strategy = merge::option::overwrite_none)]
 #[command(
     name = "tex-fmt",
     author = "William George Underwood, wg.underwood13@gmail.com",
@@ -200,23 +198,18 @@ pub struct OptionArgs {
         help = "Do not read any config file"
     )]
     pub noconfig: Option<bool>,
-    #[merge(strategy = merge::vec::append)]
     #[serde(default)]
     #[arg(skip)]
     pub lists: Vec<String>,
-    #[merge(strategy = merge::vec::append)]
     #[serde(default)]
     #[arg(skip)]
     pub verbatims: Vec<String>,
-    #[merge(strategy = merge::vec::append)]
     #[serde(default)]
     #[arg(skip)]
     pub no_indent_envs: Vec<String>,
-    #[merge(strategy = merge_wrap_chars)]
     #[serde(default)]
     #[arg(skip)]
     pub wrap_chars: Vec<char>,
-    #[merge(skip)]
     #[serde(skip)]
     #[arg(
         short,
@@ -226,7 +219,6 @@ pub struct OptionArgs {
         help = "Show info messages"
     )]
     pub verbose: Option<bool>,
-    #[merge(skip)]
     #[serde(skip)]
     #[arg(
         short,
@@ -236,7 +228,6 @@ pub struct OptionArgs {
         help = "Hide warning messages"
     )]
     pub quiet: Option<bool>,
-    #[merge(skip)]
     #[serde(skip)]
     #[arg(
         long,
@@ -245,7 +236,6 @@ pub struct OptionArgs {
         help = "Show trace messages"
     )]
     pub trace: Option<bool>,
-    #[merge(skip)]
     #[serde(skip)]
     #[arg(
         long,
@@ -253,7 +243,6 @@ pub struct OptionArgs {
         help = "Generate shell completion script"
     )]
     pub completion: Option<Shell>,
-    #[merge(skip)]
     #[serde(skip)]
     #[arg(
         long,
@@ -274,7 +263,6 @@ pub struct OptionArgs {
         help = "Print arguments passed to tex-fmt and exit"
     )]
     pub arguments: Option<bool>,
-    #[merge(strategy = merge::vec::append)]
     #[serde(skip)]
     #[arg(value_name = "files", help = "List of files to be formatted")]
     pub files: Vec<PathBuf>,
@@ -303,13 +291,6 @@ pub struct OptionArgs {
     pub indent_sections: Option<bool>,
 }
 
-fn merge_wrap_chars(left: &mut Vec<char>, right: Vec<char>) {
-    if !left.is_empty() {
-        return;
-    }
-    *left = right;
-}
-
 /// Read a verbosity level from a config file, allowing aliases
 fn deserialize_verbosity<'de, D: Deserializer<'de>>(
     deserializer: D,
@@ -336,6 +317,63 @@ pub enum TabChar {
 }
 
 impl OptionArgs {
+    /// Fill in arguments not yet set from `other`, which has lower priority.
+    /// Lists are combined, except for `wrap_chars`, which is replaced.
+    /// Every field is listed so that new fields cannot be forgotten.
+    pub fn merge(&mut self, other: Self) {
+        let Self {
+            check,
+            print,
+            fail_on_change,
+            wrap,
+            wraplen,
+            wrapmin,
+            tabsize,
+            tabchar,
+            stdin,
+            config,
+            noconfig,
+            lists,
+            verbatims,
+            no_indent_envs,
+            wrap_chars,
+            verbose: _,
+            quiet: _,
+            trace: _,
+            completion: _,
+            man: _,
+            verbosity,
+            arguments,
+            files,
+            recursive,
+            format_tables,
+            indent_sections,
+        } = other;
+        self.check = self.check.or(check);
+        self.print = self.print.or(print);
+        self.fail_on_change = self.fail_on_change.or(fail_on_change);
+        self.wrap = self.wrap.or(wrap);
+        self.wraplen = self.wraplen.or(wraplen);
+        self.wrapmin = self.wrapmin.or(wrapmin);
+        self.tabsize = self.tabsize.or(tabsize);
+        self.tabchar = self.tabchar.take().or(tabchar);
+        self.stdin = self.stdin.or(stdin);
+        self.config = self.config.take().or(config);
+        self.noconfig = self.noconfig.or(noconfig);
+        self.lists.extend(lists);
+        self.verbatims.extend(verbatims);
+        self.no_indent_envs.extend(no_indent_envs);
+        if self.wrap_chars.is_empty() {
+            self.wrap_chars = wrap_chars;
+        }
+        self.verbosity = self.verbosity.or(verbosity);
+        self.arguments = self.arguments.or(arguments);
+        self.files.extend(files);
+        self.recursive = self.recursive.or(recursive);
+        self.format_tables = self.format_tables.or(format_tables);
+        self.indent_sections = self.indent_sections.or(indent_sections);
+    }
+
     /// Construct the default arguments, which are used for any argument not
     /// set from the CLI or a config file. Every argument which is unwrapped
     /// in [`Args::from`] must have a default here.

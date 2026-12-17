@@ -6,7 +6,6 @@ use crate::config::get_config_args;
 use clap_complete::{generate, Shell};
 use clap_mangen::Man;
 use log::LevelFilter;
-use merge::Merge;
 use std::fs;
 use std::path::PathBuf;
 
