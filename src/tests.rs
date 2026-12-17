@@ -222,31 +222,3 @@ fn split_line_ignores_commands_in_literals() {
         (r"\verb|fake \section{Inside}| ", r"\section{Outside}")
     );
 }
-
-#[test]
-#[ignore = "no specific subset of tests to run"]
-fn test_subset() {
-    let test_names = [
-        "wrap_chars",
-        //"cv",
-        //"short_document",
-        //"wrap",
-        //"verb",
-        //"tables",
-    ];
-    let mut pass = true;
-    let test_dirs = fs::read_dir("./tests/").unwrap().filter(|d| {
-        test_names.iter().any(|t| {
-            d.as_ref()
-                .unwrap()
-                .file_name()
-                .into_string()
-                .unwrap()
-                .contains(t)
-        })
-    });
-    for test_dir in test_dirs {
-        pass &= run_tests_in_dir(&test_dir.unwrap());
-    }
-    assert!(pass);
-}

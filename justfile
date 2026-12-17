@@ -41,9 +41,6 @@ release-publish:
 release-ctan:
   @bash extra/release.sh ctan
 
-testignored:
-  @cargo test -- --ignored
-
 clippy:
   @cargo clippy -r && cargo shear
 
