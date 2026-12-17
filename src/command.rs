@@ -138,4 +138,10 @@ pub fn get_cli_command() -> Command {
                 .action(SetTrue)
                 .help("Format tables")
         )
+        .arg(
+            Arg::new("indent-sections")
+                .long("indent-sections")
+                .action(SetTrue)
+                .help("Indent the contents of sections")
+        )
 }

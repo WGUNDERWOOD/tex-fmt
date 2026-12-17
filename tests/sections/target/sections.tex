@@ -4,19 +4,34 @@
 
 \section{Section test}
 
-Sectioning commands should be moved to their own lines.
-\subsection{Result} Even if there is more than one.
-\subsection{Result 2}
+  Sectioning commands should be moved to their own lines.
+  \subsection{Result} Even if there is more than one.
+  \subsection{Result 2}
 
-Also
+    Also
 \section*{A} unnumbered sectioning commands
-\subsection*{B} should be split onto their own lines, even if there
-\subsubsection*{C} is more than one.
+  \subsection*{B} should be split onto their own lines, even if there
+    \subsubsection*{C} is more than one.
 
-All of this
+      All of this
 \part{D} should also hold
 \part*{E} for parts
-\chapter{F} and chapters
-\chapter*{G}.
+  \chapter{F} and chapters
+  \chapter*{G}.
+
+  \chapter{H}
+
+    \section[Short]{Long}
+      \subsection{I}
+        \subsubsection{J}
+          Deep text.
+    \section{K}
+      \begin{figure}
+        Inside a figure.
+      \end{figure}
+      After the figure.
+      % \section{M} in a comment
+      \newcommand{\mysection}{
+      \section{N}}
 
 \end{document}

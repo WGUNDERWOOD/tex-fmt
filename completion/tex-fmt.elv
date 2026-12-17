@@ -46,6 +46,7 @@ set edit:completion:arg-completer[tex-fmt] = {|@words|
             cand -r 'Recursively search for files to format'
             cand --recursive 'Recursively search for files to format'
             cand --format-tables 'Format tables'
+            cand --indent-sections 'Indent the contents of sections'
             cand -h 'Print help'
             cand --help 'Print help'
             cand -V 'Print version'

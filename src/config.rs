@@ -167,6 +167,9 @@ pub fn get_config_args(
         format_tables: config
             .get("format-tables")
             .map(|x| x.as_bool().unwrap()),
+        indent_sections: config
+            .get("indent-sections")
+            .map(|x| x.as_bool().unwrap()),
     };
     Some(args)
 }

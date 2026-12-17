@@ -98,6 +98,7 @@ tex-fmt --fail-on-change file.tex  # format file.tex and return exit-code 1
                                    # if overwritten
 tex-fmt --nowrap file.tex          # do not wrap long lines
 tex-fmt --format-tables file.tex   # format tables (align ampersands)
+tex-fmt --indent-sections file.tex # indent the contents of sections
 tex-fmt --stdin                    # read from stdin and print to stdout
 tex-fmt --help                     # view help information
 \end{verbatim}
@@ -233,6 +234,8 @@ The following arguments can be passed on the command line.
       \texttt{--usetabs}            &       &         & Use tabs
       instead of spaces for indentation \\
       \texttt{--format-tables}      &       &         & Format tables \\
+      \texttt{--indent-sections}    &       &         & Indent the
+      contents of sections \\
       \texttt{--stdin}              & \texttt{-s}  &         &
       Process stdin as a single file, output to stdout \\
       \texttt{--config <PATH>}      &       &         & Path to config file \\
@@ -287,6 +290,8 @@ The first example in each row is the default value.
       \texttt{"tab"}     & Character to use for indentation \\
       \texttt{format-tables}  & bool     & \texttt{false}
       & Format tables \\
+      \texttt{indent-sections} & bool    & \texttt{false}
+      & Indent the contents of sections \\
       \texttt{stdin}          & bool     & \texttt{false}
       & Process stdin as a single file, \\
       & & & output to stdout \\

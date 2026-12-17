@@ -43,6 +43,7 @@ _tex-fmt() {
 '-r[Recursively search for files to format]' \
 '--recursive[Recursively search for files to format]' \
 '--format-tables[Format tables]' \
+'--indent-sections[Indent the contents of sections]' \
 '-h[Print help]' \
 '--help[Print help]' \
 '-V[Print version]' \

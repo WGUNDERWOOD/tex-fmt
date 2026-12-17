@@ -55,6 +55,8 @@ pub struct Args {
     pub recursive: bool,
     /// Enable table formatting
     pub format_tables: bool,
+    /// Indent the contents of sectioning commands
+    pub indent_sections: bool,
 }
 
 /// Arguments using Options to track CLI/config file/default values
@@ -101,6 +103,8 @@ pub struct OptionArgs {
     pub recursive: Option<bool>,
     #[merge(strategy= merge::option::overwrite_none)]
     pub format_tables: Option<bool>,
+    #[merge(strategy= merge::option::overwrite_none)]
+    pub indent_sections: Option<bool>,
 }
 
 fn merge_wrap_chars(left: &mut Vec<char>, right: Vec<char>) {
@@ -169,6 +173,7 @@ impl Default for OptionArgs {
             files: vec![],
             recursive: Some(false),
             format_tables: Some(false),
+            indent_sections: Some(false),
         }
     }
 }
@@ -197,6 +202,7 @@ impl OptionArgs {
             files: vec![],
             recursive: None,
             format_tables: None,
+            indent_sections: None,
         }
     }
 }
@@ -260,6 +266,7 @@ impl Args {
             files: args.files,
             recursive: args.recursive.unwrap(),
             format_tables: args.format_tables.unwrap(),
+            indent_sections: args.indent_sections.unwrap(),
         }
     }
 
@@ -414,6 +421,11 @@ impl fmt::Display for Args {
         display_args_list(&self.no_indent_envs, "no-indent-envs", f)?;
         display_args_list(&wrap_chars, "wrap-chars", f)?;
         display_arg_line(f, "format-tables", &self.format_tables.to_string())?;
+        display_arg_line(
+            f,
+            "indent-sections",
+            &self.indent_sections.to_string(),
+        )?;
         display_args_list(
             &self
                 .files

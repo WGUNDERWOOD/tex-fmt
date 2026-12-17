@@ -5,7 +5,7 @@ use crate::comments::{is_literal_command, Line, Source};
 use crate::environment::EnvironmentMatcher;
 use crate::ignore::{get_ignore, ignore_marker, Ignore, IGNORE_MARKER};
 use crate::indent::{
-    calculate_line_indent, Indent, IndentEnvironments, OutputLine,
+    calculate_line_indent, Indent, IndentEnvironments, OutputLine, Sections,
 };
 use crate::logging::{record_file_log, record_line_log, Log};
 use crate::read::{read, read_stdin};
@@ -439,6 +439,8 @@ pub struct State {
     pub brace_depth: i8,
     /// Number of open brackets and parentheses
     pub bracket_depth: i8,
+    /// Open sectioning commands
+    pub sections: Sections,
 }
 
 impl State {
@@ -456,6 +458,7 @@ impl State {
             table: Table::new(),
             brace_depth: 0,
             bracket_depth: 0,
+            sections: Sections::new(),
         }
     }
 
@@ -503,6 +506,8 @@ pub struct Pattern {
     pub contains_verb: bool,
     /// Whether a `\left` or `\right` delimiter command may be present
     pub contains_left_right: bool,
+    /// Whether a sectioning command may be present
+    pub contains_section: bool,
 }
 
 impl Pattern {
@@ -533,6 +538,7 @@ impl Pattern {
             contains_comment: false,
             contains_verb: false,
             contains_left_right: false,
+            contains_section: false,
         }
     }
 
@@ -559,8 +565,17 @@ impl Pattern {
                 self.contains_splitting = true;
                 self.contains_env_end = true;
             }
-            Some(b'c' | b'p' | b's') if is_sectioning(rest) => {
-                self.contains_splitting = true;
+            Some(b'c' | b'p' | b's') => {
+                if let Some((_, after)) = section_command(rest) {
+                    match after.first() {
+                        Some(b'{') => {
+                            self.contains_splitting = true;
+                            self.contains_section = true;
+                        }
+                        Some(b'[') => self.contains_section = true,
+                        _ => {}
+                    }
+                }
             }
             Some(b'l') if rest.starts_with(b"left") => {
                 self.contains_left_right = true;
@@ -606,25 +621,25 @@ fn lines_with_patterns(text: &str) -> impl Iterator<Item = (&str, Pattern)> {
     })
 }
 
-/// Check if a command name (after the backslash) is `\chapter{`,
-/// `\part{` or `\section{`, allowing a star and up to two `sub` prefixes.
-fn is_sectioning(rest: &[u8]) -> bool {
-    let after = if let Some(after) = rest.strip_prefix(b"chapter") {
-        after
-    } else if let Some(after) = rest.strip_prefix(b"part") {
-        after
+/// Find the level of a sectioning command, from 0 for `\part` to 4 for
+/// `\subsubsection`, and the text after its name and any star.
+pub(crate) fn section_command(rest: &[u8]) -> Option<(usize, &[u8])> {
+    let (level, after) = if let Some(after) = rest.strip_prefix(b"part") {
+        (0, after)
+    } else if let Some(after) = rest.strip_prefix(b"chapter") {
+        (1, after)
     } else {
+        let mut level = 2;
         let mut name = rest;
         for _ in 0..2 {
-            name = name.strip_prefix(b"sub").unwrap_or(name);
+            if let Some(rest) = name.strip_prefix(b"sub") {
+                level += 1;
+                name = rest;
+            }
         }
-        let Some(after) = name.strip_prefix(b"section") else {
-            return false;
-        };
-        after
+        (level, name.strip_prefix(b"section")?)
     };
-    let after = after.strip_prefix(b"*").unwrap_or(after);
-    after.first() == Some(&b'{')
+    Some((level, after.strip_prefix(b"*").unwrap_or(after)))
 }
 
 /// Run tex-fmt with the provided arguments

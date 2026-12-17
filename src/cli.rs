@@ -88,6 +88,7 @@ pub fn get_cli_args(matches: Option<ArgMatches>) -> OptionArgs {
             .collect::<Vec<PathBuf>>(),
         recursive: get_flag(&arg_matches, "recursive"),
         format_tables: get_flag(&arg_matches, "format-tables"),
+        indent_sections: get_flag(&arg_matches, "indent-sections"),
     };
     args
 }

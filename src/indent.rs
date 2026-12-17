@@ -3,7 +3,7 @@
 use crate::args::Args;
 use crate::comments::Line;
 use crate::environment::EnvironmentMatcher;
-use crate::format::{Pattern, State};
+use crate::format::{section_command, Pattern, State};
 use crate::logging::Log;
 use crate::regexes::{ENV_BEGIN, ENV_END, ITEM};
 use core::cmp::{max, min};
@@ -33,6 +33,78 @@ impl Indent {
 }
 
 impl Default for Indent {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// Number of sectioning levels, from `\part` to `\subsubsection`
+const SECTION_LEVELS: usize = 5;
+
+/// Sectioning commands whose contents are currently being indented
+#[derive(Debug, Clone, Copy)]
+pub struct Sections {
+    /// Number of open environments
+    envs: i16,
+    /// Number of open environments when each level was started, if open
+    open: [Option<i16>; SECTION_LEVELS],
+}
+
+impl Sections {
+    /// Construct a state with no open sections
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            envs: 0,
+            open: [None; SECTION_LEVELS],
+        }
+    }
+
+    /// Number of open sections
+    fn depth(&self) -> i8 {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
+        let depth = self.open.iter().flatten().count() as i8;
+        depth
+    }
+
+    /// Update the open sections for a line and return its extra indent.
+    /// Sections close at the next command of the same or a higher level,
+    /// or at the end of the environment they were started in.
+    /// Commands inside braces, such as in macro definitions, are ignored.
+    fn update(&mut self, code: &str, pattern: &Pattern, braces: i8) -> i8 {
+        if pattern.contains_env_begin || pattern.contains_env_end {
+            #[allow(
+                clippy::cast_possible_truncation,
+                clippy::cast_possible_wrap
+            )]
+            let change = code.matches(ENV_BEGIN).count() as i16
+                - code.matches(ENV_END).count() as i16;
+            self.envs = self.envs.saturating_add(change);
+            let envs = self.envs;
+            for open in &mut self.open {
+                if open.is_some_and(|start| start > envs) {
+                    *open = None;
+                }
+            }
+        }
+        let level = code
+            .trim_start()
+            .strip_prefix('\\')
+            .filter(|_| pattern.contains_section && braces == 0)
+            .and_then(|rest| section_command(rest.as_bytes()))
+            .filter(|(_, after)| matches!(after.first(), Some(b'{' | b'[')))
+            .map(|(level, _)| level);
+        let Some(level) = level else {
+            return self.depth();
+        };
+        self.open[level..].fill(None);
+        let depth = self.depth();
+        self.open[level] = Some(self.envs);
+        depth
+    }
+}
+
+impl Default for Sections {
     fn default() -> Self {
         Self::new()
     }
@@ -278,6 +350,11 @@ pub(crate) fn calculate_line_indent(
 ) -> Indent {
     let masked = line.masked();
     let code = &masked[..line.code_len()];
+    let section_indent = if args.indent_sections {
+        state.sections.update(code, pattern, state.brace_depth)
+    } else {
+        0
+    };
     let previous = state.indent.actual;
     let (change, dedent) =
         environment_indent(code, pattern, previous, environments);
@@ -346,6 +423,9 @@ pub(crate) fn calculate_line_indent(
             .linum_first_negative_indent
             .get_or_insert(state.linum_new);
     }
+
+    // Sections only change the indent of this line, not the saved state.
+    indent.visual = indent.visual.saturating_add(section_indent);
 
     indent
 }
