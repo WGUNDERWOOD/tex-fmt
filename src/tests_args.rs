@@ -28,15 +28,14 @@ fn merged(argv: &[&str], text: &str) -> Args {
 }
 
 #[test]
-fn absent_flags_do_not_override_config() {
+fn merging() {
+    // Absent flags do not override the config file
     let args = merged(&[], "check = true\nwrap = false\ntabchar = \"tab\"");
     assert!(args.check);
     assert!(!args.wrap);
     assert_eq!(args.tabchar, TabChar::Tab);
-}
 
-#[test]
-fn cli_overrides_config() {
+    // The CLI overrides the config file
     let args = merged(
         &["-l", "100", "-n", "--usetabs"],
         "wraplen = 60\nwrap = true\ntabchar = \"space\"",
@@ -44,10 +43,8 @@ fn cli_overrides_config() {
     assert_eq!(args.wraplen, 100);
     assert!(!args.wrap);
     assert_eq!(args.tabchar, TabChar::Tab);
-}
 
-#[test]
-fn defaults() {
+    // Defaults fill anything not set
     let args = merged(&[], "");
     assert!(args.wrap);
     assert_eq!(args.wraplen, 80);
@@ -56,10 +53,17 @@ fn defaults() {
     assert_eq!(args.tabchar, TabChar::Space);
     assert_eq!(args.verbosity, LevelFilter::Warn);
     assert_eq!(args.wrap_chars, vec![' ']);
+
+    // Config lists add to the defaults, except wrap-chars which replaces them
+    let args = merged(&[], "lists = [\"mylist\"]\nwrap-chars = [\"。\"]");
+    assert_eq!(args.lists[0], "mylist");
+    assert!(args.lists.contains(&"itemize".to_string()));
+    assert_eq!(args.wrap_chars, vec!['。']);
 }
 
 #[test]
-fn verbosity_flags() {
+fn parsing() {
+    // Verbosity flags and config aliases
     let verbosity = |argv: &[&str]| cli(argv).verbosity;
     assert_eq!(verbosity(&[]), None);
     assert_eq!(verbosity(&["-q"]), Some(LevelFilter::Error));
@@ -71,34 +75,18 @@ fn verbosity_flags() {
         verbosity("verbosity = \"verbose\""),
         Some(LevelFilter::Info)
     );
-}
 
-#[test]
-fn config_lists_merge_with_defaults() {
-    let args = merged(&[], "lists = [\"mylist\"]\nwrap-chars = [\"。\"]");
-    assert_eq!(args.lists[0], "mylist");
-    assert!(args.lists.contains(&"itemize".to_string()));
-    assert_eq!(args.wrap_chars, vec!['。']);
-}
-
-#[test]
-fn config_only_and_cli_only_keys() {
+    // Config-only and CLI-only keys, and the config path
     let args = config("recursive = true\nfiles = [\"a.tex\"]\nwrapmin = 50");
     assert_eq!(args.recursive, None);
     assert_eq!(args.files, Vec::<PathBuf>::new());
     assert_eq!(args.wrapmin, Some(50));
+    assert_eq!(args.config, Some(PathBuf::from("tex-fmt.toml")));
     assert!(get_cli_command()
         .try_get_matches_from(["tex-fmt", "--wrapmin", "50"])
         .is_err());
-}
 
-#[test]
-fn config_path_is_recorded() {
-    assert_eq!(config("").config, Some(PathBuf::from("tex-fmt.toml")));
-}
-
-#[test]
-fn malformed_config_values_are_errors() {
+    // Malformed config values are errors
     for text in [
         "lists = \"myitemize\"",
         "lists = [1, \"myitemize\"]",
@@ -115,7 +103,8 @@ fn malformed_config_values_are_errors() {
 }
 
 #[test]
-fn args_output_lists_options() {
+fn generated_output() {
+    // The --args output lists options
     colored::control::set_override(false);
     let output = merged(&["-p", "a.tex"], "").to_string();
     assert!(output.contains("print:                   true"));
@@ -125,10 +114,8 @@ fn args_output_lists_options() {
     assert!(output.contains("recursive:               false"));
     assert!(output.contains("files:                   a.tex"));
     assert!(!output.contains("arguments"));
-}
 
-#[test]
-fn generated_files_are_up_to_date() {
+    // Completions and man page are up to date
     let shells = [
         (Shell::Bash, "completion/tex-fmt.bash"),
         (Shell::Zsh, "completion/_tex-fmt"),
