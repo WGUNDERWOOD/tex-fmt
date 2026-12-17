@@ -32,6 +32,9 @@ generate:
   @target/release/tex-fmt --completion powershell > completion/_tex-fmt.ps1
   @target/release/tex-fmt --man > man/tex-fmt.1
 
+release-prep version:
+  @bash extra/release.sh prep {{version}}
+
 testignored:
   @cargo test -- --ignored
 
