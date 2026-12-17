@@ -318,60 +318,36 @@ pub enum TabChar {
 
 impl OptionArgs {
     /// Fill in arguments not yet set from `other`, which has lower priority.
-    /// Lists are combined, except for `wrap_chars`, which is replaced.
-    /// Every field is listed so that new fields cannot be forgotten.
+    /// Every field must be listed, so that new fields cannot be forgotten.
     pub fn merge(&mut self, other: Self) {
-        let Self {
-            check,
-            print,
-            fail_on_change,
-            wrap,
-            wraplen,
-            wrapmin,
-            tabsize,
-            tabchar,
-            stdin,
-            config,
-            noconfig,
-            lists,
-            verbatims,
-            no_indent_envs,
-            wrap_chars,
-            verbose: _,
-            quiet: _,
-            trace: _,
-            completion: _,
-            man: _,
-            verbosity,
-            arguments,
-            files,
-            recursive,
-            format_tables,
-            indent_sections,
-        } = other;
-        self.check = self.check.or(check);
-        self.print = self.print.or(print);
-        self.fail_on_change = self.fail_on_change.or(fail_on_change);
-        self.wrap = self.wrap.or(wrap);
-        self.wraplen = self.wraplen.or(wraplen);
-        self.wrapmin = self.wrapmin.or(wrapmin);
-        self.tabsize = self.tabsize.or(tabsize);
-        self.tabchar = self.tabchar.take().or(tabchar);
-        self.stdin = self.stdin.or(stdin);
-        self.config = self.config.take().or(config);
-        self.noconfig = self.noconfig.or(noconfig);
-        self.lists.extend(lists);
-        self.verbatims.extend(verbatims);
-        self.no_indent_envs.extend(no_indent_envs);
-        if self.wrap_chars.is_empty() {
-            self.wrap_chars = wrap_chars;
+        macro_rules! merge_fields {
+            (
+                $this:ident, $other:ident,
+                fill: [$($fill:ident),* $(,)?],
+                append: [$($append:ident),* $(,)?],
+                replace_if_empty: [$($replace:ident),* $(,)?],
+                skip: [$($skip:ident),* $(,)?] $(,)?
+            ) => {
+                // A compile error here means a field is missing from the
+                // lists in the `merge_fields!` call below.
+                let Self {
+                    $($fill,)* $($append,)* $($replace,)* $($skip: _,)*
+                } = $other;
+                $($this.$fill = $this.$fill.take().or($fill);)*
+                $($this.$append.extend($append);)*
+                $(if $this.$replace.is_empty() {
+                    $this.$replace = $replace;
+                })*
+            };
         }
-        self.verbosity = self.verbosity.or(verbosity);
-        self.arguments = self.arguments.or(arguments);
-        self.files.extend(files);
-        self.recursive = self.recursive.or(recursive);
-        self.format_tables = self.format_tables.or(format_tables);
-        self.indent_sections = self.indent_sections.or(indent_sections);
+        merge_fields!(self, other,
+            fill: [check, print, fail_on_change, wrap, wraplen, wrapmin,
+                   tabsize, tabchar, stdin, config, noconfig, verbosity,
+                   arguments, recursive, format_tables, indent_sections],
+            append: [lists, verbatims, no_indent_envs, files],
+            replace_if_empty: [wrap_chars],
+            skip: [verbose, quiet, trace, completion, man],
+        );
     }
 
     /// Construct the default arguments, which are used for any argument not
