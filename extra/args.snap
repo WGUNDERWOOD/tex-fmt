@@ -2221,8 +2221,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -2253,6 +2253,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge ["-p"] ""
 Ok(
@@ -2293,8 +2294,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -2325,6 +2326,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge ["-l", "100"] "wraplen = 60"
 Ok(
@@ -2365,8 +2367,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -2397,6 +2399,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge [] "wraplen = 60"
 Ok(
@@ -2437,8 +2440,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -2469,6 +2472,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge ["-l", "40"] ""
 Ok(
@@ -2509,8 +2513,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -2541,6 +2545,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge ["-l", "100"] "wrapmin = 200"
 Ok(
@@ -2581,8 +2586,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -2613,6 +2618,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge [] "check = true"
 Ok(
@@ -2653,8 +2659,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -2685,6 +2691,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge ["-n"] "wrap = true"
 Ok(
@@ -2725,8 +2732,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -2757,6 +2764,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge [] "wrap = false"
 Ok(
@@ -2797,8 +2805,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -2829,6 +2837,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge ["--usetabs"] "tabchar = \"space\""
 Ok(
@@ -2869,8 +2878,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -2901,6 +2910,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge ["-q"] "verbosity = \"trace\""
 Ok(
@@ -2941,8 +2951,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -2973,6 +2983,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge [] "lists = [\"mylist\"]\nverbatims = [\"myverb\"]"
 Ok(
@@ -3015,8 +3026,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -3049,6 +3060,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge [] "no-indent-envs = [\"mydocument\"]"
 Ok(
@@ -3090,8 +3102,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -3123,6 +3135,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge [] "wrap-chars = [\"x\"]"
 Ok(
@@ -3163,8 +3176,8 @@ Ok(
         format_tables: false,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -3195,6 +3208,7 @@ tex-fmt
   wrap-chars:              x
   format-tables:           false
   indent-sections:         false
+  recursive:               false
 
 === merge ["--format-tables"] "format-tables = false"
 Ok(
@@ -3235,8 +3249,8 @@ Ok(
         format_tables: true,
         indent_sections: false,
         files: [],
-        arguments: false,
         recursive: false,
+        arguments: false,
     },
 )
 
@@ -3267,6 +3281,7 @@ tex-fmt
   wrap-chars:               
   format-tables:           true
   indent-sections:         false
+  recursive:               false
 
 === help
 tex-fmt 0.5.8

@@ -62,12 +62,11 @@ pub struct Args {
     pub indent_sections: bool,
     /// List of files to be formatted
     pub files: Vec<PathBuf>,
+    /// Recursive search for files
+    pub recursive: bool,
     /// Print arguments and exit
     #[serde(skip)]
     pub arguments: bool,
-    /// Recursive search for files
-    #[serde(skip)]
-    pub recursive: bool,
 }
 
 /// Display the config path in `--args` output
