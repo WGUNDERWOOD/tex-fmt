@@ -42,7 +42,7 @@ release-ctan:
   @bash extra/release.sh ctan
 
 clippy:
-  @cargo clippy -r && cargo shear
+  @cargo clippy -r --all-targets && cargo shear
 
 format:
   @cargo fmt
