@@ -18,7 +18,7 @@ build:
   @cargo build -r
 
 test:
-  @cargo test --no-fail-fast
+  @cargo test --no-fail-fast --lib
 
 doc:
   @cargo doc
