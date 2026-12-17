@@ -2302,7 +2302,7 @@ Ok(
 tex-fmt
   check:                   false
   print:                   true
-  fail-on-change:          true
+  fail-on-change:          false
   wrap:                    true
   wraplen:                 80
   wrapmin:                 70
