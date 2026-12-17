@@ -21,6 +21,7 @@
 *** git checkout master
 *** git fetch upstream
 *** git rebase upstream/master
+*** git fetch
 *** git push --force-with-lease origin master
 *** git branch -d update-tex-fmt
 *** git switch --create update-tex-fmt upstream/master
