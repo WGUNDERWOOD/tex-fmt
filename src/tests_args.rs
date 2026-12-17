@@ -16,7 +16,7 @@ use std::fs;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::PathBuf;
 
-const SNAPSHOT: &str = "tests/args.snap";
+const SNAPSHOT: &str = "extra/args.snap";
 
 const CLI_CASES: &[&[&str]] = &[
     &[],
