@@ -16,6 +16,12 @@ use std::path::PathBuf;
 
 const DISPLAY_HEADER_WIDTH: usize = 24;
 
+/// Default line length for wrapping
+const DEFAULT_WRAPLEN: usize = 80;
+
+/// Default number of characters to use as tab size
+const DEFAULT_TABSIZE: u8 = 2;
+
 /// Arguments passed to tex-fmt
 ///
 /// The `--args` output lists the fields in this order, except for those
@@ -104,6 +110,7 @@ fn serialize_verbosity<S: Serializer>(
 /// `Some(false)` and does not override the config file.
 #[derive(Clone, Debug, Default, Merge, Deserialize, Parser)]
 #[serde(rename_all = "kebab-case")]
+#[merge(strategy = merge::option::overwrite_none)]
 #[command(
     name = "tex-fmt",
     author = "William George Underwood, wg.underwood13@gmail.com",
@@ -114,7 +121,6 @@ fn serialize_verbosity<S: Serializer>(
 )]
 #[allow(clippy::missing_docs_in_private_items)]
 pub struct OptionArgs {
-    #[merge(strategy = merge::option::overwrite_none)]
     #[arg(
         short,
         long,
@@ -123,7 +129,6 @@ pub struct OptionArgs {
         help = "Check formatting, do not modify files"
     )]
     pub check: Option<bool>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[arg(
         short,
         long,
@@ -132,7 +137,6 @@ pub struct OptionArgs {
         help = "Print to stdout, do not modify files"
     )]
     pub print: Option<bool>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[arg(
         short,
         long,
@@ -141,7 +145,6 @@ pub struct OptionArgs {
         help = "Format files and return non-zero exit code if files are modified"
     )]
     pub fail_on_change: Option<bool>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[arg(
         id = "nowrap",
         short = 'n',
@@ -151,26 +154,24 @@ pub struct OptionArgs {
         help = "Do not wrap long lines"
     )]
     pub wrap: Option<bool>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[arg(
         short = 'l',
         long,
         value_name = "N",
-        help = "Line length for wrapping [default: 80]"
+        help = format!("Line length for wrapping [default: {DEFAULT_WRAPLEN}]")
     )]
     pub wraplen: Option<usize>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[arg(skip)]
     pub wrapmin: Option<usize>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[arg(
         short,
         long,
         value_name = "N",
-        help = "Number of characters to use as tab size [default: 2]"
+        help = format!(
+            "Number of characters to use as tab size [default: {DEFAULT_TABSIZE}]"
+        )
     )]
     pub tabsize: Option<u8>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[arg(
         id = "usetabs",
         long = "usetabs",
@@ -180,7 +181,6 @@ pub struct OptionArgs {
         help = "Use tabs instead of spaces for indentation"
     )]
     pub tabchar: Option<TabChar>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[arg(
         short,
         long,
@@ -189,11 +189,9 @@ pub struct OptionArgs {
         help = "Process stdin as a single file, output to stdout"
     )]
     pub stdin: Option<bool>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[serde(skip)]
     #[arg(long, value_name = "PATH", help = "Path to config file")]
     pub config: Option<PathBuf>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[serde(skip)]
     #[arg(
         long,
@@ -264,11 +262,9 @@ pub struct OptionArgs {
         help = "Generate man page"
     )]
     pub man: Option<bool>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[serde(default, deserialize_with = "deserialize_verbosity")]
     #[arg(skip)]
     pub verbosity: Option<LevelFilter>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[serde(skip)]
     #[arg(
         id = "args",
@@ -282,7 +278,6 @@ pub struct OptionArgs {
     #[serde(skip)]
     #[arg(value_name = "files", help = "List of files to be formatted")]
     pub files: Vec<PathBuf>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[serde(skip)]
     #[arg(
         short,
@@ -292,7 +287,6 @@ pub struct OptionArgs {
         help = "Recursively search for files to format"
     )]
     pub recursive: Option<bool>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[arg(
         long,
         num_args = 0,
@@ -300,7 +294,6 @@ pub struct OptionArgs {
         help = "Format tables"
     )]
     pub format_tables: Option<bool>,
-    #[merge(strategy = merge::option::overwrite_none)]
     #[arg(
         long,
         num_args = 0,
@@ -342,22 +335,7 @@ pub enum TabChar {
     Space,
 }
 
-impl fmt::Display for TabChar {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match self {
-            Self::Tab => write!(f, "tab"),
-            Self::Space => write!(f, "space"),
-        }
-    }
-}
-
 impl OptionArgs {
-    /// Construct arguments with nothing set
-    #[must_use]
-    pub fn new() -> Self {
-        Self::default()
-    }
-
     /// Construct the default arguments, which are used for any argument not
     /// set from the CLI or a config file. Every argument which is unwrapped
     /// in [`Args::from`] must have a default here.
@@ -368,11 +346,10 @@ impl OptionArgs {
             print: Some(false),
             fail_on_change: Some(false),
             wrap: Some(true),
-            wraplen: Some(80),
-            tabsize: Some(2),
+            wraplen: Some(DEFAULT_WRAPLEN),
+            tabsize: Some(DEFAULT_TABSIZE),
             tabchar: Some(TabChar::Space),
             stdin: Some(false),
-            noconfig: Some(false),
             lists: [
                 "itemize",
                 "enumerate",
@@ -447,7 +424,7 @@ impl Args {
             print: args.print.unwrap(),
             fail_on_change: args.fail_on_change.unwrap(),
             wrap: args.wrap.unwrap(),
-            wraplen: args.wraplen.unwrap(),
+            wraplen,
             wrapmin,
             tabsize: args.tabsize.unwrap(),
             tabchar: args.tabchar.unwrap(),
@@ -577,6 +554,7 @@ fn display_args_list(
             write!(
                 f,
                 "\n  {:<width$} {}",
+                // Match the padding of the bold names in `display_arg_line`.
                 "".bold().to_string(),
                 x,
                 width = DISPLAY_HEADER_WIDTH

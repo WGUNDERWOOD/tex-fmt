@@ -26,7 +26,7 @@ fn test_file(
                 get_cli_command().try_get_matches_from(&cli_args).unwrap();
             get_cli_args(Some(matches))
         }
-        None => OptionArgs::new(),
+        None => OptionArgs::default(),
     };
 
     // Merge arguments from config file
