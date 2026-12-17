@@ -1,11 +1,11 @@
 default: \
-  test doc clippy format \
-  shellcheck generate wasm perf todo
+  generate test doc clippy format \
+  shellcheck binary wasm perf todo
 
 all: \
-  test doc clippy format \
-  shellcheck generate wasm todo \
-  prof callgrind binary logo ctan perfcomp latex
+  generate test doc clippy format \
+  shellcheck binary wasm todo \
+  prof callgrind logo ctan perfcomp latex
 
 alias b := build
 alias d := doc
