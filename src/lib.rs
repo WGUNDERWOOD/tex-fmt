@@ -28,6 +28,8 @@ pub mod wasm;
 
 #[cfg(test)]
 pub mod tests;
+#[cfg(test)]
+mod tests_args;
 
 /// Line ending used internally during formatting.
 ///

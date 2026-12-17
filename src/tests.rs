@@ -197,7 +197,10 @@ fn test_all() {
     let mut pass = true;
     let test_dirs = fs::read_dir("./tests/").unwrap();
     for test_dir in test_dirs {
-        pass &= run_tests_in_dir(&test_dir.unwrap());
+        let test_dir = test_dir.unwrap();
+        if test_dir.path().is_dir() {
+            pass &= run_tests_in_dir(&test_dir);
+        }
     }
 
     assert!(pass);
