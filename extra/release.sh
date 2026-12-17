@@ -6,11 +6,42 @@ cd "$(git rev-parse --show-toplevel)"
 die() { echo "error: $*" >&2; exit 1; }
 step() { echo; echo "==> $*"; }
 
+# Run a command which cannot be undone, or print it if DRY_RUN is set
+publish() {
+    if [ -n "${DRY_RUN:-}" ]; then
+        echo "dry run: $*"
+    else
+        "$@"
+    fi
+}
+
+confirm() {
+    read -r -p "$1 [y/N] " answer
+    [ "$answer" = "y" ] || die "cancelled"
+}
+
+check_main_is_pushed() {
+    [ "$(git branch --show-current)" = "main" ] || die "not on main"
+    [ -z "$(git status --porcelain)" ] || die "working tree is not clean"
+    git fetch --quiet origin main
+    [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] \
+        || die "main is not up to date with origin/main"
+}
+
+# Print the release notes for a version from NEWS.md
+release_notes() {
+    awk -v heading="# v$1" '
+        $0 == heading { found = 1; next }
+        found && /^# v/ { exit }
+        found { print }
+    ' NEWS.md | sed '/./,$!d'
+}
+
 current_version() {
     sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1
 }
 
-# Stage 1: update versions and dependencies, and draft release notes
+# Prepare: update versions and dependencies, and draft release notes
 prep() {
     local new="${1:-}"
     local old
@@ -20,11 +51,7 @@ prep() {
     [ "$new" != "$old" ] || die "version is already $old"
 
     step "Checking repository"
-    [ "$(git branch --show-current)" = "main" ] || die "not on main"
-    [ -z "$(git status --porcelain)" ] || die "working tree is not clean"
-    git fetch --quiet origin main
-    [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] \
-        || die "main is not up to date with origin/main"
+    check_main_is_pushed
     git rev-parse --quiet --verify "refs/tags/v$old" >/dev/null \
         || die "tag v$old not found"
 
@@ -79,7 +106,84 @@ prep() {
     echo "  - Optionally run just perfcomp and update README.md"
 }
 
+# Release: tag, create the GitHub release and publish to crates.io
+release() {
+    local version tag notes
+    version="$(current_version)"
+    tag="v$version"
+
+    step "Checking repository"
+    check_main_is_pushed
+    ! git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null \
+        || die "tag $tag already exists"
+    local ci
+    ci="$(gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)" \
+        --json conclusion --jq '.[0].conclusion')"
+    [ "$ci" = "success" ] || die "CI has not passed for this commit: ${ci:-no run}"
+
+    step "Reading release notes for $tag"
+    notes="$(release_notes "$version")"
+    [ -n "$notes" ] || die "no release notes for $tag in NEWS.md"
+    echo "$notes"
+
+    step "Checking crates.io package"
+    cargo publish --dry-run
+
+    echo
+    confirm "Tag, release and publish $tag?"
+
+    step "Tagging $tag"
+    publish git tag "$tag"
+    publish git push origin "$tag"
+
+    step "Creating GitHub release"
+    publish gh release create "$tag" --verify-tag --notes "$notes"
+
+    step "Publishing to crates.io"
+    publish cargo publish
+
+    echo
+    echo "Done. Binaries are being built by the Publish workflow."
+    echo "Next: just release-ctan"
+}
+
+# CTAN: build, validate and submit the CTAN package
+ctan() {
+    local version tag previous
+    version="$(current_version)"
+    tag="v$version"
+    previous="$(git describe --tags --abbrev=0 "$tag^")"
+
+    step "Checking CTAN files"
+    grep -q -F "\\version{$version}" ctan/latex-formatter.pkg \
+        || die "ctan/latex-formatter.pkg is not at version $version"
+    git diff "$previous" "$tag" -- ctan/latex-formatter.pkg \
+        | grep -q '^+\\announcement' \
+        || die "announcement in ctan/latex-formatter.pkg not updated since $previous"
+
+    step "Waiting for release binaries"
+    local run
+    run="$(gh run list --workflow publish.yml --branch "$tag" \
+        --json databaseId --jq '.[0].databaseId')"
+    [ -n "$run" ] || die "no Publish workflow run found for $tag"
+    gh run watch "$run" --exit-status
+
+    step "Building CTAN package"
+    just ctan
+    gh release download "$tag" -D ctan/latex-formatter/bin
+    (cd ctan && tar -czf latex-formatter.tar.gz latex-formatter)
+
+    step "Validating CTAN package"
+    (cd ctan && ctan-o-mat latex-formatter.pkg)
+
+    echo
+    confirm "Submit latex-formatter $version to CTAN?"
+    (cd ctan && publish ctan-o-mat --submit latex-formatter.pkg)
+}
+
 case "${1:-}" in
     prep) shift; prep "$@" ;;
-    *) die "usage: release.sh prep X.Y.Z" ;;
+    release) release ;;
+    ctan) ctan ;;
+    *) die "usage: release.sh prep X.Y.Z | release | ctan" ;;
 esac

@@ -35,6 +35,12 @@ generate:
 release-prep version:
   @bash extra/release.sh prep {{version}}
 
+release-publish:
+  @bash extra/release.sh release
+
+release-ctan:
+  @bash extra/release.sh ctan
+
 testignored:
   @cargo test -- --ignored
 
