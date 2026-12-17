@@ -1,20 +1,21 @@
 #+title: tex-fmt
 * Tasks
 * Release process
-** Checkout main branch
-** just release-prep Y.Y.Y
-*** Updates dependencies, versions and man page, drafts NEWS.md, runs just
-** Edit release notes in NEWS.md
-** Update announcement in ctan/latex-formatter.pkg
-** Update ctan/README.md and ctan/latex-formatter.tex if needed
-** Optionally run just perfcomp and update performance results in README.md
-** Commit, push to GitHub and check action tests pass
-** just release-publish
-*** Tags, creates GitHub release from NEWS.md, publishes to crates.io
-*** Use DRY_RUN=1 to preview without publishing
-*** Can delete remote tags with git push --delete origin vY.Y.Y
-** just release-ctan
-*** Waits for binaries, builds and validates package, submits to CTAN
+** Prepare
+*** git checkout main
+*** just release-prep Y.Y.Y
+*** Edit release notes in NEWS.md
+*** Update announcement in ctan/latex-formatter.pkg
+*** Update ctan/README.md and ctan/latex-formatter.tex if needed
+*** nix develop
+*** just perfcomp and update performance results in README.md
+*** git diff, commit, push
+** Release
+*** Check GitHub action tests pass
+*** DRY_RUN=1 just release-publish
+*** just release-publish
+** CTAN
+*** just release-ctan
 ** Publish in nixpkgs
 *** Go to nixpkgs fork directory
 *** git checkout master

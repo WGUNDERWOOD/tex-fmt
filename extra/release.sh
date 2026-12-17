@@ -56,11 +56,10 @@ prep() {
         || die "tag v$old not found"
 
     step "Updating Nix flake"
-    nix flake update
+    just nix
 
     step "Upgrading Rust dependencies"
-    cargo upgrade
-    cargo update
+    just upgrade
 
     step "Syncing wasm-bindgen version in CI"
     local bindgen
@@ -102,6 +101,7 @@ prep() {
     echo "Done. Now:"
     echo "  - Edit the v$new release notes in NEWS.md"
     echo "  - Update the announcement in ctan/latex-formatter.pkg"
+    echo "  - Check the updated flake with nix develop"
     echo "  - Review the changes with git diff"
     echo "  - Optionally run just perfcomp and update README.md"
 }
