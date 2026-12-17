@@ -22,10 +22,10 @@ fn config(text: &str) -> OptionArgs {
 }
 
 fn merged(argv: &[&str], text: &str) -> Args {
-    let mut args = cli(argv);
-    args.merge(config(text));
-    args.merge(OptionArgs::defaults());
-    Args::from(args)
+    let mut option_args = cli(argv);
+    option_args.merge(config(text));
+    option_args.merge(OptionArgs::defaults());
+    Args::from(option_args)
 }
 
 #[test]
@@ -86,7 +86,7 @@ fn config_lists_merge_with_defaults() {
 fn config_only_and_cli_only_keys() {
     let args = config("recursive = true\nfiles = [\"a.tex\"]\nwrapmin = 50");
     assert_eq!(args.recursive, None);
-    assert!(args.files.is_empty());
+    assert_eq!(args.files, Vec::<PathBuf>::new());
     assert_eq!(args.wrapmin, Some(50));
     assert!(get_cli_command()
         .try_get_matches_from(["tex-fmt", "--wrapmin", "50"])
