@@ -65,7 +65,8 @@ prep() {
     local bindgen
     bindgen="$(sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p}' \
         Cargo.lock)"
-    sed -i "s/version: '[0-9.]*'/version: '$bindgen'/" .github/workflows/ci.yml
+    sed -i "/wasm-bindgen-action/,/version:/s/version: '[0-9.]*'/version: '$bindgen'/" \
+        .github/workflows/ci.yml
 
     step "Updating version from $old to $new"
     sed -i "0,/^version = \"$old\"/s//version = \"$new\"/" Cargo.toml
@@ -106,7 +107,7 @@ prep() {
     echo "  - Optionally run just perfcomp and update README.md"
 }
 
-# Release: tag, create the GitHub release and publish to crates.io
+# Release: publish to crates.io, tag and create the GitHub release
 release() {
     local version tag notes
     version="$(current_version)"
@@ -118,8 +119,13 @@ release() {
         || die "tag $tag already exists"
     local ci
     ci="$(gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)" \
-        --json conclusion --jq '.[0].conclusion')"
-    [ "$ci" = "success" ] || die "CI has not passed for this commit: ${ci:-no run}"
+        --json status,conclusion --jq '.[0] // empty | "\(.status) \(.conclusion)"')"
+    case "$ci" in
+        "completed success") ;;
+        "") die "no CI run found for this commit" ;;
+        completed*) die "CI failed for this commit: ${ci#completed }" ;;
+        *) die "CI is still running for this commit" ;;
+    esac
 
     step "Reading release notes for $tag"
     notes="$(release_notes "$version")"
@@ -130,7 +136,10 @@ release() {
     cargo publish --dry-run
 
     echo
-    confirm "Tag, release and publish $tag?"
+    confirm "Publish, tag and release $tag?"
+
+    step "Publishing to crates.io"
+    publish cargo publish
 
     step "Tagging $tag"
     publish git tag "$tag"
@@ -138,9 +147,6 @@ release() {
 
     step "Creating GitHub release"
     publish gh release create "$tag" --verify-tag --notes "$notes"
-
-    step "Publishing to crates.io"
-    publish cargo publish
 
     echo
     echo "Done. Binaries are being built by the Publish workflow."
@@ -162,9 +168,13 @@ ctan() {
         || die "announcement in ctan/latex-formatter.pkg not updated since $previous"
 
     step "Waiting for release binaries"
-    local run
-    run="$(gh run list --workflow publish.yml --branch "$tag" \
-        --json databaseId --jq '.[0].databaseId')"
+    local run="" attempt
+    for attempt in {1..12}; do
+        run="$(gh run list --workflow publish.yml --branch "$tag" \
+            --json databaseId --jq '.[0].databaseId')"
+        [ -z "$run" ] || break
+        [ "$attempt" = 12 ] || sleep 5
+    done
     [ -n "$run" ] || die "no Publish workflow run found for $tag"
     gh run watch "$run" --exit-status
 
