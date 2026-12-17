@@ -2197,6 +2197,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -2217,12 +2218,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -2269,6 +2269,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -2289,12 +2290,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -2341,6 +2341,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -2361,12 +2362,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -2413,6 +2413,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -2433,12 +2434,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -2485,6 +2485,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -2505,12 +2506,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -2557,6 +2557,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -2577,12 +2578,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -2629,6 +2629,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -2649,12 +2650,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -2701,6 +2701,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -2721,12 +2722,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -2773,6 +2773,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -2793,12 +2794,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -2845,6 +2845,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -2865,12 +2866,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -2917,6 +2917,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Error,
         lists: [
             "itemize",
             "enumerate",
@@ -2937,12 +2938,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Error,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -2989,6 +2989,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "mylist",
             "itemize",
@@ -3011,12 +3012,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -3065,6 +3065,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -3086,12 +3087,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -3139,6 +3139,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -3159,12 +3160,11 @@ Ok(
         wrap_chars: [
             'x',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: false,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 
@@ -3211,6 +3211,7 @@ Ok(
         config: Some(
             "tex-fmt.toml",
         ),
+        verbosity: Warn,
         lists: [
             "itemize",
             "enumerate",
@@ -3231,12 +3232,11 @@ Ok(
         wrap_chars: [
             ' ',
         ],
-        verbosity: Warn,
-        arguments: false,
-        files: [],
-        recursive: false,
         format_tables: true,
         indent_sections: false,
+        files: [],
+        arguments: false,
+        recursive: false,
     },
 )
 

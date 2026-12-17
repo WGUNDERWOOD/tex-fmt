@@ -10,14 +10,18 @@ use colored::Colorize;
 use log::Level;
 use log::LevelFilter;
 use merge::Merge;
-use serde::{Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt;
 use std::path::PathBuf;
 
 const DISPLAY_HEADER_WIDTH: usize = 24;
 
 /// Arguments passed to tex-fmt
-#[derive(Debug)]
+///
+/// The `--args` output lists the fields in this order, except for those
+/// marked `serde(skip)`.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "kebab-case")]
 #[allow(clippy::struct_excessive_bools)]
 pub struct Args {
     /// Check formatting, do not modify files
@@ -39,7 +43,11 @@ pub struct Args {
     /// Read from stdin and output to stdout
     pub stdin: bool,
     /// Path to config file
+    #[serde(serialize_with = "serialize_config")]
     pub config: Option<PathBuf>,
+    /// Verbosity level for log messages
+    #[serde(serialize_with = "serialize_verbosity")]
+    pub verbosity: LevelFilter,
     /// Extra list environments
     pub lists: Vec<String>,
     /// Extra verbatim environments
@@ -48,18 +56,41 @@ pub struct Args {
     pub no_indent_envs: Vec<String>,
     /// Characters after which lines can be wrapped
     pub wrap_chars: Vec<char>,
-    /// Verbosity level for log messages
-    pub verbosity: LevelFilter,
-    /// Print arguments and exit
-    pub arguments: bool,
-    /// List of files to be formatted
-    pub files: Vec<PathBuf>,
-    /// Recursive search for files
-    pub recursive: bool,
     /// Enable table formatting
     pub format_tables: bool,
     /// Indent the contents of sectioning commands
     pub indent_sections: bool,
+    /// List of files to be formatted
+    pub files: Vec<PathBuf>,
+    /// Print arguments and exit
+    #[serde(skip)]
+    pub arguments: bool,
+    /// Recursive search for files
+    #[serde(skip)]
+    pub recursive: bool,
+}
+
+/// Display the config path in `--args` output
+// serde requires a reference to the field.
+#[allow(clippy::ref_option)]
+fn serialize_config<S: Serializer>(
+    config: &Option<PathBuf>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    match config {
+        None => serializer.serialize_str("None"),
+        Some(c) => serializer.serialize_str(&c.display().to_string()),
+    }
+}
+
+/// Display the verbosity in lowercase in `--args` output
+// serde requires a reference to the field.
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn serialize_verbosity<S: Serializer>(
+    verbosity: &LevelFilter,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    serializer.serialize_str(&verbosity.to_string().to_lowercase())
 }
 
 /// Arguments using Options to track CLI/config file/default values
@@ -305,7 +336,7 @@ fn deserialize_verbosity<'de, D: Deserializer<'de>>(
 }
 
 /// Character to use for indentation
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, ValueEnum)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize, ValueEnum)]
 #[serde(rename_all = "lowercase")]
 pub enum TabChar {
     Tab,
@@ -556,58 +587,31 @@ fn display_args_list(
     Ok(())
 }
 
+/// Text of a value in `--args` output
+fn display_value(value: &toml::Value) -> String {
+    match value {
+        toml::Value::String(s) => s.clone(),
+        other => other.to_string(),
+    }
+}
+
 impl fmt::Display for Args {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let wrap_chars: Vec<String> = self
-            .wrap_chars
-            .iter()
-            .map(std::string::ToString::to_string)
-            .collect();
+        let toml::Value::Table(table) =
+            toml::Value::try_from(self).map_err(|_| fmt::Error)?
+        else {
+            return Err(fmt::Error);
+        };
         write!(f, "{}", "tex-fmt".magenta().bold())?;
-        display_arg_line(f, "check", &self.check.to_string())?;
-        display_arg_line(f, "print", &self.print.to_string())?;
-        display_arg_line(
-            f,
-            "fail-on-change",
-            &self.fail_on_change.to_string(),
-        )?;
-        display_arg_line(f, "wrap", &self.wrap.to_string())?;
-        display_arg_line(f, "wraplen", &self.wraplen.to_string())?;
-        display_arg_line(f, "wrapmin", &self.wrapmin.to_string())?;
-        display_arg_line(f, "tabsize", &self.tabsize.to_string())?;
-        display_arg_line(f, "tabchar", &self.tabchar.to_string())?;
-        display_arg_line(f, "stdin", &self.stdin.to_string())?;
-        match &self.config {
-            None => display_arg_line(f, "config", "None")?,
-            Some(c) => display_arg_line(f, "config", &c.display().to_string())?,
+        for (name, value) in &table {
+            if let toml::Value::Array(values) = value {
+                let values: Vec<String> =
+                    values.iter().map(display_value).collect();
+                display_args_list(&values, name, f)?;
+            } else {
+                display_arg_line(f, name, &display_value(value))?;
+            }
         }
-        display_arg_line(
-            f,
-            "verbosity",
-            &self.verbosity.to_string().to_lowercase(),
-        )?;
-        display_args_list(&self.lists, "lists", f)?;
-        display_args_list(&self.verbatims, "verbatims", f)?;
-        display_args_list(&self.no_indent_envs, "no-indent-envs", f)?;
-        display_args_list(&wrap_chars, "wrap-chars", f)?;
-        display_arg_line(f, "format-tables", &self.format_tables.to_string())?;
-        display_arg_line(
-            f,
-            "indent-sections",
-            &self.indent_sections.to_string(),
-        )?;
-        display_args_list(
-            &self
-                .files
-                .clone()
-                .into_iter()
-                .map(|e| e.into_os_string().into_string().unwrap())
-                .collect::<Vec<String>>(),
-            "files",
-            f,
-        )?;
-
-        // Do not print `arguments` or `noconfig` fields
         Ok(())
     }
 }
