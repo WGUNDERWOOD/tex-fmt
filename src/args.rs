@@ -4,6 +4,8 @@ use crate::cli::get_cli_args;
 use crate::config::{get_config, get_config_args};
 use crate::logging::{record_file_log, Log};
 use crate::search::find_files;
+use clap::{Parser, ValueEnum};
+use clap_complete::Shell;
 use colored::Colorize;
 use log::Level;
 use log::LevelFilter;
@@ -62,63 +64,219 @@ pub struct Args {
 
 /// Arguments using Options to track CLI/config file/default values
 ///
-/// Config files are deserialized directly into this struct. Fields marked
-/// `skip` cannot be set from a config file, and unknown keys are ignored.
-#[derive(Clone, Debug, Merge, Deserialize)]
+/// Both the CLI and config files are read directly into this struct.
+/// Fields marked `arg(skip)` cannot be set from the CLI, and fields marked
+/// `serde(skip)` cannot be set from a config file. Unknown config keys are
+/// ignored. The order of the fields sets the order of the CLI options.
+///
+/// CLI flags use `num_args = 0` with `default_missing_value` rather than
+/// `ArgAction::SetTrue`, so that an absent flag is `None` rather than
+/// `Some(false)` and does not override the config file.
+#[derive(Clone, Debug, Merge, Deserialize, Parser)]
 #[serde(rename_all = "kebab-case")]
+#[command(
+    name = "tex-fmt",
+    author = "William George Underwood, wg.underwood13@gmail.com",
+    about = clap::crate_description!(),
+    long_about = None,
+    version = clap::crate_version!(),
+    before_help = concat!("tex-fmt ", clap::crate_version!()),
+)]
 #[allow(clippy::missing_docs_in_private_items)]
 pub struct OptionArgs {
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[arg(
+        short,
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Check formatting, do not modify files"
+    )]
     pub check: Option<bool>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[arg(
+        short,
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Print to stdout, do not modify files"
+    )]
     pub print: Option<bool>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[arg(
+        short,
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Format files and return non-zero exit code if files are modified"
+    )]
     pub fail_on_change: Option<bool>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[arg(
+        id = "nowrap",
+        short = 'n',
+        long = "nowrap",
+        num_args = 0,
+        default_missing_value = "false",
+        help = "Do not wrap long lines"
+    )]
     pub wrap: Option<bool>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[arg(
+        short = 'l',
+        long,
+        value_name = "N",
+        help = "Line length for wrapping [default: 80]"
+    )]
     pub wraplen: Option<usize>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[arg(skip)]
     pub wrapmin: Option<usize>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[arg(
+        short,
+        long,
+        value_name = "N",
+        help = "Number of characters to use as tab size [default: 2]"
+    )]
     pub tabsize: Option<u8>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[arg(
+        id = "usetabs",
+        long = "usetabs",
+        num_args = 0,
+        default_missing_value = "tab",
+        value_enum,
+        help = "Use tabs instead of spaces for indentation"
+    )]
     pub tabchar: Option<TabChar>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[arg(
+        short,
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Process stdin as a single file, output to stdout"
+    )]
     pub stdin: Option<bool>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
     #[serde(skip)]
+    #[arg(long, value_name = "PATH", help = "Path to config file")]
     pub config: Option<PathBuf>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
     #[serde(skip)]
+    #[arg(
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Do not read any config file"
+    )]
     pub noconfig: Option<bool>,
     #[merge(strategy = merge::vec::append)]
     #[serde(default)]
+    #[arg(skip)]
     pub lists: Vec<String>,
     #[merge(strategy = merge::vec::append)]
     #[serde(default)]
+    #[arg(skip)]
     pub verbatims: Vec<String>,
     #[merge(strategy = merge::vec::append)]
     #[serde(default)]
+    #[arg(skip)]
     pub no_indent_envs: Vec<String>,
     #[merge(strategy = merge_wrap_chars)]
     #[serde(default)]
+    #[arg(skip)]
     pub wrap_chars: Vec<char>,
-    #[merge(strategy= merge::option::overwrite_none)]
-    #[serde(default, deserialize_with = "deserialize_verbosity")]
-    pub verbosity: Option<LevelFilter>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(skip)]
     #[serde(skip)]
+    #[arg(
+        short,
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Show info messages"
+    )]
+    pub verbose: Option<bool>,
+    #[merge(skip)]
+    #[serde(skip)]
+    #[arg(
+        short,
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Hide warning messages"
+    )]
+    pub quiet: Option<bool>,
+    #[merge(skip)]
+    #[serde(skip)]
+    #[arg(
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Show trace messages"
+    )]
+    pub trace: Option<bool>,
+    #[merge(skip)]
+    #[serde(skip)]
+    #[arg(
+        long,
+        value_name = "SHELL",
+        help = "Generate shell completion script"
+    )]
+    pub completion: Option<Shell>,
+    #[merge(skip)]
+    #[serde(skip)]
+    #[arg(
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Generate man page"
+    )]
+    pub man: Option<bool>,
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[serde(default, deserialize_with = "deserialize_verbosity")]
+    #[arg(skip)]
+    pub verbosity: Option<LevelFilter>,
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[serde(skip)]
+    #[arg(
+        id = "args",
+        long = "args",
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Print arguments passed to tex-fmt and exit"
+    )]
     pub arguments: Option<bool>,
     #[merge(strategy = merge::vec::append)]
     #[serde(skip)]
+    #[arg(value_name = "files", help = "List of files to be formatted")]
     pub files: Vec<PathBuf>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
     #[serde(skip)]
+    #[arg(
+        short,
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Recursively search for files to format"
+    )]
     pub recursive: Option<bool>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[arg(
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Format tables"
+    )]
     pub format_tables: Option<bool>,
-    #[merge(strategy= merge::option::overwrite_none)]
+    #[merge(strategy = merge::option::overwrite_none)]
+    #[arg(
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Indent the contents of sections"
+    )]
     pub indent_sections: Option<bool>,
 }
 
@@ -147,7 +305,7 @@ fn deserialize_verbosity<'de, D: Deserializer<'de>>(
 }
 
 /// Character to use for indentation
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, ValueEnum)]
 #[serde(rename_all = "lowercase")]
 pub enum TabChar {
     Tab,
@@ -201,6 +359,11 @@ impl Default for OptionArgs {
             verbatims,
             no_indent_envs,
             wrap_chars,
+            verbose: None,
+            quiet: None,
+            trace: None,
+            completion: None,
+            man: None,
             verbosity: Some(LevelFilter::Warn),
             arguments: Some(false),
             files: vec![],
@@ -230,6 +393,11 @@ impl OptionArgs {
             verbatims: vec![],
             no_indent_envs: vec![],
             wrap_chars: vec![],
+            verbose: None,
+            quiet: None,
+            trace: None,
+            completion: None,
+            man: None,
             verbosity: None,
             arguments: None,
             files: vec![],

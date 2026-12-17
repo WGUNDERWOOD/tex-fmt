@@ -1,8 +1,8 @@
 # Shell completion for tex-fmt
 
 Shell completion scripts can be generated at run-time using the
-`--completion <SHELL>` flag, as detailed below. Completion scripts
-generated at compile-time are also available for download in
+`--completion <SHELL>` flag, as detailed below. Pre-generated
+completion scripts are also available for download in
 [this directory](
 https://github.com/WGUNDERWOOD/tex-fmt/tree/main/completion/),
 but they may not be up-to-date with your tex-fmt installation.

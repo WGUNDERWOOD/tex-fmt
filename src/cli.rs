@@ -1,22 +1,16 @@
 //! Functionality to parse CLI arguments
 
-use crate::args::{OptionArgs, TabChar};
-use clap::ArgMatches;
-use clap_complete::{generate, Shell};
+use crate::args::OptionArgs;
+use clap::{ArgMatches, Command, CommandFactory, FromArgMatches};
+use clap_complete::generate;
 use clap_mangen::Man;
 use log::LevelFilter;
 use std::io;
 
-// Get the clap CLI command from a separate file
-include!("command.rs");
-
-/// Read `ArgMatches` flag into `Option<bool>`
-fn get_flag(arg_matches: &ArgMatches, flag: &str) -> Option<bool> {
-    if arg_matches.get_flag(flag) {
-        Some(true)
-    } else {
-        None
-    }
+/// Construct the CLI command
+#[must_use]
+pub fn get_cli_command() -> Command {
+    OptionArgs::command()
 }
 
 /// Parse CLI arguments into `OptionArgs` struct
@@ -24,71 +18,40 @@ fn get_flag(arg_matches: &ArgMatches, flag: &str) -> Option<bool> {
 /// # Panics
 ///
 /// This function panics if the man page cannot be written.
+#[must_use]
 pub fn get_cli_args(matches: Option<ArgMatches>) -> OptionArgs {
     let mut command = get_cli_command();
     let arg_matches = match matches {
         Some(m) => m,
         None => command.clone().get_matches(),
     };
+    let mut args =
+        OptionArgs::from_arg_matches(&arg_matches).unwrap_or_else(|e| e.exit());
 
     // Generate completions and exit
-    if let Some(shell) = arg_matches.get_one::<Shell>("completion") {
-        generate(*shell, &mut command, "tex-fmt", &mut io::stdout());
+    if let Some(shell) = args.completion {
+        generate(shell, &mut command, "tex-fmt", &mut io::stdout());
         std::process::exit(0);
     }
 
     // Generate man page and exit
-    if arg_matches.get_flag("man") {
+    if args.man == Some(true) {
         let man = Man::new(command);
         man.render(&mut io::stdout()).unwrap();
         std::process::exit(0);
     }
 
-    let wrap: Option<bool> = if arg_matches.get_flag("nowrap") {
-        Some(false)
-    } else {
-        None
-    };
-    let tabchar = if arg_matches.get_flag("usetabs") {
-        Some(TabChar::Tab)
-    } else {
-        None
-    };
-    let verbosity = if arg_matches.get_flag("trace") {
+    // Combine the verbosity flags
+    let (trace, verbose, quiet) =
+        (args.trace.take(), args.verbose.take(), args.quiet.take());
+    args.verbosity = if trace == Some(true) {
         Some(LevelFilter::Trace)
-    } else if arg_matches.get_flag("verbose") {
+    } else if verbose == Some(true) {
         Some(LevelFilter::Info)
-    } else if arg_matches.get_flag("quiet") {
+    } else if quiet == Some(true) {
         Some(LevelFilter::Error)
     } else {
         None
-    };
-    let args = OptionArgs {
-        check: get_flag(&arg_matches, "check"),
-        print: get_flag(&arg_matches, "print"),
-        fail_on_change: get_flag(&arg_matches, "fail-on-change"),
-        wrap,
-        wraplen: arg_matches.get_one::<usize>("wraplen").copied(),
-        wrapmin: None,
-        tabsize: arg_matches.get_one::<u8>("tabsize").copied(),
-        tabchar,
-        stdin: get_flag(&arg_matches, "stdin"),
-        config: arg_matches.get_one::<PathBuf>("config").cloned(),
-        noconfig: get_flag(&arg_matches, "noconfig"),
-        lists: vec![],
-        verbatims: vec![],
-        no_indent_envs: vec![],
-        wrap_chars: vec![],
-        verbosity,
-        arguments: get_flag(&arg_matches, "args"),
-        files: arg_matches
-            .get_many::<String>("files")
-            .unwrap_or_default()
-            .map(PathBuf::from)
-            .collect::<Vec<PathBuf>>(),
-        recursive: get_flag(&arg_matches, "recursive"),
-        format_tables: get_flag(&arg_matches, "format-tables"),
-        indent_sections: get_flag(&arg_matches, "indent-sections"),
     };
     args
 }

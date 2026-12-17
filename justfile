@@ -1,10 +1,10 @@
 default: \
   test doc clippy format \
-  shellcheck shellinstall wasm perf todo
+  shellcheck generate wasm perf todo
 
 all: \
   test doc clippy format \
-  shellcheck shellinstall wasm todo \
+  shellcheck generate wasm todo \
   prof callgrind binary logo ctan perfcomp latex
 
 alias b := build
@@ -23,8 +23,14 @@ test:
 doc:
   @cargo doc
 
-shellinstall:
-  @cargo build -r --features shellinstall
+generate:
+  @cargo build -r
+  @target/release/tex-fmt --completion bash > completion/tex-fmt.bash
+  @target/release/tex-fmt --completion zsh > completion/_tex-fmt
+  @target/release/tex-fmt --completion fish > completion/tex-fmt.fish
+  @target/release/tex-fmt --completion elvish > completion/tex-fmt.elv
+  @target/release/tex-fmt --completion powershell > completion/_tex-fmt.ps1
+  @target/release/tex-fmt --man > man/tex-fmt.1
 
 testignored:
   @cargo test -- --ignored
