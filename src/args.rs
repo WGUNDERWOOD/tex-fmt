@@ -8,6 +8,7 @@ use colored::Colorize;
 use log::Level;
 use log::LevelFilter;
 use merge::Merge;
+use serde::{Deserialize, Deserializer};
 use std::fmt;
 use std::path::PathBuf;
 
@@ -60,7 +61,11 @@ pub struct Args {
 }
 
 /// Arguments using Options to track CLI/config file/default values
-#[derive(Clone, Debug, Merge)]
+///
+/// Config files are deserialized directly into this struct. Fields marked
+/// `skip` cannot be set from a config file, and unknown keys are ignored.
+#[derive(Clone, Debug, Merge, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 #[allow(clippy::missing_docs_in_private_items)]
 pub struct OptionArgs {
     #[merge(strategy= merge::option::overwrite_none)]
@@ -82,24 +87,34 @@ pub struct OptionArgs {
     #[merge(strategy= merge::option::overwrite_none)]
     pub stdin: Option<bool>,
     #[merge(strategy= merge::option::overwrite_none)]
+    #[serde(skip)]
     pub config: Option<PathBuf>,
     #[merge(strategy= merge::option::overwrite_none)]
+    #[serde(skip)]
     pub noconfig: Option<bool>,
     #[merge(strategy = merge::vec::append)]
+    #[serde(default)]
     pub lists: Vec<String>,
     #[merge(strategy = merge::vec::append)]
+    #[serde(default)]
     pub verbatims: Vec<String>,
     #[merge(strategy = merge::vec::append)]
+    #[serde(default)]
     pub no_indent_envs: Vec<String>,
     #[merge(strategy = merge_wrap_chars)]
+    #[serde(default)]
     pub wrap_chars: Vec<char>,
     #[merge(strategy= merge::option::overwrite_none)]
+    #[serde(default, deserialize_with = "deserialize_verbosity")]
     pub verbosity: Option<LevelFilter>,
     #[merge(strategy= merge::option::overwrite_none)]
+    #[serde(skip)]
     pub arguments: Option<bool>,
     #[merge(strategy = merge::vec::append)]
+    #[serde(skip)]
     pub files: Vec<PathBuf>,
     #[merge(strategy= merge::option::overwrite_none)]
+    #[serde(skip)]
     pub recursive: Option<bool>,
     #[merge(strategy= merge::option::overwrite_none)]
     pub format_tables: Option<bool>,
@@ -114,8 +129,26 @@ fn merge_wrap_chars(left: &mut Vec<char>, right: Vec<char>) {
     *left = right;
 }
 
+/// Read a verbosity level from a config file, allowing aliases
+fn deserialize_verbosity<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<LevelFilter>, D::Error> {
+    let level = String::deserialize(deserializer)?;
+    match level.as_str() {
+        "error" | "quiet" => Ok(Some(LevelFilter::Error)),
+        "warn" => Ok(Some(LevelFilter::Warn)),
+        "info" | "verbose" => Ok(Some(LevelFilter::Info)),
+        "trace" => Ok(Some(LevelFilter::Trace)),
+        _ => Err(serde::de::Error::unknown_variant(
+            &level,
+            &["error", "quiet", "warn", "info", "verbose", "trace"],
+        )),
+    }
+}
+
 /// Character to use for indentation
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum TabChar {
     Tab,
     Space,

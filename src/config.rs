@@ -1,12 +1,10 @@
 //! Read arguments from a config file
 
-use crate::args::{OptionArgs, TabChar};
+use crate::args::OptionArgs;
 use dirs::config_dir;
-use log::LevelFilter;
 use std::env::current_dir;
 use std::fs::{metadata, read_to_string};
 use std::path::PathBuf;
-use toml::Table;
 
 /// Config file name
 const CONFIG: &str = "tex-fmt.toml";
@@ -81,95 +79,20 @@ pub fn get_config(args: &OptionArgs) -> Option<(PathBuf, String, String)> {
     Some((config_path.unwrap(), config_path_string, config))
 }
 
-fn parse_array_string(name: &str, config: &Table) -> Vec<String> {
-    config
-        .get(name)
-        .and_then(|v| v.as_array())
-        .unwrap_or(&vec![])
-        .iter()
-        .filter_map(|v| v.as_str().map(String::from))
-        .collect()
-}
-
-fn string_to_char(s: &str) -> char {
-    let mut chars = s.chars();
-    let c = chars.next().expect("String is empty");
-    assert!(
-        chars.next().is_none(),
-        "String contains more than one character",
-    );
-    c
-}
-
 /// Parse arguments from a config file path
 ///
 /// # Panics
 ///
-/// This function panics if the config file cannot be parsed into TOML
+/// This function panics if the config file is not valid TOML, or if any
+/// option has a value of the wrong type.
 #[must_use]
 pub fn get_config_args(
     config: Option<(PathBuf, String, String)>,
 ) -> Option<OptionArgs> {
-    config.as_ref()?;
-    let (config_path, config_path_string, config) = config.unwrap();
-    let config = config.parse::<Table>().unwrap_or_else(|_| {
-        panic!("Failed to read config file at {config_path_string}")
+    let (config_path, config_path_string, config) = config?;
+    let mut args: OptionArgs = toml::from_str(&config).unwrap_or_else(|e| {
+        panic!("Failed to read config file at {config_path_string}: {e}")
     });
-
-    let verbosity = match config.get("verbosity").map(|x| x.as_str().unwrap()) {
-        Some("error" | "quiet") => Some(LevelFilter::Error),
-        Some("warn") => Some(LevelFilter::Warn),
-        Some("info" | "verbose") => Some(LevelFilter::Info),
-        Some("trace") => Some(LevelFilter::Trace),
-        _ => None,
-    };
-
-    let tabchar = match config.get("tabchar").map(|x| x.as_str().unwrap()) {
-        Some("tab") => Some(TabChar::Tab),
-        Some("space") => Some(TabChar::Space),
-        _ => None,
-    };
-
-    // Read wrap_chars to Vec<char> not Vec<String>
-    let wrap_chars: Vec<char> = parse_array_string("wrap-chars", &config)
-        .iter()
-        .map(|c| string_to_char(c))
-        .collect();
-
-    let args = OptionArgs {
-        check: config.get("check").map(|x| x.as_bool().unwrap()),
-        print: config.get("print").map(|x| x.as_bool().unwrap()),
-        fail_on_change: config
-            .get("fail-on-change")
-            .map(|x| x.as_bool().unwrap()),
-        wrap: config.get("wrap").map(|x| x.as_bool().unwrap()),
-        wraplen: config
-            .get("wraplen")
-            .map(|x| x.as_integer().unwrap().try_into().unwrap()),
-        wrapmin: config
-            .get("wrapmin")
-            .map(|x| x.as_integer().unwrap().try_into().unwrap()),
-        tabsize: config
-            .get("tabsize")
-            .map(|x| x.as_integer().unwrap().try_into().unwrap()),
-        tabchar,
-        stdin: config.get("stdin").map(|x| x.as_bool().unwrap()),
-        config: Some(config_path),
-        noconfig: None,
-        lists: parse_array_string("lists", &config),
-        verbatims: parse_array_string("verbatims", &config),
-        no_indent_envs: parse_array_string("no-indent-envs", &config),
-        wrap_chars,
-        verbosity,
-        arguments: None,
-        files: vec![],
-        recursive: None,
-        format_tables: config
-            .get("format-tables")
-            .map(|x| x.as_bool().unwrap()),
-        indent_sections: config
-            .get("indent-sections")
-            .map(|x| x.as_bool().unwrap()),
-    };
+    args.config = Some(config_path);
     Some(args)
 }

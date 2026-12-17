@@ -1838,159 +1838,53 @@ Ok(
 )
 
 === config "lists = \"myitemize\""
-Ok(
-    Some(
-        OptionArgs {
-            check: None,
-            print: None,
-            fail_on_change: None,
-            wrap: None,
-            wraplen: None,
-            wrapmin: None,
-            tabsize: None,
-            tabchar: None,
-            stdin: None,
-            config: Some(
-                "tex-fmt.toml",
-            ),
-            noconfig: None,
-            lists: [],
-            verbatims: [],
-            no_indent_envs: [],
-            wrap_chars: [],
-            verbosity: None,
-            arguments: None,
-            files: [],
-            recursive: None,
-            format_tables: None,
-            indent_sections: None,
-        },
-    ),
+Err(
+    "panic: Failed to read config file at tex-fmt.toml: TOML parse error at line 1, column 9\n  |\n1 | lists = \"myitemize\"\n  |         ^^^^^^^^^^^\ninvalid type: string \"myitemize\", expected a sequence\n",
 )
 
 === config "lists = [1, \"myitemize\"]"
-Ok(
-    Some(
-        OptionArgs {
-            check: None,
-            print: None,
-            fail_on_change: None,
-            wrap: None,
-            wraplen: None,
-            wrapmin: None,
-            tabsize: None,
-            tabchar: None,
-            stdin: None,
-            config: Some(
-                "tex-fmt.toml",
-            ),
-            noconfig: None,
-            lists: [
-                "myitemize",
-            ],
-            verbatims: [],
-            no_indent_envs: [],
-            wrap_chars: [],
-            verbosity: None,
-            arguments: None,
-            files: [],
-            recursive: None,
-            format_tables: None,
-            indent_sections: None,
-        },
-    ),
+Err(
+    "panic: Failed to read config file at tex-fmt.toml: TOML parse error at line 1, column 10\n  |\n1 | lists = [1, \"myitemize\"]\n  |          ^\ninvalid type: integer `1`, expected a string\n",
 )
 
 === config "verbosity = \"loud\""
-Ok(
-    Some(
-        OptionArgs {
-            check: None,
-            print: None,
-            fail_on_change: None,
-            wrap: None,
-            wraplen: None,
-            wrapmin: None,
-            tabsize: None,
-            tabchar: None,
-            stdin: None,
-            config: Some(
-                "tex-fmt.toml",
-            ),
-            noconfig: None,
-            lists: [],
-            verbatims: [],
-            no_indent_envs: [],
-            wrap_chars: [],
-            verbosity: None,
-            arguments: None,
-            files: [],
-            recursive: None,
-            format_tables: None,
-            indent_sections: None,
-        },
-    ),
+Err(
+    "panic: Failed to read config file at tex-fmt.toml: TOML parse error at line 1, column 13\n  |\n1 | verbosity = \"loud\"\n  |             ^^^^^^\nunknown variant `loud`, expected one of `error`, `quiet`, `warn`, `info`, `verbose`, `trace`\n",
 )
 
 === config "tabchar = \"x\""
-Ok(
-    Some(
-        OptionArgs {
-            check: None,
-            print: None,
-            fail_on_change: None,
-            wrap: None,
-            wraplen: None,
-            wrapmin: None,
-            tabsize: None,
-            tabchar: None,
-            stdin: None,
-            config: Some(
-                "tex-fmt.toml",
-            ),
-            noconfig: None,
-            lists: [],
-            verbatims: [],
-            no_indent_envs: [],
-            wrap_chars: [],
-            verbosity: None,
-            arguments: None,
-            files: [],
-            recursive: None,
-            format_tables: None,
-            indent_sections: None,
-        },
-    ),
+Err(
+    "panic: Failed to read config file at tex-fmt.toml: TOML parse error at line 1, column 11\n  |\n1 | tabchar = \"x\"\n  |           ^^^\nunknown variant `x`, expected `tab` or `space`\n",
 )
 
 === config "wrap-chars = [\"ab\"]"
 Err(
-    "panic: String contains more than one character",
+    "panic: Failed to read config file at tex-fmt.toml: TOML parse error at line 1, column 15\n  |\n1 | wrap-chars = [\"ab\"]\n  |               ^^^^\ninvalid value: string \"ab\", expected a character\n",
 )
 
 === config "wrap-chars = [\"\"]"
 Err(
-    "panic: String is empty",
+    "panic: Failed to read config file at tex-fmt.toml: TOML parse error at line 1, column 15\n  |\n1 | wrap-chars = [\"\"]\n  |               ^^\ninvalid value: string \"\", expected a character\n",
 )
 
 === config "wraplen = -1"
 Err(
-    "panic: called `Result::unwrap()` on an `Err` value: TryFromIntError(NegOverflow)",
+    "panic: Failed to read config file at tex-fmt.toml: TOML parse error at line 1, column 11\n  |\n1 | wraplen = -1\n  |           ^^\ninvalid value: integer `-1`, expected usize\n",
 )
 
 === config "tabsize = 300"
 Err(
-    "panic: called `Result::unwrap()` on an `Err` value: TryFromIntError(PosOverflow)",
+    "panic: Failed to read config file at tex-fmt.toml: TOML parse error at line 1, column 11\n  |\n1 | tabsize = 300\n  |           ^^^\ninvalid value: integer `300`, expected u8\n",
 )
 
 === config "check = \"yes\""
 Err(
-    "panic: called `Option::unwrap()` on a `None` value",
+    "panic: Failed to read config file at tex-fmt.toml: TOML parse error at line 1, column 9\n  |\n1 | check = \"yes\"\n  |         ^^^^^\ninvalid type: string \"yes\", expected a boolean\n",
 )
 
 === config "check = "
 Err(
-    "panic: Failed to read config file at tex-fmt.toml",
+    "panic: Failed to read config file at tex-fmt.toml: TOML parse error at line 1, column 9\n  |\n1 | check = \n  |         ^\nstring values must be quoted, expected literal string\n",
 )
 
 === merge [] ""
