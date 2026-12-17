@@ -55,6 +55,9 @@ prep() {
     git rev-parse --quiet --verify "refs/tags/v$old" >/dev/null \
         || die "tag v$old not found"
 
+    # From here on files are modified, so explain how to start again.
+    trap '[ $? -eq 0 ] || echo "Undo the changes with git checkout . before rerunning." >&2' EXIT
+
     step "Updating Nix flake"
     just nix
 
@@ -116,7 +119,9 @@ release() {
     step "Checking repository"
     check_main_is_pushed
     ! git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null \
-        || die "tag $tag already exists"
+        || die "tag $tag already exists locally"
+    ! git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null \
+        || die "tag $tag already exists on origin"
     local ci
     ci="$(gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)" \
         --json status,conclusion --jq '.[0] // empty | "\(.status) \(.conclusion)"')"
@@ -187,7 +192,7 @@ ctan() {
     (cd ctan && ctan-o-mat latex-formatter.pkg)
 
     echo
-    confirm "Submit latex-formatter $version to CTAN?"
+    confirm "Check the validation output above. Submit latex-formatter $version to CTAN?"
     (cd ctan && publish ctan-o-mat --submit latex-formatter.pkg)
 }
 

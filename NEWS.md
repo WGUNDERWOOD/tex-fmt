@@ -1,7 +1,3 @@
-# Unreleased
-
-- New `--indent-sections` option to indent the contents of sectioning commands.
-
 # v0.5.8
 
 - Support `longtable`, `xltabular` and `tabularx` with `--format-tables`.
