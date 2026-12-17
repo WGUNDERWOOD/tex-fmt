@@ -142,7 +142,7 @@ fn merged(argv: &[&str], text: &str) -> Result<Args, String> {
     if let Some(config_args) = config(text)? {
         args.merge(config_args);
     }
-    args.merge(OptionArgs::default());
+    args.merge(OptionArgs::defaults());
     Ok(Args::from(args))
 }
 

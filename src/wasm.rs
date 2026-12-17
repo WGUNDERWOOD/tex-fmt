@@ -22,7 +22,7 @@ pub fn main(text: &str, config: &str) -> JsValue {
     // Get args
     let config = Some((PathBuf::new(), String::new(), config.to_string()));
     let mut args: OptionArgs = get_config_args(config).unwrap();
-    args.merge(OptionArgs::default());
+    args.merge(OptionArgs::defaults());
     let mut args = Args::from(args);
     args.stdin = true;
 

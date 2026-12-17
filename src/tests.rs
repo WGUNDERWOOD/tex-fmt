@@ -38,7 +38,7 @@ fn test_file(
     }
 
     // Merge in default arguments
-    args.merge(OptionArgs::default());
+    args.merge(OptionArgs::defaults());
     let args = Args::from(args);
 
     // Run tex-fmt
@@ -216,7 +216,7 @@ fn split_line_ignores_commands_in_literals() {
             line,
             &State::new(),
             Path::new("inline.tex"),
-            &Args::from(OptionArgs::default()),
+            &Args::from(OptionArgs::defaults()),
             &mut Vec::new(),
         ),
         (r"\verb|fake \section{Inside}| ", r"\section{Outside}")

@@ -72,7 +72,7 @@ pub struct Args {
 /// CLI flags use `num_args = 0` with `default_missing_value` rather than
 /// `ArgAction::SetTrue`, so that an absent flag is `None` rather than
 /// `Some(false)` and does not override the config file.
-#[derive(Clone, Debug, Merge, Deserialize, Parser)]
+#[derive(Clone, Debug, Default, Merge, Deserialize, Parser)]
 #[serde(rename_all = "kebab-case")]
 #[command(
     name = "tex-fmt",
@@ -321,89 +321,54 @@ impl fmt::Display for TabChar {
     }
 }
 
-impl Default for OptionArgs {
-    fn default() -> Self {
-        let lists = vec![
-            "itemize",
-            "enumerate",
-            "description",
-            "inlineroman",
-            "inventory",
-        ]
-        .into_iter()
-        .map(std::borrow::ToOwned::to_owned)
-        .collect();
-        let verbatims =
-            vec!["verbatim", "Verbatim", "lstlisting", "minted", "comment"]
-                .into_iter()
-                .map(std::borrow::ToOwned::to_owned)
-                .collect();
-        let no_indent_envs = vec!["document"]
-            .into_iter()
-            .map(std::borrow::ToOwned::to_owned)
-            .collect();
-        let wrap_chars = vec![' '];
+impl OptionArgs {
+    /// Construct arguments with nothing set
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Construct the default arguments, which are used for any argument not
+    /// set from the CLI or a config file. Every argument which is unwrapped
+    /// in [`Args::from`] must have a default here.
+    #[must_use]
+    pub fn defaults() -> Self {
         Self {
             check: Some(false),
             print: Some(false),
             fail_on_change: Some(false),
             wrap: Some(true),
             wraplen: Some(80),
-            wrapmin: None,
             tabsize: Some(2),
             tabchar: Some(TabChar::Space),
             stdin: Some(false),
-            config: None,
             noconfig: Some(false),
-            lists,
-            verbatims,
-            no_indent_envs,
-            wrap_chars,
-            verbose: None,
-            quiet: None,
-            trace: None,
-            completion: None,
-            man: None,
+            lists: [
+                "itemize",
+                "enumerate",
+                "description",
+                "inlineroman",
+                "inventory",
+            ]
+            .map(String::from)
+            .into(),
+            verbatims: [
+                "verbatim",
+                "Verbatim",
+                "lstlisting",
+                "minted",
+                "comment",
+            ]
+            .map(String::from)
+            .into(),
+            no_indent_envs: vec!["document".to_string()],
+            wrap_chars: vec![' '],
             verbosity: Some(LevelFilter::Warn),
             arguments: Some(false),
-            files: vec![],
             recursive: Some(false),
             format_tables: Some(false),
             indent_sections: Some(false),
-        }
-    }
-}
-
-impl OptionArgs {
-    #[must_use]
-    pub fn new() -> Self {
-        Self {
-            check: None,
-            print: None,
-            fail_on_change: None,
-            wrap: None,
-            wraplen: None,
-            wrapmin: None,
-            tabsize: None,
-            tabchar: None,
-            stdin: None,
-            config: None,
-            noconfig: None,
-            lists: vec![],
-            verbatims: vec![],
-            no_indent_envs: vec![],
-            wrap_chars: vec![],
-            verbose: None,
-            quiet: None,
-            trace: None,
-            completion: None,
-            man: None,
-            verbosity: None,
-            arguments: None,
-            files: vec![],
-            recursive: None,
-            format_tables: None,
-            indent_sections: None,
+            ..Self::default()
         }
     }
 }
@@ -423,7 +388,7 @@ pub fn get_args() -> Args {
     }
 
     // merge default args into args
-    args.merge(OptionArgs::default());
+    args.merge(OptionArgs::defaults());
     Args::from(args)
 }
 
@@ -433,7 +398,7 @@ impl Args {
     /// # Panics
     ///
     /// This function panics when called on `OptionArgs` with `None` fields.
-    /// However this should never happen as merging in `OptionArgs::default()`
+    /// However this should never happen as merging in `OptionArgs::defaults()`
     /// should overwrite any `None` fields except for `wrapmin`.
     #[must_use]
     pub fn from(args: OptionArgs) -> Self {
@@ -554,7 +519,7 @@ impl Args {
 
 impl Default for Args {
     fn default() -> Self {
-        Self::from(OptionArgs::default())
+        Self::from(OptionArgs::defaults())
     }
 }
 
