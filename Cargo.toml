@@ -37,11 +37,13 @@ log = "0.4.35"
 memchr = "2.8.4"
 regex = "1.13.2"
 serde = { version = "1.0.230", features = ["derive"] }
-similar = "2.7.0"
 toml = { version = "0.9", features = ["preserve_order"] }
 unicode-width = "0.2.3"
 wasm-bindgen = { version = "0.2.130", optional = true }
 web-time = "1.1.0"
+
+[dev-dependencies]
+similar = "2.7.0"
 
 [profile.release]
 codegen-units = 1
