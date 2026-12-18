@@ -31,6 +31,8 @@ const DEFAULT_TABSIZE: u8 = 2;
 pub struct Args {
     /// Check formatting, do not modify files
     pub check: bool,
+    /// Show diff of changes, do not modify files
+    pub diff: bool,
     /// Print to stdout, do not modify files
     pub print: bool,
     /// Return non-0 exit code when modifying files
@@ -133,6 +135,13 @@ pub struct OptionArgs {
         help = "Check formatting, do not modify files"
     )]
     pub check: Option<bool>,
+    #[arg(
+        long,
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Show diff of changes, do not modify files"
+    )]
+    pub diff: Option<bool>,
     #[arg(
         short,
         long,
@@ -360,7 +369,7 @@ impl OptionArgs {
             };
         }
         merge_fields!(self, other,
-            fill: [check, print, fail_on_change, wrap, wraplen, wrapmin,
+            fill: [check, diff, print, fail_on_change, wrap, wraplen, wrapmin,
                    tabsize, tabchar, stdin, config, noconfig, verbosity,
                    arguments, recursive, format_tables, format_math,
                    indent_sections],
@@ -377,6 +386,7 @@ impl OptionArgs {
     pub fn defaults() -> Self {
         Self {
             check: Some(false),
+            diff: Some(false),
             print: Some(false),
             fail_on_change: Some(false),
             wrap: Some(true),
@@ -486,6 +496,7 @@ impl Args {
 
         Self {
             check: args.check.unwrap(),
+            diff: args.diff.unwrap(),
             print: args.print.unwrap(),
             fail_on_change: args.fail_on_change.unwrap(),
             wrap: args.wrap.unwrap(),
@@ -518,6 +529,9 @@ impl Args {
 
         // stdin implies print
         self.print |= self.stdin;
+
+        // diff implies check
+        self.check |= self.diff;
 
         // Add .tex to any pathless non-dir file
         for file in &mut self.files {

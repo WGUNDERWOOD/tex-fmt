@@ -358,6 +358,7 @@ The following arguments can be passed on the command line.
 | Option                 | Alias | Default | Description |
 | ---------------------- | ----- | ------- | --- |
 | `--check`              | `-c`  |         | Check formatting, do not modify files |
+| `--diff`               |       |         | Show diff of changes, do not modify files |
 | `--print`              | `-p`  |         | Print to stdout, do not modify files |
 | `--fail-on-change`     | `-f`  |         | Fail if files are modified |
 | `--recursive`          | `-r`  |         | Recursively search for files to format |
@@ -388,6 +389,7 @@ The first example in each row is the default value.
 | Option           | Type     | Examples               | Description |
 | ---------------- | -------- | ---------------------- | --- |
 | `check`          | bool     | `false`                | Check formatting, do not modify files |
+| `diff`           | bool     | `false`                | Show diff of changes, do not modify files |
 | `print`          | bool     | `false`                | Print to stdout, do not modify files |
 | `fail-on-change` | bool     | `false`                | Fail if files are modified |
 | `wrap`           | bool     | `true`                 | Wrap long lines |

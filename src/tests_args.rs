@@ -60,6 +60,12 @@ fn merging() {
     assert_eq!(args.lists[0], "mylist");
     assert!(args.lists.contains(&"itemize".to_string()));
     assert_eq!(args.wrap_chars, vec!['。']);
+
+    // Diff implies check, from the CLI or a config file
+    for mut args in [merged(&["--diff"], ""), merged(&[], "diff = true")] {
+        args.resolve(&mut Vec::new());
+        assert!(args.diff && args.check);
+    }
 }
 
 #[test]

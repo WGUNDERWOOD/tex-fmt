@@ -23,6 +23,7 @@ _tex-fmt() {
 '--completion=[Generate shell completion script]:SHELL:(bash elvish fish powershell zsh)' \
 '-c[Check formatting, do not modify files]' \
 '--check[Check formatting, do not modify files]' \
+'--diff[Show diff of changes, do not modify files]' \
 '-p[Print to stdout, do not modify files]' \
 '--print[Print to stdout, do not modify files]' \
 '-f[Format files and return non-zero exit code if files are modified]' \

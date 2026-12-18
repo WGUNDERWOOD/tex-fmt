@@ -26,6 +26,7 @@ set edit:completion:arg-completer[tex-fmt] = {|@words|
             cand --completion 'Generate shell completion script'
             cand -c 'Check formatting, do not modify files'
             cand --check 'Check formatting, do not modify files'
+            cand --diff 'Show diff of changes, do not modify files'
             cand -p 'Print to stdout, do not modify files'
             cand --print 'Print to stdout, do not modify files'
             cand -f 'Format files and return non-zero exit code if files are modified'

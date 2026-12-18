@@ -7,6 +7,7 @@ fish\t''
 powershell\t''
 zsh\t''"
 complete -c tex-fmt -s c -l check -d 'Check formatting, do not modify files'
+complete -c tex-fmt -l diff -d 'Show diff of changes, do not modify files'
 complete -c tex-fmt -s p -l print -d 'Print to stdout, do not modify files'
 complete -c tex-fmt -s f -l fail-on-change -d 'Format files and return non-zero exit code if files are modified'
 complete -c tex-fmt -s n -l nowrap -d 'Do not wrap long lines'
