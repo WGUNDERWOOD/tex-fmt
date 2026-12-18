@@ -92,4 +92,32 @@ A table with non-utf-8 encoding
   \end{tabular}
 \end{center}
 
+A table inside a verbatim environment
+
+\begin{verbatim}
+\begin{tabular}{ll}
+a      &    b \\
+longer & c \\
+\end{tabular}
+\end{verbatim}
+
+A table with an ignored row
+
+\begin{tabular}{ll}
+  a & b \\
+% tex-fmt: off
+longer   &   c \\
+% tex-fmt: on
+  d & e \\
+\end{tabular}
+
+A table inside an ignored block
+
+% tex-fmt: off
+\begin{tabular}{ll}
+a   &   b \\
+longer & c \\
+\end{tabular}
+% tex-fmt: on
+
 \end{document}

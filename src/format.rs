@@ -130,6 +130,10 @@ fn format_text(
     let mut queue: Vec<PendingLine<'_>> = vec![];
     let mut new_text = String::with_capacity(2 * old_text.len());
     let mut protected_output = Vec::new();
+    // Indices of the output lines that are verbatim or ignored, so that table
+    // formatting leaves them alone
+    let mut raw_lines: Vec<usize> = Vec::new();
+    let mut output_lines = 0;
 
     // Select the character used for indentation.
     let indent_char = match args.tabchar {
@@ -249,6 +253,19 @@ fn format_text(
         if pending.protected.is_some() {
             protected_output.push(start..new_text.len());
         }
+        if !aligned_envs.is_empty() {
+            // Only protected blocks can span several lines.
+            let lines = if pending.protected.is_some() {
+                memchr::memchr_iter(b'\n', &new_text.as_bytes()[start..])
+                    .count()
+            } else {
+                1
+            };
+            if ignored {
+                raw_lines.extend(output_lines..output_lines + lines);
+            }
+            output_lines += lines;
+        }
         state = temp_state;
         state.linum_new += 1;
     }
@@ -271,7 +288,12 @@ fn format_text(
 
     if protected_output.is_empty() {
         if !aligned_envs.is_empty() {
-            new_text = format_tables(&new_text, &aligned_envs, &indent_unit);
+            new_text = format_tables(
+                &new_text,
+                &aligned_envs,
+                &indent_unit,
+                &raw_lines,
+            );
         }
         if let Cow::Owned(trimmed) = subs::strip_trailing_spaces(&new_text) {
             new_text = trimmed;
@@ -285,6 +307,7 @@ fn format_text(
                 &new_text,
                 &aligned_envs,
                 &indent_unit,
+                &raw_lines,
             ));
         }
     }
