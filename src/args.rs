@@ -59,6 +59,8 @@ pub struct Args {
     pub verbatims: Vec<String>,
     /// Environments which are not indented
     pub no_indent_envs: Vec<String>,
+    /// Extra table environments
+    pub tables: Vec<String>,
     /// Characters after which lines can be wrapped
     pub wrap_chars: Vec<char>,
     /// Enable table formatting
@@ -209,6 +211,9 @@ pub struct OptionArgs {
     pub no_indent_envs: Vec<String>,
     #[serde(default)]
     #[arg(skip)]
+    pub tables: Vec<String>,
+    #[serde(default)]
+    #[arg(skip)]
     pub wrap_chars: Vec<char>,
     #[serde(skip)]
     #[arg(
@@ -344,7 +349,7 @@ impl OptionArgs {
             fill: [check, print, fail_on_change, wrap, wraplen, wrapmin,
                    tabsize, tabchar, stdin, config, noconfig, verbosity,
                    arguments, recursive, format_tables, indent_sections],
-            append: [lists, verbatims, no_indent_envs, files],
+            append: [lists, verbatims, no_indent_envs, tables, files],
             replace_if_empty: [wrap_chars],
             skip: [verbose, quiet, trace, completion, man],
         );
@@ -383,6 +388,9 @@ impl OptionArgs {
             .map(String::from)
             .into(),
             no_indent_envs: vec!["document".to_string()],
+            tables: ["tabular", "tabularx", "longtable", "xltabular"]
+                .map(String::from)
+                .into(),
             wrap_chars: vec![' '],
             verbosity: Some(LevelFilter::Warn),
             arguments: Some(false),
@@ -447,6 +455,7 @@ impl Args {
             lists: args.lists,
             verbatims: args.verbatims,
             no_indent_envs: args.no_indent_envs,
+            tables: args.tables,
             wrap_chars: args.wrap_chars,
             verbosity: args.verbosity.unwrap(),
             arguments: args.arguments.unwrap(),
@@ -526,6 +535,7 @@ impl Args {
         self.lists.dedup();
         self.verbatims.dedup();
         self.no_indent_envs.dedup();
+        self.tables.dedup();
         self.wrap_chars.dedup();
         self.files.dedup();
 

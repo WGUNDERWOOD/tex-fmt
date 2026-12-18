@@ -2,7 +2,7 @@
 
 use crate::comments::{may_contain_literal, Source};
 use crate::format::{Pattern, State};
-use crate::regexes::{RE_DOUBLE_SPACES, RE_TABLE_BREAK, TABLES};
+use crate::regexes::{ENV_BEGIN, ENV_END, RE_DOUBLE_SPACES, RE_TABLE_BREAK};
 use crate::LINE_END;
 use std::ops::Range;
 
@@ -79,7 +79,7 @@ impl<'a> Row<'a> {
     }
 }
 
-fn align_rows(text: &str, masked: &str) -> String {
+fn align_rows(text: &str, masked: &str, tables: &[String]) -> String {
     let rows: Vec<_> = text
         .lines()
         .zip(masked.lines())
@@ -87,7 +87,7 @@ fn align_rows(text: &str, masked: &str) -> String {
         .collect();
 
     // Each nested table is aligned independently of its parent
-    let groups = nesting_groups(masked);
+    let groups = nesting_groups(masked, tables);
     let mut widths: Vec<Vec<usize>> = vec![vec![]; groups.len()];
     for (row, &group) in rows.iter().zip(&groups) {
         let widths = &mut widths[group];
@@ -119,13 +119,13 @@ fn align_rows(text: &str, masked: &str) -> String {
 ///
 /// The outermost table is group 0 and each nested table gets a new group.
 /// Lines opening or closing a nested table belong to the enclosing table.
-fn nesting_groups(masked: &str) -> Vec<usize> {
+fn nesting_groups(masked: &str, tables: &[String]) -> Vec<usize> {
     let mut stack: Vec<usize> = vec![];
     let mut count = 0;
     masked
         .lines()
         .map(|line| {
-            let (opens, closes) = count_table_delims(line);
+            let (opens, closes) = count_table_delims(line, tables);
             for _ in 0..closes.saturating_sub(opens) {
                 stack.pop();
             }
@@ -142,14 +142,14 @@ fn nesting_groups(masked: &str) -> Vec<usize> {
 }
 
 // Format a single table
-fn format_table(text: &str, masked: &str) -> String {
+fn format_table(text: &str, masked: &str, tables: &[String]) -> String {
     let (text, masked) = remove_double_spaces(text, masked);
     let (text, masked) = add_line_breaks(&text, &masked);
-    align_rows(&text, &masked)
+    align_rows(&text, &masked, tables)
 }
 
 // Count the table environments opened and closed on a line
-fn count_table_delims(line: &str) -> (usize, usize) {
+fn count_table_delims(line: &str, tables: &[String]) -> (usize, usize) {
     let mut opens = 0;
     let mut closes = 0;
     for index in memchr::memchr_iter(b'\\', line.as_bytes()) {
@@ -161,7 +161,7 @@ fn count_table_delims(line: &str) -> (usize, usize) {
         } else {
             continue;
         };
-        if TABLES.iter().any(|table| {
+        if tables.iter().any(|table| {
             name.strip_prefix(table).is_some_and(|r| r.starts_with('}'))
         }) {
             *count += 1;
@@ -172,22 +172,30 @@ fn count_table_delims(line: &str) -> (usize, usize) {
 
 // Locate the byte ranges of the lines of all the outermost tables in the
 // text, excluding the final line break
-fn find_table_positions(text: &str) -> Vec<Range<usize>> {
-    // Every table name contains "tab", so only check lines containing it.
-    debug_assert!(TABLES.iter().all(|table| table.contains("tab")));
-    let finder = memchr::memmem::Finder::new("tab");
+fn find_table_positions(text: &str, tables: &[String]) -> Vec<Range<usize>> {
+    // Only lines with an environment delimiter can change the depth, so jump
+    // between the next begin and end commands.
     let bytes = text.as_bytes();
+    let begins = memchr::memmem::Finder::new(ENV_BEGIN);
+    let ends = memchr::memmem::Finder::new(ENV_END);
+    let next = |finder: &memchr::memmem::Finder<'_>, from: usize| {
+        finder.find(&bytes[from..]).map_or(text.len(), |i| from + i)
+    };
     let mut table_positions = vec![];
     let mut begin: usize = 0;
     let mut depth: usize = 0;
-    let mut search = 0;
-    while let Some(found) = finder.find(&bytes[search..]) {
-        let index = search + found;
-        let start =
-            memchr::memrchr(b'\n', &bytes[..index]).map_or(0, |i| i + 1);
+    let mut next_begin = next(&begins, 0);
+    let mut next_end = next(&ends, 0);
+    loop {
+        let index = next_begin.min(next_end);
+        if index == text.len() {
+            break;
+        }
+        let before = &bytes[..index];
+        let start = memchr::memrchr(b'\n', before).map_or(0, |i| i + 1);
         let end = memchr::memchr(b'\n', &bytes[index..])
             .map_or(text.len(), |i| index + i);
-        let (opens, closes) = count_table_delims(&text[start..end]);
+        let (opens, closes) = count_table_delims(&text[start..end], tables);
         if depth == 0 && opens > closes {
             begin = start;
         }
@@ -197,7 +205,12 @@ fn find_table_positions(text: &str) -> Vec<Range<usize>> {
             let end = start + text[start..end].trim_end_matches('\r').len();
             table_positions.push(begin..end);
         }
-        search = end;
+        if next_begin < end {
+            next_begin = next(&begins, end);
+        }
+        if next_end < end {
+            next_end = next(&ends, end);
+        }
     }
     table_positions
 }
@@ -213,15 +226,15 @@ fn mask_table_literals(text: &str) -> String {
 
 // Format all the tables in the text
 #[must_use]
-pub fn format_tables(text: &str) -> String {
+pub fn format_tables(text: &str, tables: &[String]) -> String {
     // Masking literals can only remove tables, so check for them first.
-    let mut table_positions = find_table_positions(text);
+    let mut table_positions = find_table_positions(text, tables);
     if table_positions.is_empty() {
         return text.to_string();
     }
     let masked = may_contain_literal(text).then(|| mask_table_literals(text));
     if let Some(masked) = &masked {
-        table_positions = find_table_positions(masked);
+        table_positions = find_table_positions(masked, tables);
     }
     let mask = masked.as_deref().unwrap_or(text);
 
@@ -232,6 +245,7 @@ pub fn format_tables(text: &str) -> String {
         new_text.push_str(&format_table(
             &text[range.clone()],
             &mask[range.clone()],
+            tables,
         ));
         // Each formatted row already ends with a line break.
         next = text[range.end..]
@@ -273,10 +287,15 @@ impl Default for Table {
 
 // Check if a line is inside a table
 #[must_use]
-pub fn is_inside_table(line: &str, state: &State, pattern: &Pattern) -> Table {
+pub fn is_inside_table(
+    line: &str,
+    state: &State,
+    pattern: &Pattern,
+    tables: &[String],
+) -> Table {
     let (opens, closes) =
         if pattern.contains_env_begin || pattern.contains_env_end {
-            count_table_delims(line)
+            count_table_delims(line, tables)
         } else {
             (0, 0)
         };

@@ -28,9 +28,6 @@ const SPLITTING: [&str; 6] = [
     r"\\part\*?\{",
 ];
 
-/// Match table commands
-pub const TABLES: [&str; 4] = ["tabular", "tabularx", "longtable", "xltabular"];
-
 // A static `String` which is a regex to match any of [`SPLITTING_COMMANDS`].
 static SPLITTING_STRING: LazyLock<String> =
     LazyLock::new(|| ["(", SPLITTING.join("|").as_str(), ")"].concat());

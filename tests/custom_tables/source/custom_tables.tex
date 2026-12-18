@@ -1,0 +1,22 @@
+\documentclass{article}
+
+\begin{document}
+
+A custom table environment
+
+\begin{mygrid}
+  Short & A \\
+  Much longer & B \\ Last & C
+\end{mygrid}
+
+A custom table nested in a default table
+
+\begin{tabular}{ll}
+  Outer & cell \\
+  \begin{mygrid}
+    X & Y \\
+    Longer & Z \\
+  \end{mygrid} & Long outer cell \\
+\end{tabular}
+
+\end{document}

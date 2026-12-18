@@ -163,6 +163,7 @@ fn format_text(
             file,
             &pattern,
             &verbatim_envs,
+            &args.tables,
         );
         let output = if ignored || line.incomplete {
             OutputLine::unchanged(text)
@@ -267,7 +268,7 @@ fn format_text(
 
     if protected_output.is_empty() {
         if args.format_tables {
-            new_text = format_tables(&new_text);
+            new_text = format_tables(&new_text, &args.tables);
         }
         if let Cow::Owned(trimmed) = subs::strip_trailing_spaces(&new_text) {
             new_text = trimmed;
@@ -277,8 +278,10 @@ fn format_text(
     } else {
         new_text = clean_output(&new_text, &protected_output);
         if args.format_tables {
-            new_text =
-                subs::remove_trailing_blank_lines(&format_tables(&new_text));
+            new_text = subs::remove_trailing_blank_lines(&format_tables(
+                &new_text,
+                &args.tables,
+            ));
         }
     }
     record_file_log(logs, Info, file, "Formatting complete.");
@@ -294,6 +297,7 @@ fn set_ignore_and_report(
     file: &Path,
     pattern: &Pattern,
     verbatim_envs: &EnvironmentMatcher<Vec<String>>,
+    tables: &[String],
 ) -> bool {
     temp_state.ignore = get_ignore(line, temp_state, logs, file, true);
     temp_state.verbatim = get_line_verbatim(
@@ -305,7 +309,7 @@ fn set_ignore_and_report(
         pattern,
         verbatim_envs,
     );
-    temp_state.table = is_inside_table(line, temp_state, pattern);
+    temp_state.table = is_inside_table(line, temp_state, pattern, tables);
 
     temp_state.verbatim.visual || temp_state.ignore.visual
 }
