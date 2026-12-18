@@ -345,16 +345,13 @@ pub fn format_tables(
     indent: &str,
     masks: &[(usize, LineMask)],
 ) -> String {
-    // Masking can only remove tables, so check for them first.
-    let mut table_positions = find_table_positions(text, tables);
+    // Mask first, as a table opener in a literal would hide later tables.
+    let masked = (!masks.is_empty()).then(|| mask_lines(text, masks));
+    let mask = masked.as_deref().unwrap_or(text);
+    let table_positions = find_table_positions(mask, tables);
     if table_positions.is_empty() {
         return text.to_string();
     }
-    let masked = (!masks.is_empty()).then(|| mask_lines(text, masks));
-    if let Some(masked) = &masked {
-        table_positions = find_table_positions(masked, tables);
-    }
-    let mask = masked.as_deref().unwrap_or(text);
 
     let mut new_text = String::with_capacity(text.len());
     let mut next = 0;
