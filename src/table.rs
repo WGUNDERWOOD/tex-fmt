@@ -1,6 +1,5 @@
 //! Formatting tables
 
-use crate::comments::{may_contain_literal, Source};
 use crate::format::{Pattern, State};
 use crate::regexes::{ENV_BEGIN, ENV_END, RE_DOUBLE_SPACES, RE_TABLE_BREAK};
 use crate::LINE_END;
@@ -300,53 +299,58 @@ fn find_table_positions(text: &str, tables: &[String]) -> Vec<Range<usize>> {
     table_positions
 }
 
-fn mask_table_literals(text: &str) -> String {
-    let mut masked = String::with_capacity(text.len());
-    let mut source = Source::new(text);
-    while let Some((line, _)) = source.next(true) {
-        masked.push_str(line.masked());
-    }
-    masked
+/// How to hide a line of text from table formatting
+pub enum LineMask {
+    /// Hide the whole line, which is verbatim or ignored
+    Raw,
+    /// Hide the literals in the line, as given by this masked copy of it
+    Text(String),
 }
 
-// Replace the raw lines with dots of the same length, so that table
-// formatting neither detects nor changes them
-fn mask_raw_lines(text: &str, raw_lines: &[usize]) -> String {
+// Apply the masks to the given lines, keeping byte positions, so that table
+// formatting neither detects nor changes the masked text
+fn mask_lines(text: &str, masks: &[(usize, LineMask)]) -> String {
     let mut masked = text.as_bytes().to_vec();
     let ends = memchr::memchr_iter(b'\n', text.as_bytes())
         .chain(std::iter::once(text.len()));
-    let last = raw_lines.last().map_or(0, |last| last + 1);
-    let mut raw = raw_lines.iter().peekable();
+    let mut masks = masks.iter().peekable();
     let mut start = 0;
-    for (index, end) in ends.enumerate().take(last) {
-        if raw.next_if_eq(&&index).is_some() {
-            let line = text[start..end].trim_end_matches('\r');
-            masked[start..start + line.len()].fill(b'.');
+    for (index, end) in ends.enumerate() {
+        let Some((next, mask)) = masks.peek() else {
+            break;
+        };
+        if *next == index {
+            masks.next();
+            // Trailing spaces may have been removed since masking.
+            let len = text[start..end].trim_end_matches('\r').len();
+            let line = &mut masked[start..start + len];
+            match mask {
+                LineMask::Raw => line.fill(b'.'),
+                LineMask::Text(mask) => {
+                    let len = len.min(mask.len());
+                    line[..len].copy_from_slice(&mask.as_bytes()[..len]);
+                }
+            }
         }
         start = end + 1;
     }
-    String::from_utf8(masked).expect("Masked lines are replaced whole")
+    String::from_utf8(masked).expect("Masks only replace literals with dots")
 }
 
-/// Format all the tables in the text, leaving raw lines unchanged.
+/// Format all the tables in the text, leaving masked text unchanged.
 #[must_use]
 pub fn format_tables(
     text: &str,
     tables: &[String],
     indent: &str,
-    raw_lines: &[usize],
+    masks: &[(usize, LineMask)],
 ) -> String {
     // Masking can only remove tables, so check for them first.
     let mut table_positions = find_table_positions(text, tables);
     if table_positions.is_empty() {
         return text.to_string();
     }
-    let raw_masked =
-        (!raw_lines.is_empty()).then(|| mask_raw_lines(text, raw_lines));
-    let unmasked = raw_masked.as_deref().unwrap_or(text);
-    let masked = may_contain_literal(unmasked)
-        .then(|| mask_table_literals(unmasked))
-        .or(raw_masked);
+    let masked = (!masks.is_empty()).then(|| mask_lines(text, masks));
     if let Some(masked) = &masked {
         table_positions = find_table_positions(masked, tables);
     }

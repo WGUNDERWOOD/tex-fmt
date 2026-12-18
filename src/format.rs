@@ -11,7 +11,7 @@ use crate::logging::{record_file_log, record_line_log, Log};
 use crate::read::{read, read_stdin};
 use crate::regexes::{ENV_BEGIN, ENV_END};
 use crate::subs;
-use crate::table::{format_tables, is_inside_table, Table};
+use crate::table::{format_tables, is_inside_table, LineMask, Table};
 use crate::verbatim::{get_line_verbatim, Verbatim};
 use crate::wrap::{needs_wrap, wrap_line};
 use crate::write::process_output;
@@ -130,10 +130,9 @@ fn format_text(
     let mut queue: Vec<PendingLine<'_>> = vec![];
     let mut new_text = String::with_capacity(2 * old_text.len());
     let mut protected_output = Vec::new();
-    // Indices of the output lines that are verbatim or ignored, so that table
-    // formatting leaves them alone
-    let mut raw_lines: Vec<usize> = Vec::new();
-    let mut output_lines = 0;
+    // Masks for the output lines that are verbatim, ignored or contain
+    // literals, so that table formatting need not find them again
+    let mut masks: Vec<(usize, LineMask)> = Vec::new();
 
     // Select the character used for indentation.
     let indent_char = match args.tabchar {
@@ -253,17 +252,24 @@ fn format_text(
             protected_output.push(start..new_text.len());
         }
         if !aligned_envs.is_empty() {
-            // Only protected blocks can span several lines.
-            let lines = if pending.protected.is_some() {
-                memchr::memchr_iter(b'\n', &new_text.as_bytes()[start..])
-                    .count()
+            let mask = if ignored {
+                Some(LineMask::Raw)
+            } else if let Some(protected) = pending.protected {
+                Some(LineMask::Text(protected.into()))
+            } else if line.literals.is_empty() {
+                None
             } else {
-                1
+                // The written line ends with the trimmed text, after any new
+                // indentation.
+                let written = &new_text[start..new_text.len() - LINE_END.len()];
+                let content = line.text.trim_start().len();
+                let indent = &written[..written.len() - content];
+                let masked = &line.masked()[line.text.len() - content..];
+                Some(LineMask::Text(indent.to_owned() + masked))
             };
-            if ignored {
-                raw_lines.extend(output_lines..output_lines + lines);
+            if let Some(mask) = mask {
+                masks.push((state.linum_new - 1, mask));
             }
-            output_lines += lines;
         }
         state = temp_state;
         state.linum_new += 1;
@@ -287,12 +293,8 @@ fn format_text(
 
     if protected_output.is_empty() {
         if !aligned_envs.is_empty() {
-            new_text = format_tables(
-                &new_text,
-                &aligned_envs,
-                &indent_unit,
-                &raw_lines,
-            );
+            new_text =
+                format_tables(&new_text, &aligned_envs, &indent_unit, &masks);
         }
         if let Cow::Owned(trimmed) = subs::strip_trailing_spaces(&new_text) {
             new_text = trimmed;
@@ -306,7 +308,7 @@ fn format_text(
                 &new_text,
                 &aligned_envs,
                 &indent_unit,
-                &raw_lines,
+                &masks,
             ));
         }
     }
