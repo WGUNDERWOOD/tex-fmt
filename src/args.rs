@@ -1,7 +1,7 @@
 //! Main arguments
 
 use crate::cli::get_cli_args;
-use crate::config::{get_config, get_config_args};
+use crate::config::{get_config, get_config_args, ConfigError};
 use crate::logging::{record_file_log, Log};
 use crate::search::find_files;
 use clap::{Parser, ValueEnum};
@@ -445,22 +445,23 @@ impl OptionArgs {
 }
 
 /// Get all arguments from CLI, config file, and defaults, and merge them
-#[must_use]
-pub fn get_args() -> Args {
+///
+/// # Errors
+///
+/// This function returns an error if the config file cannot be read or
+/// parsed.
+pub fn get_args() -> Result<Args, ConfigError> {
     // get args from CLI
     let mut args: OptionArgs = get_cli_args(None);
 
-    let config = get_config(&args);
-    let config_args: Option<OptionArgs> = get_config_args(config);
-
     // merge config_args into args
-    if let Some(c) = config_args {
+    if let Some(c) = get_config_args(get_config(&args)?)? {
         args.merge(c);
     }
 
     // merge default args into args
     args.merge(OptionArgs::defaults());
-    Args::from(args)
+    Ok(Args::from(args))
 }
 
 impl Args {

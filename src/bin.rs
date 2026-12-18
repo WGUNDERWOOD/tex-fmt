@@ -11,13 +11,21 @@
 use std::process::ExitCode;
 use tex_fmt::args::get_args;
 use tex_fmt::format::run;
-use tex_fmt::logging::{init_logger, print_logs, Log};
+use tex_fmt::logging::{init_logger, print_logs, record_file_log, Log};
 
 fn main() -> ExitCode {
-    let mut args = get_args();
+    let mut logs = Vec::<Log>::new();
+    let mut args = match get_args() {
+        Ok(args) => args,
+        Err((path, message)) => {
+            init_logger(log::LevelFilter::Error);
+            record_file_log(&mut logs, log::Level::Error, &path, &message);
+            print_logs(&mut logs);
+            return ExitCode::FAILURE;
+        }
+    };
     init_logger(args.verbosity);
 
-    let mut logs = Vec::<Log>::new();
     let mut exit_code = args.resolve(&mut logs);
 
     if exit_code == 0 {

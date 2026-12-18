@@ -16,8 +16,9 @@ fn cli(argv: &[&str]) -> OptionArgs {
 
 fn config(text: &str) -> OptionArgs {
     let path = PathBuf::from("tex-fmt.toml");
-    let config = (path, "tex-fmt.toml".to_string(), text.to_string());
-    get_config_args(Some(config)).unwrap()
+    get_config_args(Some((path, text.to_string())))
+        .unwrap()
+        .unwrap()
 }
 
 fn merged(argv: &[&str], text: &str) -> Args {

@@ -60,39 +60,49 @@ fn find_git_root() -> Option<PathBuf> {
     None
 }
 
+/// A config file path with a message describing why it could not be used
+pub type ConfigError = (PathBuf, String);
+
 /// Read content from a config file path
 ///
-/// # Panics
+/// # Errors
 ///
-/// This function panics if the config file cannot be read.
-#[must_use]
-pub fn get_config(args: &OptionArgs) -> Option<(PathBuf, String, String)> {
-    let config_path = resolve_config_path(args);
-    config_path.as_ref()?;
-    let config_path_string = config_path
-        .clone()
-        .unwrap()
-        .into_os_string()
-        .into_string()
-        .unwrap();
-    let config = read_to_string(config_path.clone().unwrap()).unwrap();
-    Some((config_path.unwrap(), config_path_string, config))
+/// This function returns an error if the config file cannot be read.
+pub fn get_config(
+    args: &OptionArgs,
+) -> Result<Option<(PathBuf, String)>, ConfigError> {
+    let Some(path) = resolve_config_path(args) else {
+        return Ok(None);
+    };
+    match read_to_string(&path) {
+        Ok(config) => Ok(Some((path, config))),
+        Err(e) => Err((path, format!("Could not read config file: {e}"))),
+    }
 }
 
 /// Parse arguments from a config file path
 ///
-/// # Panics
+/// # Errors
 ///
-/// This function panics if the config file is not valid TOML, or if any
-/// option has a value of the wrong type.
-#[must_use]
+/// This function returns an error if the config file is not valid TOML, or
+/// if any option has a value of the wrong type.
 pub fn get_config_args(
-    config: Option<(PathBuf, String, String)>,
-) -> Option<OptionArgs> {
-    let (config_path, config_path_string, config) = config?;
-    let mut args: OptionArgs = toml::from_str(&config).unwrap_or_else(|e| {
-        panic!("Failed to read config file at {config_path_string}: {e}")
-    });
-    args.config = Some(config_path);
-    Some(args)
+    config: Option<(PathBuf, String)>,
+) -> Result<Option<OptionArgs>, ConfigError> {
+    let Some((path, config)) = config else {
+        return Ok(None);
+    };
+    match toml::from_str::<OptionArgs>(&config) {
+        Ok(mut args) => {
+            args.config = Some(path);
+            Ok(Some(args))
+        }
+        Err(e) => {
+            let e = e.to_string();
+            Err((
+                path,
+                format!("Could not parse config file: {}", e.trim_end()),
+            ))
+        }
+    }
 }

@@ -30,9 +30,8 @@ fn test_file(
 
     // Merge arguments from config file
     args.config = config_file.cloned();
-    let config = get_config(&args);
-    let config_args = get_config_args(config);
-    if let Some(c) = config_args {
+    let config = get_config(&args).unwrap();
+    if let Some(c) = get_config_args(config).unwrap() {
         args.merge(c);
     }
 
