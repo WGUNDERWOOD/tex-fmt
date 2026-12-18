@@ -4,7 +4,7 @@ use crate::logging::{record_file_log, Log};
 use crate::regexes::EXTENSIONS;
 use log::Level::{Error, Trace};
 use std::fs;
-use std::io::Read;
+use std::io::{ErrorKind, Read};
 use std::path::PathBuf;
 
 /// Add a missing extension and read the file
@@ -15,8 +15,13 @@ pub fn read(file: &PathBuf, logs: &mut Vec<Log>) -> Option<String> {
         .and_then(|ext| ext.to_str())
         .is_some_and(|ext| EXTENSIONS.contains(&ext));
 
-    if let Ok(text) = fs::read_to_string(file) {
-        return Some(text);
+    match fs::read_to_string(file) {
+        Ok(text) => return Some(text),
+        Err(e) if e.kind() == ErrorKind::InvalidData => {
+            record_file_log(logs, Error, file, "File is not valid UTF-8.");
+            return None;
+        }
+        Err(_) => {}
     }
     if has_ext {
         record_file_log(logs, Error, file, "Could not open file.");
