@@ -214,10 +214,9 @@ fn format_text(
                 &indent_envs,
             );
 
-            let indent_length = usize::try_from(
-                i16::from(indent.visual) * i16::from(args.tabsize),
-            )
-            .expect("Visual indent is non-negative.");
+            let indent_length = usize::try_from(indent.visual)
+                .expect("Visual indent is non-negative.")
+                * usize::from(args.tabsize);
 
             // Wrap the line before applying the indent, and loop back
             // if the line needed wrapping.
@@ -479,9 +478,9 @@ pub struct State {
     /// Table status of the current line
     pub table: Table,
     /// Number of open braces
-    pub brace_depth: i8,
+    pub brace_depth: i16,
     /// Number of open brackets and parentheses
-    pub bracket_depth: i8,
+    pub bracket_depth: i16,
     /// Open sectioning commands
     pub sections: Sections,
 }

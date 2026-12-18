@@ -16,9 +16,9 @@ use std::path::Path;
 #[derive(Debug, Clone)]
 pub struct Indent {
     /// The indentation level of a line
-    pub actual: i8,
+    pub actual: i16,
     /// The visual indentation level of a line
-    pub visual: i8,
+    pub visual: i16,
 }
 
 impl Indent {
@@ -61,9 +61,9 @@ impl Sections {
     }
 
     /// Number of open sections
-    fn depth(&self) -> i8 {
+    fn depth(&self) -> i16 {
         #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
-        let depth = self.open.iter().flatten().count() as i8;
+        let depth = self.open.iter().flatten().count() as i16;
         depth
     }
 
@@ -71,7 +71,7 @@ impl Sections {
     /// Sections close at the next command of the same or a higher level,
     /// or at the end of the environment they were started in.
     /// Commands inside braces, such as in macro definitions, are ignored.
-    fn update(&mut self, code: &str, pattern: &Pattern, braces: i8) -> i8 {
+    fn update(&mut self, code: &str, pattern: &Pattern, braces: i16) -> i16 {
         if pattern.contains_env_begin || pattern.contains_env_end {
             #[allow(
                 clippy::cast_possible_truncation,
@@ -129,9 +129,9 @@ impl IndentEnvironments<Vec<String>> {
 fn environment_indent(
     line: &str,
     pattern: &Pattern,
-    previous: i8,
+    previous: i16,
     environments: &IndentEnvironments<impl AsRef<[String]>>,
-) -> (i8, i8) {
+) -> (i16, i16) {
     if !(pattern.contains_env_begin
         || pattern.contains_env_end
         || pattern.contains_item)
@@ -141,7 +141,7 @@ fn environment_indent(
     let begins = pattern.contains_env_begin && line.contains(ENV_BEGIN);
     let ends = pattern.contains_env_end && line.contains(ENV_END);
     let closing = if ends && !environments.no_indent.ends_on(line) {
-        1 + i8::from(environments.lists.ends_on(line))
+        1 + i16::from(environments.lists.ends_on(line))
     } else {
         0
     };
@@ -149,7 +149,7 @@ fn environment_indent(
         if environments.no_indent.begins_on(line) {
             0
         } else {
-            1 + i8::from(environments.lists.begins_on(line))
+            1 + i16::from(environments.lists.begins_on(line))
         }
     } else {
         -closing
@@ -159,13 +159,13 @@ fn environment_indent(
     } else if ends {
         closing
     } else {
-        i8::from(pattern.contains_item && line.contains(ITEM))
+        i16::from(pattern.contains_item && line.contains(ITEM))
     };
     (change, dedent)
 }
 
 /// Change in depth for each byte, so counting needs no branches
-const fn delim_change(open: &[u8], close: &[u8]) -> [i8; 256] {
+const fn delim_change(open: &[u8], close: &[u8]) -> [i16; 256] {
     let mut table = [0; 256];
     let mut i = 0;
     while i < open.len() {
@@ -176,8 +176,8 @@ const fn delim_change(open: &[u8], close: &[u8]) -> [i8; 256] {
     table
 }
 
-const BRACE_CHANGE: [i8; 256] = delim_change(b"{", b"}");
-const BRACKET_CHANGE: [i8; 256] = delim_change(b"([", b")]");
+const BRACE_CHANGE: [i16; 256] = delim_change(b"{", b"}");
+const BRACKET_CHANGE: [i16; 256] = delim_change(b"([", b")]");
 
 // For speed, the counts are packed into 16-bit lanes of a u64 so one
 // addition updates all of them: the total depth in the top lane, so the
@@ -206,8 +206,8 @@ const PACKED_CHANGE: [u64; 256] = {
 
 /// Read the depth in a lane of packed depths
 #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
-const fn lane(packed: u64, shift: u32) -> i8 {
-    ((packed >> shift & 0xFFFF) as i64 - LANE_BIAS as i64) as i8
+const fn lane(packed: u64, shift: u32) -> i16 {
+    ((packed >> shift & 0xFFFF) as i64 - LANE_BIAS as i64) as i16
 }
 
 /// Rewrite `\left` and `\right` as an opening and a closing parenthesis,
@@ -260,11 +260,12 @@ fn mask_left_right(bytes: &[u8]) -> Cow<'_, [u8]> {
 /// stray delimiters such as in `1)` do not dedent the rest of the document.
 /// Brackets and parentheses share a count, so `[0, 1)` is still balanced.
 /// Also returns whether an unmatched closing brace was ignored.
+#[inline]
 fn get_diff_back_delim(
     line: &[u8],
-    braces: &mut i8,
-    brackets: &mut i8,
-) -> (i8, i8, bool) {
+    braces: &mut i16,
+    brackets: &mut i16,
+) -> (i16, i16, bool) {
     // Count assuming every closing delimiter is matched, which is fast.
     #[allow(clippy::cast_sign_loss)]
     let start = LANE_BIAS << TOTAL
@@ -480,8 +481,7 @@ pub fn apply_indent(
     indent_char: &str,
 ) -> String {
     #[allow(clippy::cast_sign_loss)]
-    let indent_chars =
-        (i16::from(indent.visual) * i16::from(args.tabsize)) as usize;
+    let indent_chars = indent.visual as usize * usize::from(args.tabsize);
     let line = OutputLine::indented(line, line.trim_start(), indent_chars);
 
     let mut new_line =
