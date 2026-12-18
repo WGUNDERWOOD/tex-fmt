@@ -399,6 +399,8 @@ impl OptionArgs {
                 "lstlisting",
                 "minted",
                 "comment",
+                "filecontents",
+                "filecontents*",
             ]
             .map(String::from)
             .into(),

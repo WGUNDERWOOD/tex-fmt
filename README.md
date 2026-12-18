@@ -241,8 +241,8 @@ To disable the formatter for a block, use `% tex-fmt: off` and `% tex-fmt: on`.
 \end{document}
 ```
 
-Verbatim environments including `verbatim`, `Verbatim`, `lstlisting`
-and `minted` are automatically skipped.
+Verbatim environments including `verbatim`, `Verbatim`, `lstlisting`,
+`minted` and `filecontents` are automatically skipped.
 
 ### Ignoring files in recursive mode
 
