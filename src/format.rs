@@ -136,6 +136,8 @@ fn format_text(
         TabChar::Tab => '\t',
         TabChar::Space => ' ',
     };
+    let indent_unit: String =
+        std::iter::repeat_n(indent_char, args.tabsize.into()).collect();
 
     let indent_envs =
         IndentEnvironments::new(&args.lists, &args.no_indent_envs);
@@ -269,7 +271,7 @@ fn format_text(
 
     if protected_output.is_empty() {
         if !aligned_envs.is_empty() {
-            new_text = format_tables(&new_text, &aligned_envs);
+            new_text = format_tables(&new_text, &aligned_envs, &indent_unit);
         }
         if let Cow::Owned(trimmed) = subs::strip_trailing_spaces(&new_text) {
             new_text = trimmed;
@@ -282,6 +284,7 @@ fn format_text(
             new_text = subs::remove_trailing_blank_lines(&format_tables(
                 &new_text,
                 &aligned_envs,
+                &indent_unit,
             ));
         }
     }

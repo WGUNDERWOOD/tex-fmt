@@ -50,6 +50,70 @@ Spacing after a line break is kept
   cc &= d
 \end{align}
 
+A one-line matrix nested in an align
+
+\begin{align}
+  M  &=
+  \begin{pmatrix}
+    1   & 22 \\
+    333 & 4
+  \end{pmatrix} \\
+  NN &= 0
+\end{align}
+
+Cells after an opener with arguments
+
+\begin{alignat}{2}
+  x  &= y  & z  &= w \\
+  xx &= yy & zz &= ww
+\end{alignat}
+
+Triple nested environments
+
+\begin{align}
+  A    &=
+  \begin{bmatrix}
+    \begin{pmatrix}
+      1 & 2 \\
+      3 & 44
+    \end{pmatrix} & 0 \\
+    0             &
+    \begin{vmatrix}
+      a  & bbb \\
+      cc & d
+    \end{vmatrix}
+  \end{bmatrix} \\
+  f(x) &=
+  \begin{cases}
+    \begin{matrix}
+      x  & y \\
+      xx & yy
+    \end{matrix} & x > 0 \\
+    0            & \text{otherwise}
+  \end{cases}
+       & g  &= 1 \\
+  h    &= 2 & gg &= 3
+\end{align}
+
+Nested environments split over lines
+
+\begin{align*}
+  x  &=
+  \begin{pmatrix}
+    a &
+    \begin{pmatrix}
+      b  &
+      \begin{pmatrix}
+        c   & dd \\
+        eee & f
+      \end{pmatrix} \\
+      gg & h
+    \end{pmatrix} \\
+    i & jjjj
+  \end{pmatrix} \\
+  yy &= z
+\end{align*}
+
 Tables are not formatted with only format-math
 
 \begin{tabular}{ll}

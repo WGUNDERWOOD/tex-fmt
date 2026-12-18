@@ -141,9 +141,94 @@ fn nesting_groups(masked: &str, tables: &[String]) -> Vec<usize> {
         .collect()
 }
 
+/// Find the end of the last table opener on a line, including its arguments
+fn last_opener_end(mask: &str, tables: &[String]) -> Option<usize> {
+    let bytes = mask.as_bytes();
+    let mut last = None;
+    for index in memchr::memchr_iter(b'\\', bytes) {
+        let Some(name) = mask[index + 1..].strip_prefix("begin{") else {
+            continue;
+        };
+        let Some(table) = tables.iter().find(|table| {
+            name.strip_prefix(table.as_str())
+                .is_some_and(|r| r.starts_with('}'))
+        }) else {
+            continue;
+        };
+        // Skip any arguments directly after the opener
+        let mut end = index + "\\begin{".len() + table.len() + 1;
+        while let Some(&open) = bytes.get(end) {
+            let close = match open {
+                b'{' => b'}',
+                b'[' => b']',
+                _ => break,
+            };
+            let mut depth = 0;
+            let Some(offset) = bytes[end..].iter().position(|&b| {
+                if b == open {
+                    depth += 1;
+                } else if b == close {
+                    depth -= 1;
+                }
+                depth == 0
+            }) else {
+                break;
+            };
+            end += offset + 1;
+        }
+        last = Some(end);
+    }
+    last
+}
+
+// Move cells following a table opener onto their own line, so that they are
+// aligned with the rest of that table
+fn split_after_openers(
+    text: &str,
+    masked: &str,
+    tables: &[String],
+    indent: &str,
+) -> (String, String) {
+    let mut new_text = String::with_capacity(text.len());
+    let mut new_mask = String::with_capacity(masked.len());
+    for (line, mask) in text.lines().zip(masked.lines()) {
+        let split = last_opener_end(mask, tables).filter(|&end| {
+            let rest = mask[end..].trim_start();
+            !rest.starts_with('%')
+                && !Row::new(&line[end..], &mask[end..]).separators.is_empty()
+        });
+        // Take the offsets from the mask so that both stay aligned
+        let offsets = split.map(|end| {
+            let leading = mask.len() - mask.trim_start().len();
+            let before = mask[..end].trim_end().len();
+            let after = mask.len() - mask[end..].trim_start().len();
+            (leading, before, after)
+        });
+        for (input, output) in [(line, &mut new_text), (mask, &mut new_mask)] {
+            if let Some((leading, before, after)) = offsets {
+                output.push_str(&input[..before]);
+                output.push_str(LINE_END);
+                output.push_str(&input[..leading]);
+                output.push_str(indent);
+                output.push_str(&input[after..]);
+            } else {
+                output.push_str(input);
+            }
+            output.push_str(LINE_END);
+        }
+    }
+    (new_text, new_mask)
+}
+
 // Format a single table
-fn format_table(text: &str, masked: &str, tables: &[String]) -> String {
+fn format_table(
+    text: &str,
+    masked: &str,
+    tables: &[String],
+    indent: &str,
+) -> String {
     let (text, masked) = remove_double_spaces(text, masked);
+    let (text, masked) = split_after_openers(&text, &masked, tables, indent);
     let (text, masked) = add_line_breaks(&text, &masked);
     align_rows(&text, &masked, tables)
 }
@@ -226,7 +311,7 @@ fn mask_table_literals(text: &str) -> String {
 
 // Format all the tables in the text
 #[must_use]
-pub fn format_tables(text: &str, tables: &[String]) -> String {
+pub fn format_tables(text: &str, tables: &[String], indent: &str) -> String {
     // Masking literals can only remove tables, so check for them first.
     let mut table_positions = find_table_positions(text, tables);
     if table_positions.is_empty() {
@@ -246,6 +331,7 @@ pub fn format_tables(text: &str, tables: &[String]) -> String {
             &text[range.clone()],
             &mask[range.clone()],
             tables,
+            indent,
         ));
         // Each formatted row already ends with a line break.
         next = text[range.end..]

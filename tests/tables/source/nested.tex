@@ -14,3 +14,23 @@ xxx & y \\
 long outer cell & z \\
 after the inner table & this row is long enough that it would be wrapped outside of a table \\
 \end{tabular}
+
+Some text between the tables.
+
+\begin{tabular}[t]{l|l} outer & \begin{tabular}{ll} x & yyy \\ xxx & y \end{tabular} \\
+long outer cell & z \\
+\end{tabular}
+
+Triple nested tables
+
+\begin{tabular}{ll}
+a & \begin{tabular}{ll} b & \begin{tabular}{ll} c & dd \\ eee & f \end{tabular} \\ gg & h \end{tabular} \\
+iiii & j \\
+\end{tabular}
+
+Sibling nested tables
+
+\begin{tabular}{lll}
+\begin{tabular}{ll} a & bb \\ ccc & d \end{tabular} & x & \begin{tabular}{ll} e & f \\ gggg & h \end{tabular} \\
+y & zzzzzzzz & w \\
+\end{tabular}
