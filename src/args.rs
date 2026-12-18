@@ -584,12 +584,6 @@ impl Args {
         self.math.dedup();
         self.wrap_chars.dedup();
         self.files.dedup();
-
-        // Print arguments and exit
-        if self.arguments {
-            println!("{self}");
-            std::process::exit(0);
-        }
         exit_code
     }
 }

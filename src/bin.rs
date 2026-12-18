@@ -28,6 +28,12 @@ fn main() -> ExitCode {
 
     let mut exit_code = args.resolve(&mut logs);
 
+    // Print arguments and exit
+    if args.arguments {
+        println!("{args}");
+        return ExitCode::SUCCESS;
+    }
+
     if exit_code == 0 {
         exit_code = run(&args, &mut logs);
     }
