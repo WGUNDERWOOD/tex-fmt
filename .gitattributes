@@ -2,3 +2,5 @@ tests/** linguist-vendored
 completion/** linguist-vendored
 man/** linguist-vendored
 tests/line_endings/** -text
+completion/** -text
+man/** -text
