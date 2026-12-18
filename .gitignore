@@ -9,7 +9,6 @@ perf.data*
 *.csv
 *.pdf
 *.png
-cachegrind.out
 callgrind.out
 callgrind.txt
 profile.txt
