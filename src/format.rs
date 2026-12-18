@@ -98,6 +98,7 @@ fn format_text(
     record_file_log(logs, Info, file, "Formatting started.");
 
     let verbatim_envs = EnvironmentMatcher::new(&args.verbatims);
+    let aligned_envs = aligned_envs(args);
     let (old_text, protected) = clean_source(old_text, args, &verbatim_envs);
     let mut protected = protected.iter().peekable();
     let mut old_lines = zip(1.., lines_with_patterns(&old_text)).map(
@@ -163,7 +164,7 @@ fn format_text(
             file,
             &pattern,
             &verbatim_envs,
-            &args.tables,
+            &aligned_envs,
         );
         let output = if ignored || line.incomplete {
             OutputLine::unchanged(text)
@@ -267,8 +268,8 @@ fn format_text(
     }
 
     if protected_output.is_empty() {
-        if args.format_tables {
-            new_text = format_tables(&new_text, &args.tables);
+        if !aligned_envs.is_empty() {
+            new_text = format_tables(&new_text, &aligned_envs);
         }
         if let Cow::Owned(trimmed) = subs::strip_trailing_spaces(&new_text) {
             new_text = trimmed;
@@ -277,15 +278,27 @@ fn format_text(
         new_text.push_str(LINE_END);
     } else {
         new_text = clean_output(&new_text, &protected_output);
-        if args.format_tables {
+        if !aligned_envs.is_empty() {
             new_text = subs::remove_trailing_blank_lines(&format_tables(
                 &new_text,
-                &args.tables,
+                &aligned_envs,
             ));
         }
     }
     record_file_log(logs, Info, file, "Formatting complete.");
     new_text
+}
+
+/// The table and math environments whose ampersands should be aligned
+fn aligned_envs(args: &Args) -> Vec<String> {
+    let mut envs = vec![];
+    if args.format_tables {
+        envs.extend_from_slice(&args.tables);
+    }
+    if args.format_math {
+        envs.extend_from_slice(&args.math);
+    }
+    envs
 }
 
 /// Sets the `ignore`, `verbatim` and `table` flags in the given [State] based

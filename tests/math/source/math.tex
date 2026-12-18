@@ -1,0 +1,57 @@
+\documentclass{article}
+\usepackage{amsmath}
+
+\begin{document}
+
+From issue 94
+
+\begin{equation} \label{eq1}
+\begin{split}
+A & = \frac{\pi r^2}{2} \\
+& = \frac{1}{2} \pi r^2
+\end{split}
+\end{equation}
+
+An align environment with several columns
+
+\begin{align*}
+f(x) &= x^2 + 2x + 1 & g(x) &= x \\
+h(x) &= 1 & k(x) &= x^3 - 3x^2 + 3x - 1 \\ m(x) &= 0 & n(x) &= 2
+\end{align*}
+
+Labels and tags stay in the last cell
+
+\begin{align}
+a &= b \label{eq:ab} \\
+ccc &= d \notag \\
+e &= ffff \tag{1}
+\end{align}
+
+A matrix and cases nested in an align
+
+\begin{align}
+M &= \begin{pmatrix}
+1 & 22 \\
+333 & 4
+\end{pmatrix} \\
+|x| &= \begin{cases}
+x & x \geq 0 \\
+-x & \text{otherwise}
+\end{cases}
+\end{align}
+
+Spacing after a line break is kept
+
+\begin{align}
+a &= b \\[2pt]
+cc &= d
+\end{align}
+
+Tables are not formatted with only format-math
+
+\begin{tabular}{ll}
+a & b \\
+ccc & d \\
+\end{tabular}
+
+\end{document}

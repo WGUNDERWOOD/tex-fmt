@@ -61,10 +61,14 @@ pub struct Args {
     pub no_indent_envs: Vec<String>,
     /// Extra table environments
     pub tables: Vec<String>,
+    /// Extra math environments to align
+    pub math: Vec<String>,
     /// Characters after which lines can be wrapped
     pub wrap_chars: Vec<char>,
     /// Enable table formatting
     pub format_tables: bool,
+    /// Enable mathematics formatting
+    pub format_math: bool,
     /// Indent the contents of sectioning commands
     pub indent_sections: bool,
     /// List of files to be formatted
@@ -214,6 +218,9 @@ pub struct OptionArgs {
     pub tables: Vec<String>,
     #[serde(default)]
     #[arg(skip)]
+    pub math: Vec<String>,
+    #[serde(default)]
+    #[arg(skip)]
     pub wrap_chars: Vec<char>,
     #[serde(skip)]
     #[arg(
@@ -291,6 +298,13 @@ pub struct OptionArgs {
         long,
         num_args = 0,
         default_missing_value = "true",
+        help = "Format mathematics"
+    )]
+    pub format_math: Option<bool>,
+    #[arg(
+        long,
+        num_args = 0,
+        default_missing_value = "true",
         help = "Indent the contents of sections"
     )]
     pub indent_sections: Option<bool>,
@@ -348,8 +362,9 @@ impl OptionArgs {
         merge_fields!(self, other,
             fill: [check, print, fail_on_change, wrap, wraplen, wrapmin,
                    tabsize, tabchar, stdin, config, noconfig, verbosity,
-                   arguments, recursive, format_tables, indent_sections],
-            append: [lists, verbatims, no_indent_envs, tables, files],
+                   arguments, recursive, format_tables, format_math,
+                   indent_sections],
+            append: [lists, verbatims, no_indent_envs, tables, math, files],
             replace_if_empty: [wrap_chars],
             skip: [verbose, quiet, trace, completion, man],
         );
@@ -391,11 +406,36 @@ impl OptionArgs {
             tables: ["tabular", "tabularx", "longtable", "xltabular"]
                 .map(String::from)
                 .into(),
+            math: [
+                "align",
+                "align*",
+                "aligned",
+                "alignat",
+                "alignat*",
+                "alignedat",
+                "flalign",
+                "flalign*",
+                "split",
+                "eqnarray",
+                "eqnarray*",
+                "array",
+                "cases",
+                "matrix",
+                "pmatrix",
+                "bmatrix",
+                "Bmatrix",
+                "vmatrix",
+                "Vmatrix",
+                "smallmatrix",
+            ]
+            .map(String::from)
+            .into(),
             wrap_chars: vec![' '],
             verbosity: Some(LevelFilter::Warn),
             arguments: Some(false),
             recursive: Some(false),
             format_tables: Some(false),
+            format_math: Some(false),
             indent_sections: Some(false),
             ..Self::default()
         }
@@ -456,12 +496,14 @@ impl Args {
             verbatims: args.verbatims,
             no_indent_envs: args.no_indent_envs,
             tables: args.tables,
+            math: args.math,
             wrap_chars: args.wrap_chars,
             verbosity: args.verbosity.unwrap(),
             arguments: args.arguments.unwrap(),
             files: args.files,
             recursive: args.recursive.unwrap(),
             format_tables: args.format_tables.unwrap(),
+            format_math: args.format_math.unwrap(),
             indent_sections: args.indent_sections.unwrap(),
         }
     }
@@ -536,6 +578,7 @@ impl Args {
         self.verbatims.dedup();
         self.no_indent_envs.dedup();
         self.tables.dedup();
+        self.math.dedup();
         self.wrap_chars.dedup();
         self.files.dedup();
 

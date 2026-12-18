@@ -98,6 +98,7 @@ tex-fmt --fail-on-change file.tex  # format file.tex and return exit-code 1
                                    # if overwritten
 tex-fmt --nowrap file.tex          # do not wrap long lines
 tex-fmt --format-tables file.tex   # format tables (align ampersands)
+tex-fmt --format-math file.tex     # format mathematics (align ampersands)
 tex-fmt --indent-sections file.tex # indent the contents of sections
 tex-fmt --stdin                    # read from stdin and print to stdout
 tex-fmt --help                     # view help information
@@ -234,6 +235,7 @@ The following arguments can be passed on the command line.
       \texttt{--usetabs}            &       &         & Use tabs
       instead of spaces for indentation \\
       \texttt{--format-tables}      &       &         & Format tables \\
+      \texttt{--format-math}        &       &         & Format mathematics \\
       \texttt{--indent-sections}    &       &         & Indent the
       contents of sections \\
       \texttt{--stdin}              & \texttt{-s}  &         &
@@ -290,6 +292,8 @@ The first example in each row is the default value.
       \texttt{"tab"}     & Character to use for indentation \\
       \texttt{format-tables}  & bool     & \texttt{false}
       & Format tables \\
+      \texttt{format-math}    & bool     & \texttt{false}
+      & Format mathematics \\
       \texttt{indent-sections} & bool    & \texttt{false}
       & Indent the contents of sections \\
       \texttt{stdin}          & bool     & \texttt{false}
@@ -304,6 +308,8 @@ The first example in each row is the default value.
       \texttt{["mydocument"]} & Environments which are not indented \\
       \texttt{tables}         & arr[str] & \texttt{[]},
       \texttt{["mytabular"]}  & Extra table environments \\
+      \texttt{math}           & arr[str] & \texttt{[]},
+      \texttt{["myalign"]}    & Extra math environments \\
       \texttt{wrap-chars}     & arr[str] & \texttt{[]},
       \texttt{[","]}         & Characters after which lines \\
                              & & & may be wrapped \\

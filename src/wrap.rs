@@ -43,7 +43,7 @@ pub fn needs_wrap(
     args.wrap
         && (line.len() + indent_length > args.wraplen)
         && (line.is_ascii() || line_width(line) + indent_length > args.wraplen)
-        && !(state.table.visual && args.format_tables)
+        && !state.table.visual
 }
 
 /// Find the byte offset where the continuation should start.
