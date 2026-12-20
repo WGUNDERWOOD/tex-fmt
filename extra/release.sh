@@ -16,7 +16,9 @@ publish() {
 }
 
 confirm() {
-    read -r -p "$1 [y/N] " answer
+    local prompt="$1"
+    [ -z "${DRY_RUN:-}" ] || prompt="[dry run, nothing will be changed] $prompt"
+    read -r -p "$prompt [y/N] " answer
     [ "$answer" = "y" ] || die "cancelled"
 }
 
@@ -154,6 +156,10 @@ release() {
     publish gh release create "$tag" --verify-tag --notes "$notes"
 
     echo
+    if [ -n "${DRY_RUN:-}" ]; then
+        echo "Dry run complete. Nothing was published, tagged or released."
+        return
+    fi
     echo "Done. Binaries are being built by the Publish workflow."
     echo "Next: just release-ctan"
 }
@@ -194,6 +200,11 @@ ctan() {
     echo
     confirm "Check the validation output above. Submit latex-formatter $version to CTAN?"
     (cd ctan && publish ctan-o-mat --submit latex-formatter.pkg)
+
+    if [ -n "${DRY_RUN:-}" ]; then
+        echo
+        echo "Dry run complete. Nothing was submitted to CTAN."
+    fi
 }
 
 case "${1:-}" in
