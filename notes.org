@@ -2,13 +2,13 @@
 * Tasks
 * Release process
 ** Prepare
-*** DONE git checkout main
-*** DONE just release-prep Y.Y.Y
-*** DONE Edit release notes in NEWS.md
-*** DONE Update announcement in ctan/latex-formatter.pkg
-*** DONE Update ctan/README.md and ctan/latex-formatter.tex if needed
-*** DONE nix develop
-*** DONE just perfcomp and update performance results in README.md
+*** git checkout main
+*** just release-prep Y.Y.Y
+*** Edit release notes in NEWS.md
+*** Update announcement in ctan/latex-formatter.pkg
+*** Update ctan/README.md and ctan/latex-formatter.tex if needed
+*** nix develop
+*** just perfcomp and update performance results in README.md
 *** git diff, commit, push
 ** Release
 *** Check GitHub action tests pass
