@@ -18,7 +18,13 @@ exclude = [
     "completion/*",
     "man/*",
     "notes.org",
-    "ctan/*"
+    "ctan/*",
+    "AGENTS.md",
+    "web/*",
+    ".pre-commit-hooks.yaml",
+    "tex-fmt.toml",
+    ".gitattributes",
+    ".rustfmt.toml"
 ]
 
 [features]
