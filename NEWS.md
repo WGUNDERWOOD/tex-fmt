@@ -1,3 +1,21 @@
+# v0.6.0
+
+- New `--format-math` option to align math environments.
+- New `--indent-sections` option to indent the contents of sections.
+- New `--diff` option to show formatting changes.
+- Allow custom table environments with `tables = [...]` in `tex-fmt.toml`.
+- Treat `\left` and `\right` as delimiters.
+- Treat percent signs in URL arguments as literal.
+- Skip `filecontents` environments as verbatim.
+- Preserve line endings of input files.
+- Use display width when wrapping lines.
+- Improve handling of ignored and verbatim lines.
+- Fix alignment of nested tables and table cell widths with non-ASCII text.
+- Fix bugs with unmatched delimiters.
+- Report config, write and UTF-8 errors instead of panicking.
+- Parse CLI arguments with `clap` and config files with `serde`.
+- Improve performance of indenting and table formatting.
+
 # v0.5.8
 
 - Support `longtable`, `xltabular` and `tabularx` with `--format-tables`.

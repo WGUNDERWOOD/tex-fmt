@@ -3,7 +3,7 @@
 \usepackage{float}
 \usepackage[a4paper,margin=1.2in]{geometry}
 
-\title{The latex-formatter CTAN package \\ v0.5.8}
+\title{The latex-formatter CTAN package \\ v0.6.0}
 \author{William G.\ Underwood}
 
 \begin{document}
@@ -221,6 +221,8 @@ The following arguments can be passed on the command line.
       \hline
       \texttt{--check}              & \texttt{-c}  &         & Check
       formatting, do not modify files \\
+      \texttt{--diff}               &       &         & Show diff
+      of changes, do not modify files \\
       \texttt{--print}              & \texttt{-p}  &         & Print
       to stdout, do not modify files \\
       \texttt{--fail-on-change}     & \texttt{-f}  &         & Fail
@@ -277,6 +279,8 @@ The first example in each row is the default value.
       \hline
       \texttt{check}          & bool     & \texttt{false}
       & Check formatting, do not modify files \\
+      \texttt{diff}           & bool     & \texttt{false}
+      & Show diff of changes, do not modify files \\
       \texttt{print}          & bool     & \texttt{false}
       & Print to stdout, do not modify files \\
       \texttt{fail-on-change} & bool     & \texttt{false}

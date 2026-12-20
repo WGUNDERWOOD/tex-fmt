@@ -1,5 +1,5 @@
 \pkg{latex-formatter}
-\version{0.5.8}
+\version{0.6.0}
 \author{William George Underwood}
 \email{wg.underwood13@gmail.com}
 \uploader{William George Underwood}
@@ -11,5 +11,5 @@
 \topic{code-layout}
 \summary{LaTeX formatter written in Rust}
 \description{This package provides the `tex-fmt` command line tool for formatting LaTeX source files. Binaries are included for Linux, MacOS and Windows.}
-\announcement{Improved table and various bug fixes.}
+\announcement{New options for formatting math, indenting sections and showing diffs, plus performance improvements and bug fixes.}
 \file{latex-formatter.tar.gz}

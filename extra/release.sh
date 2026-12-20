@@ -107,7 +107,7 @@ prep() {
     echo "  - Update the announcement in ctan/latex-formatter.pkg"
     echo "  - Check the updated flake with nix develop"
     echo "  - Review the changes with git diff"
-    echo "  - Optionally run just perfcomp and update README.md"
+    echo "  - Run just perfcomp and update README.md"
 }
 
 # Release: publish to crates.io, tag and create the GitHub release
