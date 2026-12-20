@@ -3,7 +3,7 @@ echo "Getting performance metrics"
 DIR="$(mktemp -d -p /dev/shm)"
 trap 'rm -rf "$DIR"' EXIT
 cp -r ../tests/* "$DIR"
-RUSTFLAGS="-C target-cpu=native" cargo build --release
+cargo build --release
 
 echo
 echo -n "Test files: $(find "$DIR"/*/source/* "$DIR"/*/target/* | wc -l) files,"

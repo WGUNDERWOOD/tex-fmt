@@ -4,7 +4,7 @@ echo "latexindent version: $(latexindent --version)"
 DIR="$(mktemp -d -p /dev/shm)"
 trap 'rm -rf "$DIR"' EXIT
 cp -r ../tests/* "$DIR"
-RUSTFLAGS="-C target-cpu=native" cargo build --release
+cargo build --release
 
 calc(){ awk "BEGIN { print ""$*"" }"; }
 median(){ awk -F, 'NR==1{for(i=1;i<=NF;i++)if($i~/median/){c=i;break}}NR==2{print $c}' "$1"; }
