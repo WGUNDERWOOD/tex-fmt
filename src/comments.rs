@@ -25,7 +25,8 @@ impl<'a> Line<'a> {
     }
 
     pub(crate) fn new(text: &'a str, pattern: &Pattern) -> Self {
-        if !pattern.contains_verb {
+        let has_line_break = pattern.contains_splitting && text.contains(r"\\");
+        if !pattern.contains_verb && !has_line_break {
             let mut line = Self::plain(text);
             if pattern.contains_comment {
                 line.comment =
@@ -93,6 +94,14 @@ impl<'a> Line<'a> {
             if name_len == 0 {
                 // A control symbol consumes the character after the backslash.
                 pos += rest.chars().next().map_or(0, char::len_utf8);
+                // In `\\item` both backslashes belong to the line break.
+                // Keep `\\` before a space visible for table formatting.
+                let next = text.as_bytes().get(pos);
+                if rest.starts_with('\\')
+                    && next.is_some_and(u8::is_ascii_alphabetic)
+                {
+                    line.literals.push(start..pos);
+                }
                 continue;
             }
             let name = &rest[..name_len];
