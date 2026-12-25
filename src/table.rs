@@ -1,5 +1,6 @@
 //! Formatting tables
 
+use crate::comments::find_comment_index;
 use crate::format::{Pattern, State};
 use crate::regexes::{ENV_BEGIN, ENV_END, RE_DOUBLE_SPACES, RE_TABLE_BREAK};
 use crate::LINE_END;
@@ -21,6 +22,11 @@ fn remove_double_spaces(text: &str, masked: &str) -> (String, String) {
     (output, mask)
 }
 
+// Find where the trailing comment starts, or the end of the line
+fn code_len(mask: &str) -> usize {
+    find_comment_index(mask, &Pattern::new(mask)).unwrap_or(mask.len())
+}
+
 // Add line breaks after "\\"
 fn add_line_breaks(text: &str, masked: &str) -> (String, String) {
     let mut new_text = String::new();
@@ -29,10 +35,15 @@ fn add_line_breaks(text: &str, masked: &str) -> (String, String) {
         let indent = mask.len() - mask.trim_start().len();
         let mut start = 0;
         let mut end = mask.len();
+        let code_end = code_len(mask);
         for _ in 0..11 {
             let Some(row_end) = RE_TABLE_BREAK.find(&mask[start..end]) else {
                 break;
             };
+            // Splitting a comment would turn its tail into code
+            if start + row_end.start() >= code_end {
+                break;
+            }
             let split = start + row_end.start() + 2;
             for (input, output) in
                 [(line, &mut new_text), (mask, &mut new_mask)]
@@ -143,8 +154,9 @@ fn nesting_groups(masked: &str, tables: &[String]) -> Vec<usize> {
 /// Find the end of the last table opener on a line, including its arguments
 fn last_opener_end(mask: &str, tables: &[String]) -> Option<usize> {
     let bytes = mask.as_bytes();
+    let code = &bytes[..code_len(mask)];
     let mut last = None;
-    for index in memchr::memchr_iter(b'\\', bytes) {
+    for index in memchr::memchr_iter(b'\\', code) {
         let Some(name) = mask[index + 1..].strip_prefix("begin{") else {
             continue;
         };
