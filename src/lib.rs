@@ -14,7 +14,7 @@ pub mod format;
 pub mod ignore;
 pub mod indent;
 pub mod logging;
-pub mod operators;
+mod operators;
 pub mod read;
 pub mod regexes;
 pub mod search;

@@ -100,13 +100,11 @@ fn format_text(
 
     let verbatim_envs = EnvironmentMatcher::new(&args.verbatims);
     let aligned_envs = aligned_envs(args);
-    let (old_text, protected) = clean_source(old_text, args, &verbatim_envs);
-    let (old_text, protected) = if args.space_operators {
-        let (text, protected) = space_operators(&old_text, &protected, args);
-        (Cow::Owned(text), protected)
-    } else {
-        (old_text, protected)
-    };
+    let (mut old_text, mut protected) =
+        clean_source(old_text, args, &verbatim_envs);
+    if args.space_operators {
+        old_text = Cow::Owned(space_operators(&old_text, &mut protected, args));
+    }
     let mut protected = protected.iter().peekable();
     let mut old_lines = zip(1.., lines_with_patterns(&old_text)).map(
         |(linum_old, (line, pattern))| {
