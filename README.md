@@ -192,6 +192,7 @@ tex-fmt --fail-on-change file.tex  # format file.tex and return exit-code 1 if o
 tex-fmt --nowrap file.tex          # do not wrap long lines
 tex-fmt --format-tables file.tex   # format tables (align ampersands)
 tex-fmt --format-math file.tex     # format mathematics (align ampersands)
+tex-fmt --space-operators file.tex # space infix operators and commands
 tex-fmt --indent-sections file.tex # indent the contents of sections
 tex-fmt --stdin                    # read from stdin and print to stdout
 tex-fmt --help                     # view help information
@@ -368,6 +369,7 @@ The following arguments can be passed on the command line.
 | `--usetabs`            |       |         | Use tabs instead of spaces for indentation |
 | `--format-tables`      |       |         | Format tables |
 | `--format-math`        |       |         | Format mathematics |
+| `--space-operators`    |       |         | Space infix operators and commands in math mode |
 | `--indent-sections`    |       |         | Indent the contents of sections |
 | `--stdin`              | `-s`  |         | Process stdin as a single file, output to stdout |
 | `--config <PATH>`      |       |         | Path to config file |
@@ -399,6 +401,7 @@ The first example in each row is the default value.
 | `tabchar`        | str      | `"space"`, `"tab"`     | Character to use for indentation |
 | `format-tables`  | bool     | `false`                | Format tables |
 | `format-math`    | bool     | `false`                | Format mathematics |
+| `space-operators` | bool    | `false`                | Space infix operators and commands in math mode |
 | `indent-sections` | bool    | `false`                | Indent the contents of sections |
 | `stdin`          | bool     | `false`                | Process stdin as a single file, output to stdout |
 | `lists`          | arr[str] | `[]`, `["myitemize"]`  | Extra list environments to be formatted as `itemize` |

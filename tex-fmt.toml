@@ -6,6 +6,7 @@ wraplen = 80
 tabsize = 2
 tabchar = "space"
 stdin = false
+space-operators = false
 verbosity = "warn"
 lists = []
 no-indent-envs = []

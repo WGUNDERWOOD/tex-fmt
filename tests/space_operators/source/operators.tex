@@ -1,0 +1,50 @@
+\documentclass{article}
+\usepackage{amsmath}
+
+\begin{document}
+
+Inline math $a+b=c$ and $f(-x)=x^2-1$ and $a  +  b$.
+
+Unary signs: $x=-1$, $f(-x)$, and $a+-b$.
+
+Relations and commands: $a\times b\leq c$ and $a\ne b$.
+
+Limits and fractions: $\lim_{n\to\infty}\frac{a_n+1}{b_n-1}=L$ and $\int_0^1f(x)\,dx$.
+
+Adjacent fractions: $\frac{a}{b}\frac{c}{d}+\sqrt{x}y$.
+
+Text a-b=c stays unchanged, as does $a+\text{b+c}=d$.
+
+Parentheses: \(a+b=c\) and display \[a+b=c\].
+
+Escaped dollars \$a+b\$ stay unchanged.
+
+Literals \verb|$a+b$| and $a+\verb|x|+b$ stay unchanged.
+
+Comments: $a+b$ % c+d=e
+
+\begin{align}
+a&=b \\
+c+d &= e \\
+A & = B
+\end{align}
+
+\begin{equation}
+x_{i+j}=\frac{a-b}{c+d}
+\end{equation}
+
+\begin{gather}
+a+b=c
+\end{gather}
+
+\ensuremath{a+b=c}
+
+\begin{tabular}{ll}
+a-b & c=d \\
+\end{tabular}
+
+\begin{verbatim}
+$a+b=c$
+\end{verbatim}
+
+\end{document}

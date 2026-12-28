@@ -45,6 +45,8 @@ _tex-fmt() {
 '--recursive[Recursively search for files to format]' \
 '--format-tables[Format tables]' \
 '--format-math[Format mathematics]' \
+'--space-operators[Space infix operators and commands in math mode]' \
+'--spaces-around-operators[Space infix operators and commands in math mode]' \
 '--indent-sections[Indent the contents of sections]' \
 '-h[Print help]' \
 '--help[Print help]' \

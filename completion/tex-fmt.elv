@@ -48,6 +48,8 @@ set edit:completion:arg-completer[tex-fmt] = {|@words|
             cand --recursive 'Recursively search for files to format'
             cand --format-tables 'Format tables'
             cand --format-math 'Format mathematics'
+            cand --space-operators 'Space infix operators and commands in math mode'
+            cand --spaces-around-operators 'Space infix operators and commands in math mode'
             cand --indent-sections 'Indent the contents of sections'
             cand -h 'Print help'
             cand --help 'Print help'

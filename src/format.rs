@@ -8,6 +8,7 @@ use crate::indent::{
     calculate_line_indent, Indent, IndentEnvironments, OutputLine, Sections,
 };
 use crate::logging::{record_file_log, record_line_log, Log};
+use crate::operators::space_operators;
 use crate::read::{read, read_stdin};
 use crate::regexes::{ENV_BEGIN, ENV_END};
 use crate::subs;
@@ -100,6 +101,12 @@ fn format_text(
     let verbatim_envs = EnvironmentMatcher::new(&args.verbatims);
     let aligned_envs = aligned_envs(args);
     let (old_text, protected) = clean_source(old_text, args, &verbatim_envs);
+    let (old_text, protected) = if args.space_operators {
+        let (text, protected) = space_operators(&old_text, &protected, args);
+        (Cow::Owned(text), protected)
+    } else {
+        (old_text, protected)
+    };
     let mut protected = protected.iter().peekable();
     let mut old_lines = zip(1.., lines_with_patterns(&old_text)).map(
         |(linum_old, (line, pattern))| {

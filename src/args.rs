@@ -71,6 +71,8 @@ pub struct Args {
     pub format_tables: bool,
     /// Enable mathematics formatting
     pub format_math: bool,
+    /// Space infix operators and commands in math mode
+    pub space_operators: bool,
     /// Indent the contents of sectioning commands
     pub indent_sections: bool,
     /// List of files to be formatted
@@ -310,6 +312,19 @@ pub struct OptionArgs {
         help = "Format mathematics"
     )]
     pub format_math: Option<bool>,
+    #[serde(
+        alias = "spaces-around-operators",
+        alias = "space-infix-operators"
+    )]
+    #[arg(
+        long,
+        visible_alias = "spaces-around-operators",
+        alias = "space-infix-operators",
+        num_args = 0,
+        default_missing_value = "true",
+        help = "Space infix operators and commands in math mode"
+    )]
+    pub space_operators: Option<bool>,
     #[arg(
         long,
         num_args = 0,
@@ -372,7 +387,7 @@ impl OptionArgs {
             fill: [check, diff, print, fail_on_change, wrap, wraplen, wrapmin,
                    tabsize, tabchar, stdin, config, noconfig, verbosity,
                    arguments, recursive, format_tables, format_math,
-                   indent_sections],
+                   space_operators, indent_sections],
             append: [lists, verbatims, no_indent_envs, tables, math, files],
             replace_if_empty: [wrap_chars],
             skip: [verbose, quiet, trace, completion, man],
@@ -448,6 +463,7 @@ impl OptionArgs {
             recursive: Some(false),
             format_tables: Some(false),
             format_math: Some(false),
+            space_operators: Some(false),
             indent_sections: Some(false),
             ..Self::default()
         }
@@ -518,6 +534,7 @@ impl Args {
             recursive: args.recursive.unwrap(),
             format_tables: args.format_tables.unwrap(),
             format_math: args.format_math.unwrap(),
+            space_operators: args.space_operators.unwrap(),
             indent_sections: args.indent_sections.unwrap(),
         }
     }

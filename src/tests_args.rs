@@ -54,6 +54,13 @@ fn merging() {
     assert_eq!(args.tabchar, TabChar::Space);
     assert_eq!(args.verbosity, LevelFilter::Warn);
     assert_eq!(args.wrap_chars, vec![' ']);
+    assert!(!args.space_operators);
+
+    // Operator spacing can be set from the CLI or a config file
+    assert!(merged(&["--space-operators"], "").space_operators);
+    assert!(merged(&["--spaces-around-operators"], "").space_operators);
+    assert!(merged(&[], "space-operators = true").space_operators);
+    assert!(merged(&[], "spaces-around-operators = true").space_operators);
 
     // Config lists add to the defaults, except wrap-chars which replaces them
     let args = merged(&[], "lists = [\"mylist\"]\nwrap-chars = [\"。\"]");

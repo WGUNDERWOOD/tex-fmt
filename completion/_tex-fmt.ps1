@@ -51,6 +51,8 @@ Register-ArgumentCompleter -Native -CommandName 'tex-fmt' -ScriptBlock {
             [CompletionResult]::new('--recursive', '--recursive', [CompletionResultType]::ParameterName, 'Recursively search for files to format')
             [CompletionResult]::new('--format-tables', '--format-tables', [CompletionResultType]::ParameterName, 'Format tables')
             [CompletionResult]::new('--format-math', '--format-math', [CompletionResultType]::ParameterName, 'Format mathematics')
+            [CompletionResult]::new('--space-operators', '--space-operators', [CompletionResultType]::ParameterName, 'Space infix operators and commands in math mode')
+            [CompletionResult]::new('--spaces-around-operators', '--spaces-around-operators', [CompletionResultType]::ParameterName, 'Space infix operators and commands in math mode')
             [CompletionResult]::new('--indent-sections', '--indent-sections', [CompletionResultType]::ParameterName, 'Indent the contents of sections')
             [CompletionResult]::new('-h', '-h', [CompletionResultType]::ParameterName, 'Print help')
             [CompletionResult]::new('--help', '--help', [CompletionResultType]::ParameterName, 'Print help')

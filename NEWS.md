@@ -1,5 +1,6 @@
 # v0.6.0
 
+- New `--space-operators` option to add spaces around infix operators in math mode.
 - New `--format-math` option to align math environments.
 - New `--indent-sections` option to indent the contents of sections.
 - New `--diff` option to show formatting changes.
