@@ -144,6 +144,7 @@ fn format_text(
 
     let indent_envs =
         IndentEnvironments::new(&args.lists, &args.no_indent_envs);
+    let is_bib = file.extension().is_some_and(|extension| extension == "bib");
 
     while let Some(pending) = queue.pop().or_else(|| old_lines.next()) {
         let text = pending.text();
@@ -155,6 +156,8 @@ fn format_text(
         };
         let mut line = if state.verbatim.actual > 0 {
             Line::plain(text)
+        } else if is_bib {
+            Line::new_bib(syntax, &pattern, state.brace_depth, state.in_quotes)
         } else {
             Line::new(syntax, &pattern)
         };
@@ -201,6 +204,11 @@ fn format_text(
                 queue.push(pending.slice(after));
                 line_end = before.end;
                 line = line.slice(before);
+            }
+
+            if is_bib {
+                temp_state.in_quotes =
+                    line.leaves_quotes_open(state.brace_depth, state.in_quotes);
             }
 
             let indent = calculate_line_indent(
@@ -483,6 +491,8 @@ pub struct State {
     pub brace_depth: i16,
     /// Number of open brackets and parentheses
     pub bracket_depth: i16,
+    /// Whether a quoted field value is open in a `.bib` file
+    pub in_quotes: bool,
     /// Open sectioning commands
     pub sections: Sections,
 }
@@ -502,6 +512,7 @@ impl State {
             table: Table::new(),
             brace_depth: 0,
             bracket_depth: 0,
+            in_quotes: false,
             sections: Sections::new(),
         }
     }

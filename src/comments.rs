@@ -46,6 +46,36 @@ impl<'a> Line<'a> {
         line
     }
 
+    /// Read a line of a `.bib` file, where a percent sign inside a field value
+    /// is plain text and does not start a comment.
+    pub(crate) fn new_bib(
+        text: &'a str,
+        pattern: &Pattern,
+        brace_depth: i16,
+        in_quotes: bool,
+    ) -> Self {
+        if !pattern.contains_comment {
+            return Self::new(text, pattern);
+        }
+        let pattern = Pattern {
+            contains_comment: false,
+            ..pattern.clone()
+        };
+        let mut line = Self::new(text, &pattern);
+        line.comment = scan_bib(line.masked(), brace_depth, in_quotes).0;
+        line
+    }
+
+    /// Whether a quoted field value is open after this line of a `.bib` file.
+    pub(crate) fn leaves_quotes_open(
+        &self,
+        brace_depth: i16,
+        in_quotes: bool,
+    ) -> bool {
+        (in_quotes || self.text.contains('"'))
+            && scan_bib(self.masked(), brace_depth, in_quotes).1
+    }
+
     fn mask_literals(&mut self) {
         if self.literals.is_empty() {
             return;
@@ -305,6 +335,34 @@ impl Paragraph {
         }
         literal_end("Verb", rest).map(|suffix| self.end - suffix.len())
     }
+}
+
+/// Scan a line of a `.bib` file, given the number of open braces and whether
+/// a quoted field value is open at its start. Return where a comment begins
+/// and whether a quoted value is still open at the end of the line.
+///
+/// The braces of an entry are open around its fields, so at least two braces
+/// are open inside a braced value. Quotes inside such a value are plain text.
+fn scan_bib(
+    line: &str,
+    mut brace_depth: i16,
+    mut in_quotes: bool,
+) -> (Option<usize>, bool) {
+    for (index, byte) in line.bytes().enumerate() {
+        match byte {
+            b'{' => brace_depth += 1,
+            b'}' => {
+                brace_depth = (brace_depth - 1).max(0);
+                in_quotes &= brace_depth > 0;
+            }
+            b'"' if brace_depth == 1 => in_quotes = !in_quotes,
+            b'%' if brace_depth <= 1 && !in_quotes => {
+                return (Some(index), in_quotes);
+            }
+            _ => {}
+        }
+    }
+    (None, in_quotes)
 }
 
 pub(crate) fn may_contain_literal(text: &str) -> bool {
