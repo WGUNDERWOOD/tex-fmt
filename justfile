@@ -1,6 +1,6 @@
 default: \
   generate test doc clippy format \
-  shellcheck binary wasm perf todo
+  shellcheck binary wasm todo perf
 
 all: \
   generate test doc clippy format \
@@ -56,7 +56,7 @@ wasm:
   @cargo build -qr -F wasm --lib --target wasm32-unknown-unknown
   @wasm-bindgen --target web --out-dir web/pkg \
       target/wasm32-unknown-unknown/release/tex_fmt.wasm
-  @cd web/pkg && wasm-opt -Oz -o tex_fmt_bg.wasm tex_fmt_bg.wasm
+  @cd web/pkg && wasm-opt -O1 -o tex_fmt_bg.wasm tex_fmt_bg.wasm
 
 perf:
   @cd extra && bash perf.sh

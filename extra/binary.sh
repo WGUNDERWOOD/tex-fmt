@@ -6,7 +6,22 @@ cp -r ../tests/* "$DIR_ORIG"
 
 # tempdir for formatted test files
 DIR_TEST="$(mktemp -d)"
+trap 'rm -rf "$DIR_ORIG" "$DIR_TEST"' EXIT
 cp -r ../tests/* "$DIR_TEST"
+
+# check source and target files both agree with the original target files
+PASS=true
+check() {
+    for TESTDIR in "$DIR_TEST"/*; do
+        TARGET="$DIR_ORIG/$(basename "$TESTDIR")/target"
+        for DIR in target source; do
+            if ! DIFF=$(diff -ru "$TARGET" "$TESTDIR/$DIR"); then
+                PASS=false
+                echo "$DIFF" | diff-so-fancy
+            fi
+        done
+    done
+}
 
 # build binary
 cargo build -q --release
@@ -27,15 +42,7 @@ for TESTDIR in "$DIR_TEST"/*; do
     (cd "$TESTDIR" && eval "$BIN $FLAGS" "$TESTDIR/target"/*)
 done
 
-# check tex-fmt agrees with target files
-for TESTDIR in "$DIR_TEST"/*; do
-    DIRNAME=$(basename "$TESTDIR")
-    for file in "$TESTDIR/source"/*; do
-        f=$(basename "$file")
-        diff "$DIR_ORIG/$DIRNAME/target/$f" "$TESTDIR/target/$f" | diff-so-fancy
-        diff "$DIR_ORIG/$DIRNAME/target/$f" "$TESTDIR/source/$f" | diff-so-fancy
-    done
-done
+check
 
 # if both config and cli exist, run tex-fmt again in DIR_TEST
 for TESTDIR in "$DIR_TEST"/*; do
@@ -49,12 +56,6 @@ for TESTDIR in "$DIR_TEST"/*; do
     fi
 done
 
-# check tex-fmt agrees with target files
-for TESTDIR in "$DIR_TEST"/*; do
-    DIRNAME=$(basename "$TESTDIR")
-    for file in "$TESTDIR/source"/*; do
-        f=$(basename "$file")
-        diff "$DIR_ORIG/$DIRNAME/target/$f" "$TESTDIR/target/$f" | diff-so-fancy
-        diff "$DIR_ORIG/$DIRNAME/target/$f" "$TESTDIR/source/$f" | diff-so-fancy
-    done
-done
+check
+
+$PASS
