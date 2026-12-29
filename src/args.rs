@@ -71,6 +71,8 @@ pub struct Args {
     pub format_tables: bool,
     /// Enable mathematics formatting
     pub format_math: bool,
+    /// Space infix operators and commands in math mode
+    pub space_operators: OperatorSpacing,
     /// Indent the contents of sectioning commands
     pub indent_sections: bool,
     /// List of files to be formatted
@@ -310,6 +312,22 @@ pub struct OptionArgs {
         help = "Format mathematics"
     )]
     pub format_math: Option<bool>,
+    #[serde(
+        alias = "spaces-around-operators",
+        alias = "space-infix-operators"
+    )]
+    #[arg(
+        long,
+        visible_alias = "spaces-around-operators",
+        alias = "space-infix-operators",
+        value_enum,
+        num_args = 0..=1,
+        require_equals = true,
+        default_missing_value = "cozy",
+        value_name = "STYLE",
+        help = "Format math operator spacing (bare flag selects cozy)"
+    )]
+    pub space_operators: Option<OperatorSpacing>,
     #[arg(
         long,
         num_args = 0,
@@ -333,6 +351,37 @@ fn deserialize_verbosity<'de, D: Deserializer<'de>>(
             &level,
             &["error", "quiet", "warn", "info", "verbose", "trace"],
         )),
+    }
+}
+
+/// Source spacing around math operators.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, ValueEnum)]
+#[serde(rename_all = "lowercase")]
+pub enum OperatorSpacing {
+    #[value(name = "false", alias = "off")]
+    #[serde(rename = "false")]
+    Off,
+    Compact,
+    #[value(alias = "true")]
+    Cozy,
+    Roomy,
+}
+
+impl<'de> Deserialize<'de> for OperatorSpacing {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Setting {
+            Enabled(bool),
+            Style(String),
+        }
+        match Setting::deserialize(d)? {
+            Setting::Enabled(true) => Ok(Self::Cozy),
+            Setting::Enabled(false) => Ok(Self::Off),
+            Setting::Style(name) => {
+                Self::from_str(&name, false).map_err(serde::de::Error::custom)
+            }
+        }
     }
 }
 
@@ -372,7 +421,7 @@ impl OptionArgs {
             fill: [check, diff, print, fail_on_change, wrap, wraplen, wrapmin,
                    tabsize, tabchar, stdin, config, noconfig, verbosity,
                    arguments, recursive, format_tables, format_math,
-                   indent_sections],
+                   space_operators, indent_sections],
             append: [lists, verbatims, no_indent_envs, tables, math, files],
             replace_if_empty: [wrap_chars],
             skip: [verbose, quiet, trace, completion, man],
@@ -448,6 +497,7 @@ impl OptionArgs {
             recursive: Some(false),
             format_tables: Some(false),
             format_math: Some(false),
+            space_operators: Some(OperatorSpacing::Off),
             indent_sections: Some(false),
             ..Self::default()
         }
@@ -518,6 +568,7 @@ impl Args {
             recursive: args.recursive.unwrap(),
             format_tables: args.format_tables.unwrap(),
             format_math: args.format_math.unwrap(),
+            space_operators: args.space_operators.unwrap(),
             indent_sections: args.indent_sections.unwrap(),
         }
     }

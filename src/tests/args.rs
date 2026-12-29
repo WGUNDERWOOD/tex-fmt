@@ -1,6 +1,6 @@
 //! Tests for reading arguments from the CLI and config files.
 
-use crate::args::{Args, OptionArgs, TabChar};
+use crate::args::{Args, OperatorSpacing, OptionArgs, TabChar};
 use crate::cli::{get_cli_args, get_cli_command};
 use crate::config::get_config_args;
 use clap_complete::{generate, Shell};
@@ -54,6 +54,29 @@ fn merging() {
     assert_eq!(args.tabchar, TabChar::Space);
     assert_eq!(args.verbosity, LevelFilter::Warn);
     assert_eq!(args.wrap_chars, vec![' ']);
+    assert_eq!(args.space_operators, OperatorSpacing::Off);
+
+    for args in [
+        merged(&["--space-operators", "file.tex"], ""),
+        merged(&["--spaces-around-operators"], ""),
+        merged(&["--space-operators=true"], ""),
+        merged(&[], "space-operators = true"),
+        merged(&[], "spaces-around-operators = true"),
+    ] {
+        assert_eq!(args.space_operators, OperatorSpacing::Cozy);
+    }
+    for args in [
+        merged(&[], "space-operators = false"),
+        merged(&["--space-operators=false"], "space-operators = true"),
+        merged(&["--space-operators=off"], "space-operators = true"),
+    ] {
+        assert_eq!(args.space_operators, OperatorSpacing::Off);
+    }
+    assert_eq!(
+        merged(&["--space-operators=compact"], "space-operators = true")
+            .space_operators,
+        OperatorSpacing::Compact
+    );
 
     // Config lists add to the defaults, except wrap-chars which replaces them
     let args = merged(&[], "lists = [\"mylist\"]\nwrap-chars = [\"。\"]");

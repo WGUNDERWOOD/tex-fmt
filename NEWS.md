@@ -1,3 +1,7 @@
+# Unreleased
+
+- New `--space-operators` option for compact, cozy, or roomy spacing in math mode. The bare flag and `space-operators = true` select cozy.
+
 # v0.6.0
 
 - New `--format-math` option to align math environments.

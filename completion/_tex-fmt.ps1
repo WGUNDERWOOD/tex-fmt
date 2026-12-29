@@ -27,6 +27,8 @@ Register-ArgumentCompleter -Native -CommandName 'tex-fmt' -ScriptBlock {
             [CompletionResult]::new('--tabsize', '--tabsize', [CompletionResultType]::ParameterName, 'Number of characters to use as tab size [default: 2]')
             [CompletionResult]::new('--config', '--config', [CompletionResultType]::ParameterName, 'Path to config file')
             [CompletionResult]::new('--completion', '--completion', [CompletionResultType]::ParameterName, 'Generate shell completion script')
+            [CompletionResult]::new('--space-operators', '--space-operators', [CompletionResultType]::ParameterName, 'Format math operator spacing (bare flag selects cozy)')
+            [CompletionResult]::new('--spaces-around-operators', '--spaces-around-operators', [CompletionResultType]::ParameterName, 'Format math operator spacing (bare flag selects cozy)')
             [CompletionResult]::new('-c', '-c', [CompletionResultType]::ParameterName, 'Check formatting, do not modify files')
             [CompletionResult]::new('--check', '--check', [CompletionResultType]::ParameterName, 'Check formatting, do not modify files')
             [CompletionResult]::new('--diff', '--diff', [CompletionResultType]::ParameterName, 'Show diff of changes, do not modify files')

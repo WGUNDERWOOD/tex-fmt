@@ -23,7 +23,7 @@ _tex__fmt() {
 
     case "${cmd}" in
         tex__fmt)
-            opts="-c -p -f -n -l -t -s -v -q -r -h -V --check --diff --print --fail-on-change --nowrap --wraplen --tabsize --usetabs --stdin --config --noconfig --verbose --quiet --trace --completion --man --args --recursive --format-tables --format-math --indent-sections --help --version"
+            opts="-c -p -f -n -l -t -s -v -q -r -h -V --check --diff --print --fail-on-change --nowrap --wraplen --tabsize --usetabs --stdin --config --noconfig --verbose --quiet --trace --completion --man --args --recursive --format-tables --format-math --spaces-around-operators --space-operators --indent-sections --help --version"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 1 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -51,6 +51,14 @@ _tex__fmt() {
                     ;;
                 --completion)
                     COMPREPLY=($(compgen -W "bash elvish fish powershell zsh" -- "${cur}"))
+                    return 0
+                    ;;
+                --space-operators)
+                    COMPREPLY=($(compgen -W "false compact cozy roomy" -- "${cur}"))
+                    return 0
+                    ;;
+                --spaces-around-operators)
+                    COMPREPLY=($(compgen -W "false compact cozy roomy" -- "${cur}"))
                     return 0
                     ;;
                 *)

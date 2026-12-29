@@ -6,6 +6,10 @@ elvish\t''
 fish\t''
 powershell\t''
 zsh\t''"
+complete -c tex-fmt -l space-operators -l spaces-around-operators -d 'Format math operator spacing (bare flag selects cozy)' -r -f -a "false\t''
+compact\t''
+cozy\t''
+roomy\t''"
 complete -c tex-fmt -s c -l check -d 'Check formatting, do not modify files'
 complete -c tex-fmt -l diff -d 'Show diff of changes, do not modify files'
 complete -c tex-fmt -s p -l print -d 'Print to stdout, do not modify files'

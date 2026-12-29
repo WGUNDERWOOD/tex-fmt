@@ -192,10 +192,47 @@ tex-fmt --fail-on-change file.tex  # format file.tex and return exit-code 1 if o
 tex-fmt --nowrap file.tex          # do not wrap long lines
 tex-fmt --format-tables file.tex   # format tables (align ampersands)
 tex-fmt --format-math file.tex     # format mathematics (align ampersands)
+tex-fmt --space-operators file.tex # use cozy math spacing
 tex-fmt --indent-sections file.tex # indent the contents of sections
 tex-fmt --stdin                    # read from stdin and print to stdout
 tex-fmt --help                     # view help information
 ```
+
+### Math operator spacing
+
+Math operator spacing is disabled by default (`space-operators = false`).
+Use `--space-operators` or `space-operators = true` for cozy spacing.
+Choose a style explicitly with `--space-operators=roomy` or
+`space-operators = "roomy"` in `tex-fmt.toml`.
+
+| Style | Example |
+| --- | --- |
+| `compact` | `x_{i+1}=x_i+h` |
+| `cozy` | `x_{i+1} = x_i + h` |
+| `roomy` | `x_{i + 1} = x_i + h` |
+
+Cozy uses roomy spacing except in simple subscripts, superscripts,
+parentheses, and square brackets. It keeps a single operator tight
+between two letters, symbol commands, or numbers, optionally signed.
+For example, `f(x+h)` stays compact while `f(x + h + k)` gets spaces.
+Standalone expressions and fraction arguments get spaces even when
+short, as in `i = 1` and `\frac{a + b}{c - d}`.
+
+All styles preserve implicit multiplication as written, including `mc^2`,
+`m c^2` and `x_i y_j`. They keep required command separators such as the
+space in `\leq n` and separate scripted functions and limits from their
+arguments, as in `\sin^2 x` and `\sum_{i=1}^n -x_i`.
+
+Cozy formats `a+b&=c+d` as `a + b &= c + d`. Inside parentheses,
+commas and conditional bars separate expressions, as in
+`\Pr(X=1 \mid Y=0)`. Use `\lvert` and `\rvert` for absolute values.
+
+The spacing pass skips TikZ pictures and known non-math arguments,
+including graphics options and filenames, link targets and text, and quantities such as
+`\qty{1e-4}{\meter}`. For `\textcolor{red}{x+y}`, it skips the color
+and formats the math. Custom macros may need a `% tex-fmt: skip` comment.
+
+Use `--space-operators=false` to override a configured style.
 
 ### Configuration
 
@@ -368,6 +405,7 @@ The following arguments can be passed on the command line.
 | `--usetabs`            |       |         | Use tabs instead of spaces for indentation |
 | `--format-tables`      |       |         | Format tables |
 | `--format-math`        |       |         | Format mathematics |
+| `--space-operators[=STYLE]` | | | Format math operator spacing |
 | `--indent-sections`    |       |         | Indent the contents of sections |
 | `--stdin`              | `-s`  |         | Process stdin as a single file, output to stdout |
 | `--config <PATH>`      |       |         | Path to config file |
@@ -399,6 +437,7 @@ The first example in each row is the default value.
 | `tabchar`        | str      | `"space"`, `"tab"`     | Character to use for indentation |
 | `format-tables`  | bool     | `false`                | Format tables |
 | `format-math`    | bool     | `false`                | Format mathematics |
+| `space-operators` | str/bool | `false`, `true`, `"compact"`, `"cozy"`, `"roomy"` | Format math operator spacing |
 | `indent-sections` | bool    | `false`                | Indent the contents of sections |
 | `stdin`          | bool     | `false`                | Process stdin as a single file, output to stdout |
 | `lists`          | arr[str] | `[]`, `["myitemize"]`  | Extra list environments to be formatted as `itemize` |

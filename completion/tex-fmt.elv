@@ -24,6 +24,8 @@ set edit:completion:arg-completer[tex-fmt] = {|@words|
             cand --tabsize 'Number of characters to use as tab size [default: 2]'
             cand --config 'Path to config file'
             cand --completion 'Generate shell completion script'
+            cand --space-operators 'Format math operator spacing (bare flag selects cozy)'
+            cand --spaces-around-operators 'Format math operator spacing (bare flag selects cozy)'
             cand -c 'Check formatting, do not modify files'
             cand --check 'Check formatting, do not modify files'
             cand --diff 'Show diff of changes, do not modify files'
