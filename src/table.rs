@@ -2,7 +2,7 @@
 
 use crate::comments::is_escaped;
 use crate::format::{Pattern, State};
-use crate::regexes::{ENV_BEGIN, ENV_END, RE_DOUBLE_SPACES, RE_TABLE_BREAK};
+use crate::regexes::{ENV_BEGIN, ENV_END, RE_DOUBLE_SPACES};
 use crate::LINE_END;
 use std::ops::Range;
 
@@ -29,12 +29,13 @@ fn add_line_breaks(text: &str, masked: &str) -> (String, String) {
     for (line, mask) in text.lines().zip(masked.lines()) {
         let indent = mask.len() - mask.trim_start().len();
         let mut start = 0;
-        let mut end = mask.len();
-        for _ in 0..11 {
-            let Some(row_end) = RE_TABLE_BREAK.find(&mask[start..end]) else {
+        // Each split moves the start forward, so this always finishes
+        while let Some(offset) = mask[start..].find(r"\\ ") {
+            let split = start + offset + 2;
+            let next_row = mask[split..].trim_start();
+            if next_row.is_empty() {
                 break;
-            };
-            let split = start + row_end.start() + 2;
+            }
             for (input, output) in
                 [(line, &mut new_text), (mask, &mut new_mask)]
             {
@@ -42,11 +43,10 @@ fn add_line_breaks(text: &str, masked: &str) -> (String, String) {
                 output.push_str(LINE_END);
                 output.push_str(&input[..indent]);
             }
-            end = start + row_end.end();
-            start = end - mask[split..end].trim_start().len();
+            start = mask.len() - next_row.len();
         }
         for (input, output) in [(line, &mut new_text), (mask, &mut new_mask)] {
-            output.push_str(&input[start..end]);
+            output.push_str(&input[start..]);
             output.push_str(LINE_END);
         }
     }
