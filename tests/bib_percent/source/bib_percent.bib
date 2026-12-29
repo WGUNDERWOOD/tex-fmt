@@ -1,0 +1,26 @@
+% Percent signs outside field values start a comment, so braces are ignored }
+@online{macros,
+title = {How {TeX} macros actually work},
+url = {https://example.com/learn/latex/How_TeX_macros_actually_work%3A_Part_1},
+urldate = {2024-04-05},
+}
+
+@article{braces,
+title = {The top 1% and the other 99%},
+abstract = {We show that 50% of all the people who took part in this study were happy, and that another 30 % of them were not.},
+year = 2020, % a trailing comment {
+% note = {A field which is commented out, with a long line that has to be wrapped as a comment},
+file = {:papers/some%20file.pdf:PDF}
+}
+
+@article{quotes,
+title = "The {"}top{"} 1% and the other 99%",
+abstract = "We show that 50% of all the people who took part in this study were happy,
+and that 30% {of them} were not, although the reasons for this were not at all clear.",
+year = "2020" % a trailing comment "
+}
+
+@misc{last,
+howpublished = {\url{https://example.com/a%20b}, 100% online},
+year = {2020}
+}
