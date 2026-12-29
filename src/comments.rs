@@ -30,12 +30,7 @@ impl<'a> Line<'a> {
             if pattern.contains_comment {
                 line.comment =
                     text.match_indices('%').find_map(|(index, _)| {
-                        let escapes = text.as_bytes()[..index]
-                            .iter()
-                            .rev()
-                            .take_while(|&&byte| byte == b'\\')
-                            .count();
-                        (escapes % 2 == 0).then_some(index)
+                        (!is_escaped(text.as_bytes(), index)).then_some(index)
                     });
             }
             return line;
@@ -386,6 +381,17 @@ pub(crate) fn is_literal_command(rest: &[u8]) -> bool {
         Some(b'h') => rest.starts_with(b"href") && percent_on_line(rest),
         _ => false,
     }
+}
+
+/// Check if the character at an index follows an odd number of backslashes,
+/// so belongs to a control symbol such as `\%` or `\\`.
+pub(crate) fn is_escaped(bytes: &[u8], index: usize) -> bool {
+    let escapes = bytes[..index]
+        .iter()
+        .rev()
+        .take_while(|&&byte| byte == b'\\')
+        .count();
+    escapes % 2 == 1
 }
 
 fn percent_on_line(rest: &[u8]) -> bool {

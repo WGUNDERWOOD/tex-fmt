@@ -40,6 +40,7 @@ mod structure {
         custom_tables,
         deep_indent,
         environments,
+        line_break_commands,
         lists,
         math,
         no_indent_envs,
