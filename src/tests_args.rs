@@ -59,15 +59,19 @@ fn merging() {
     for args in [
         merged(&["--space-operators", "file.tex"], ""),
         merged(&["--spaces-around-operators"], ""),
+        merged(&["--space-operators=true"], ""),
         merged(&[], "space-operators = true"),
         merged(&[], "spaces-around-operators = true"),
     ] {
-        assert_eq!(args.space_operators, OperatorSpacing::Roomy);
+        assert_eq!(args.space_operators, OperatorSpacing::Cozy);
     }
-    assert_eq!(
-        merged(&[], "space-operators = false").space_operators,
-        OperatorSpacing::Off
-    );
+    for args in [
+        merged(&[], "space-operators = false"),
+        merged(&["--space-operators=false"], "space-operators = true"),
+        merged(&["--space-operators=off"], "space-operators = true"),
+    ] {
+        assert_eq!(args.space_operators, OperatorSpacing::Off);
+    }
     assert_eq!(
         merged(&["--space-operators=compact"], "space-operators = true")
             .space_operators,

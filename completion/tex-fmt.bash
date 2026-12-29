@@ -54,11 +54,11 @@ _tex__fmt() {
                     return 0
                     ;;
                 --space-operators)
-                    COMPREPLY=($(compgen -W "off compact cozy roomy" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "false compact cozy roomy" -- "${cur}"))
                     return 0
                     ;;
                 --spaces-around-operators)
-                    COMPREPLY=($(compgen -W "off compact cozy roomy" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "false compact cozy roomy" -- "${cur}"))
                     return 0
                     ;;
                 *)

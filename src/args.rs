@@ -323,9 +323,9 @@ pub struct OptionArgs {
         value_enum,
         num_args = 0..=1,
         require_equals = true,
-        default_missing_value = "roomy",
+        default_missing_value = "cozy",
         value_name = "STYLE",
-        help = "Format math operator spacing (bare flag selects roomy)"
+        help = "Format math operator spacing (bare flag selects cozy)"
     )]
     pub space_operators: Option<OperatorSpacing>,
     #[arg(
@@ -358,8 +358,11 @@ fn deserialize_verbosity<'de, D: Deserializer<'de>>(
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, ValueEnum)]
 #[serde(rename_all = "lowercase")]
 pub enum OperatorSpacing {
+    #[value(name = "false", alias = "off")]
+    #[serde(rename = "false")]
     Off,
     Compact,
+    #[value(alias = "true")]
     Cozy,
     Roomy,
 }
@@ -373,7 +376,7 @@ impl<'de> Deserialize<'de> for OperatorSpacing {
             Style(String),
         }
         match Setting::deserialize(d)? {
-            Setting::Enabled(true) => Ok(Self::Roomy),
+            Setting::Enabled(true) => Ok(Self::Cozy),
             Setting::Enabled(false) => Ok(Self::Off),
             Setting::Style(name) => {
                 Self::from_str(&name, false).map_err(serde::de::Error::custom)

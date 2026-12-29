@@ -6,7 +6,7 @@ elvish\t''
 fish\t''
 powershell\t''
 zsh\t''"
-complete -c tex-fmt -l space-operators -l spaces-around-operators -d 'Format math operator spacing (bare flag selects roomy)' -r -f -a "off\t''
+complete -c tex-fmt -l space-operators -l spaces-around-operators -d 'Format math operator spacing (bare flag selects cozy)' -r -f -a "false\t''
 compact\t''
 cozy\t''
 roomy\t''"

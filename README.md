@@ -192,7 +192,7 @@ tex-fmt --fail-on-change file.tex  # format file.tex and return exit-code 1 if o
 tex-fmt --nowrap file.tex          # do not wrap long lines
 tex-fmt --format-tables file.tex   # format tables (align ampersands)
 tex-fmt --format-math file.tex     # format mathematics (align ampersands)
-tex-fmt --space-operators=cozy file.tex # keep simple math expressions compact
+tex-fmt --space-operators file.tex # use cozy math spacing
 tex-fmt --indent-sections file.tex # indent the contents of sections
 tex-fmt --stdin                    # read from stdin and print to stdout
 tex-fmt --help                     # view help information
@@ -200,8 +200,10 @@ tex-fmt --help                     # view help information
 
 ### Math operator spacing
 
-By default, tex-fmt leaves math operator spacing alone. Choose a style with
-`--space-operators=cozy` or set `space-operators = "cozy"` in `tex-fmt.toml`.
+Math operator spacing is disabled by default (`space-operators = false`).
+Use `--space-operators` or `space-operators = true` for cozy spacing.
+Choose a style explicitly with `--space-operators=roomy` or
+`space-operators = "roomy"` in `tex-fmt.toml`.
 
 | Style | Example |
 | --- | --- |
@@ -209,29 +211,28 @@ By default, tex-fmt leaves math operator spacing alone. Choose a style with
 | `cozy` | `x_{i+1} = x_i + h` |
 | `roomy` | `x_{i + 1} = x_i + h` |
 
-Cozy keeps one operator between two simple operands tight. Each operand
-can be a letter, a symbol command, or a number, optionally signed.
-It evaluates nested groups separately across line breaks. A group counts
-as a complex operand in its enclosing expression, as in `(a+b)c + d`.
+Cozy uses roomy spacing except in simple subscripts, superscripts,
+parentheses, and square brackets. It keeps a single operator tight
+between two letters, symbol commands, or numbers, optionally signed.
+For example, `f(x+h)` stays compact while `f(x + h + k)` gets spaces.
+Standalone expressions and fraction arguments get spaces even when
+short, as in `i = 1` and `\frac{a + b}{c - d}`.
 
 All styles preserve implicit multiplication as written, including `mc^2`,
 `m c^2` and `x_i y_j`. They keep required command separators such as the
 space in `\leq n` and separate scripted functions and limits from their
 arguments, as in `\sin^2 x` and `\sum_{i=1}^n -x_i`.
 
-In cozy mode, an alignment point before a relation separates the two
-sides for spacing, so `a+b&=c+d` becomes `a+b &= c+d`. Labels, tags,
-and terminal punctuation do not add complexity. A conditional bar also
-separates expressions, as in `\Pr(X=1 \mid Y=0)`. Use `\lvert` and
-`\rvert` to disambiguate absolute values.
+Cozy formats `a+b&=c+d` as `a + b &= c + d`. Inside parentheses,
+commas and conditional bars separate expressions, as in
+`\Pr(X=1 \mid Y=0)`. Use `\lvert` and `\rvert` for absolute values.
 
 The spacing pass skips TikZ pictures and known non-math arguments,
 including graphics options and filenames, link targets and text, and quantities such as
 `\qty{1e-4}{\meter}`. For `\textcolor{red}{x+y}`, it skips the color
 and formats the math. Custom macros may need a `% tex-fmt: skip` comment.
 
-The bare `--space-operators` flag and `true` select `roomy`.
-Use `--space-operators=off` to override a configured style.
+Use `--space-operators=false` to override a configured style.
 
 ### Configuration
 
@@ -436,7 +437,7 @@ The first example in each row is the default value.
 | `tabchar`        | str      | `"space"`, `"tab"`     | Character to use for indentation |
 | `format-tables`  | bool     | `false`                | Format tables |
 | `format-math`    | bool     | `false`                | Format mathematics |
-| `space-operators` | str/bool | `"off"`, `"compact"`, `"cozy"`, `"roomy"` | Format math operator spacing |
+| `space-operators` | str/bool | `false`, `true`, `"compact"`, `"cozy"`, `"roomy"` | Format math operator spacing |
 | `indent-sections` | bool    | `false`                | Indent the contents of sections |
 | `stdin`          | bool     | `false`                | Process stdin as a single file, output to stdout |
 | `lists`          | arr[str] | `[]`, `["myitemize"]`  | Extra list environments to be formatted as `itemize` |

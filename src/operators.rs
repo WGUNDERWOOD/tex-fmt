@@ -434,14 +434,10 @@ enum Kind {
     Open,
     /// A closing delimiter.
     Close,
-    /// A command which introduces a text argument.
-    TextStart,
     /// A vertical bar to resolve after recognizing scripted operators.
     Bar,
     /// A relation separating two independently formatted expressions.
     Condition,
-    /// A text argument ends an operand but also separates conditions.
-    TextEnd,
     /// A prefix operator, such as `\sin` or `\sum`.
     Prefix,
     /// A subscript or superscript marker.
@@ -464,10 +460,7 @@ enum Kind {
 
 impl Kind {
     const fn ends_operand(self) -> bool {
-        matches!(
-            self,
-            Self::Operand | Self::Close | Self::TextEnd | Self::Postfix
-        )
+        matches!(self, Self::Operand | Self::Close | Self::Postfix)
     }
 }
 
@@ -628,44 +621,43 @@ fn simple_operand(tokens: &[Token], text: &str) -> bool {
     }
 }
 
-/// Only leaf expressions can be simple. A nested group makes the
-/// surrounding expression complex on both sides. Scanning the boundaries
-/// directly avoids recursion even for deeply nested input.
+/// Cozy tightens only simple scripts and parenthesized or bracketed
+/// expressions. A nested group makes its parent complex, so only the
+/// innermost opening delimiter can still be a candidate.
 fn mark_simple(tokens: &mut [Token], text: &str) {
-    let mut start = 0;
-    let mut follows_group = false;
-    for end in 0..=tokens.len() {
-        let boundary = tokens.get(end).map_or(Kind::Delim, |t| t.kind);
-        // In a+b &= c+d, the relation belongs to neither side.
-        let aligned = end > 0
-            && tokens[end - 1].kind == Kind::Amp
-            && tokens.get(end).is_some_and(|t| t.infix);
-        if !aligned
-            && matches!(
-                boundary,
-                Kind::Operand
-                    | Kind::Prefix
-                    | Kind::Script
-                    | Kind::Operator
-                    | Kind::Postfix
-            )
-        {
-            continue;
-        }
-        if !follows_group && boundary != Kind::Open {
-            let period = end > start
-                && &text[tokens[end - 1].start..tokens[end - 1].end] == ".";
-            let run = &mut tokens[start..end - usize::from(period)];
-            if let Some(i) = run.iter().position(|t| t.infix) {
-                if simple_operand(&run[..i], text)
-                    && simple_operand(&run[i + 1..], text)
+    let mut start = None;
+    for i in 0..tokens.len() {
+        let token = tokens[i];
+        if token.kind == Kind::Open {
+            let prev = tokens[..i].last();
+            let eligible = match &text[token.start..token.end] {
+                "(" => true,
+                "[" => !prev.is_some_and(|t| {
+                    matches!(&text[t.start..t.end], "\\sqrt" | "\\cfrac")
+                }),
+                "{" => prev.is_some_and(|t| t.kind == Kind::Script),
+                _ => false,
+            };
+            start = eligible.then_some(i + 1);
+        } else if token.kind == Kind::Close {
+            let Some(begin) = start.take() else { continue };
+            // Assess arguments and conditional probabilities independently.
+            for run in tokens[begin..i].split_mut(|t| {
+                t.kind == Kind::Condition || &text[t.start..t.end] == ","
+            }) {
+                let Some(op) = run.iter().position(|t| t.infix) else {
+                    continue;
+                };
+                if simple_operand(&run[..op], text)
+                    && simple_operand(&run[op + 1..], text)
                 {
-                    run[i].space_before = Some(false);
+                    run[op].space_before = Some(false);
                 }
             }
+        } else if matches!(token.kind, Kind::Delim | Kind::Amp | Kind::RowBreak)
+        {
+            start = None;
         }
-        follows_group = boundary == Kind::Close;
-        start = end + 1;
     }
 }
 
@@ -736,7 +728,7 @@ fn mark_bars(tokens: &mut [Token], text: &str) {
         if token.kind != Kind::Bar {
             continue;
         }
-        let prev = i.checked_sub(1).map(|j| tokens[j]);
+        let prev = tokens[..i].last();
         let value = &text[token.start..token.end];
         let begins = token.space_before == Some(true)
             || !prev.is_some_and(|p| p.kind.ends_operand());
@@ -847,12 +839,7 @@ const fn allows_space_before(kind: Kind) -> bool {
 const fn allows_space_after(kind: Kind) -> bool {
     matches!(
         kind,
-        Kind::Operand
-            | Kind::Open
-            | Kind::Prefix
-            | Kind::TextStart
-            | Kind::Operator
-            | Kind::Bar
+        Kind::Operand | Kind::Open | Kind::Prefix | Kind::Operator | Kind::Bar
     )
 }
 
@@ -926,11 +913,7 @@ fn next_kind(
                 state.contexts.pop();
             }
             state.brace_depth = state.brace_depth.saturating_sub(1);
-            if !math && state.in_math() {
-                Kind::TextEnd
-            } else {
-                Kind::Close
-            }
+            Kind::Close
         }
         b'$' => {
             // In $a$$b$ the middle dollars close and reopen inline math.
@@ -1062,7 +1045,6 @@ fn lex_command(
             *pos += 1;
         }
         state.pending = Some(PendingGroup::Text);
-        return Kind::TextStart;
     } else if SPACING_COMMANDS.contains(&name)
         || matches!(name, "notag" | "nonumber")
     {
