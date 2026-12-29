@@ -1,5 +1,6 @@
 //! Formatting tables
 
+use crate::comments::is_escaped;
 use crate::format::{Pattern, State};
 use crate::regexes::{ENV_BEGIN, ENV_END, RE_DOUBLE_SPACES, RE_TABLE_BREAK};
 use crate::LINE_END;
@@ -307,8 +308,8 @@ pub enum LineMask {
     Text(String),
 }
 
-// Apply the masks to the given lines, keeping byte positions, so that table
-// formatting neither detects nor changes the masked text
+// Apply the masks to the given lines and hide comments, keeping byte
+// positions, so that table formatting neither detects nor changes them
 fn mask_lines(text: &str, masks: &[(usize, LineMask)]) -> String {
     let mut masked = text.as_bytes().to_vec();
     let ends = memchr::memchr_iter(b'\n', text.as_bytes())
@@ -334,10 +335,29 @@ fn mask_lines(text: &str, masks: &[(usize, LineMask)]) -> String {
         }
         start = end + 1;
     }
-    String::from_utf8(masked).expect("Masks only replace literals with dots")
+    mask_comments(&mut masked);
+    String::from_utf8(masked).expect("Masks only replace text with dots")
 }
 
-/// Format all the tables in the text, leaving masked text unchanged.
+// Hide the text of each comment, keeping its percent sign. Percent signs in
+// literals should already be masked.
+fn mask_comments(masked: &mut [u8]) {
+    let mut start = 0;
+    while let Some(offset) = memchr::memchr(b'%', &masked[start..]) {
+        let index = start + offset;
+        start = index + 1;
+        if is_escaped(masked, index) {
+            continue;
+        }
+        let end = memchr::memchr(b'\n', &masked[start..])
+            .map_or(masked.len(), |i| start + i);
+        masked[start..end].fill(b'.');
+        start = end;
+    }
+}
+
+/// Format all the tables in the text, leaving masked text and comments
+/// unchanged.
 #[must_use]
 pub fn format_tables(
     text: &str,
@@ -346,8 +366,7 @@ pub fn format_tables(
     masks: &[(usize, LineMask)],
 ) -> String {
     // Mask first, as a table opener in a literal would hide later tables.
-    let masked = (!masks.is_empty()).then(|| mask_lines(text, masks));
-    let mask = masked.as_deref().unwrap_or(text);
+    let mask = &mask_lines(text, masks);
     let table_positions = find_table_positions(mask, tables);
     if table_positions.is_empty() {
         return text.to_string();
