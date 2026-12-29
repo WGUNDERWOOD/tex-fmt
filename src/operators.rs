@@ -59,7 +59,7 @@ fn protected_args(name: &str) -> Option<(u8, ArgumentMode)> {
         }
         "rule" | "href" | "colorbox" | "raisebox" | "qty" | "SI"
         | "qtylist" | "qtyproduct" | "SIlist" | "numrange" | "hyperlink"
-        | "hypertarget" | "rotatebox" => Some((2, Normal)),
+        | "hypertarget" | "rotatebox" | "adjustbox" => Some((2, Normal)),
         "hyperref" => Some((4, Hyperref)),
         "fcolorbox" | "qtyrange" | "SIrange" | "resizebox" => Some((3, Normal)),
         _ => None,
@@ -318,16 +318,16 @@ enum ArgumentMode {
     Hyperref,
     Tikz,
     TikzPath,
-    TikzPicture,
+    Environment(&'static str),
 }
 
 impl ProtectedArgs {
     fn scan(&mut self, text: &str, pos: &mut usize) -> Option<Kind> {
-        use ArgumentMode::{Hyperref, Metadata, Tikz, TikzPath, TikzPicture};
+        use ArgumentMode::{Environment, Hyperref, Metadata, Tikz, TikzPath};
         let bytes = text.as_bytes();
         // Braced arguments and optional arguments end at their closing
-        // delimiter. Bare TikZ paths and pictures have their own terminators.
-        let mut grouped = !matches!(self.mode, TikzPath | TikzPicture);
+        // delimiter. Bare TikZ paths and environments have their own terminators.
+        let mut grouped = !matches!(self.mode, TikzPath | Environment(_));
         if grouped && self.braces == 0 && !self.optional {
             match bytes[*pos] {
                 b'[' => {
@@ -360,8 +360,7 @@ impl ProtectedArgs {
             *pos += 1;
             match byte {
                 b'\\' => {
-                    if self.mode == TikzPicture {
-                        let end = "end{tikzpicture}";
+                    if let Environment(end) = self.mode {
                         if text[*pos..].starts_with(end) {
                             *pos += end.len();
                             self.remaining = 0;
@@ -604,18 +603,14 @@ fn write_block(
     output.push_str(&original[cursor..]);
 }
 
-/// A single symbol or a contiguous decimal, optionally signed.
-fn simple_operand(tokens: &[Token], text: &str) -> bool {
-    let tokens = match tokens {
-        [sign, rest @ ..] if sign.kind == Kind::Operator && !sign.infix => rest,
-        _ => tokens,
-    };
+/// A single symbol or number, optionally signed.
+fn simple_operand(tokens: &[Token]) -> bool {
     match tokens {
         [one] => one.kind == Kind::Operand,
-        [first, .., last] => {
-            let number = &text[first.start..last.end];
-            number.bytes().all(|b| b.is_ascii_digit() || b == b'.')
-                && number.matches('.').count() <= 1
+        [sign, one] => {
+            sign.kind == Kind::Operator
+                && !sign.infix
+                && one.kind == Kind::Operand
         }
         _ => false,
     }
@@ -648,8 +643,7 @@ fn mark_simple(tokens: &mut [Token], text: &str) {
                 let Some(op) = run.iter().position(|t| t.infix) else {
                     continue;
                 };
-                if simple_operand(&run[..op], text)
-                    && simple_operand(&run[op + 1..], text)
+                if simple_operand(&run[..op]) && simple_operand(&run[op + 1..])
                 {
                     run[op].space_before = Some(false);
                 }
@@ -937,6 +931,16 @@ fn next_kind(
         {
             Kind::Operand
         }
+        // An unbraced script takes exactly one TeX token.
+        _ if math
+            && state.prev_kind != Some(Kind::Script)
+            && (byte.is_ascii_digit()
+                || (byte == b'.'
+                    && bytes.get(*pos).is_some_and(u8::is_ascii_digit))) =>
+        {
+            *pos = number_end(bytes, start);
+            Kind::Operand
+        }
         _ if math && is_two_char_operator(bytes, start) => {
             *pos += 1;
             Kind::Operator
@@ -956,13 +960,38 @@ fn next_kind(
     }
 }
 
+/// Consume a decimal and an optional exponent. Only absorb the sign
+/// when an exponent digit follows, so 2e-x remains subtraction.
+fn number_end(bytes: &[u8], start: usize) -> usize {
+    let digits_end = |mut pos: usize| {
+        while bytes.get(pos).is_some_and(u8::is_ascii_digit) {
+            pos += 1;
+        }
+        pos
+    };
+    let mut pos = digits_end(start);
+    if bytes.get(pos) == Some(&b'.') {
+        pos = digits_end(pos + 1);
+    }
+    if matches!(bytes.get(pos), Some(b'e' | b'E')) {
+        let mut exponent = pos + 1;
+        if matches!(bytes.get(exponent), Some(b'+' | b'-')) {
+            exponent += 1;
+        }
+        if bytes.get(exponent).is_some_and(u8::is_ascii_digit) {
+            return digits_end(exponent);
+        }
+    }
+    pos
+}
+
 /// Check for a two-character operator such as `:=` or `<=`.
 fn is_two_char_operator(bytes: &[u8], pos: usize) -> bool {
     let pair = (bytes[pos], bytes.get(pos + 1).copied());
     matches!(
         pair,
         (
-            b'<' | b'>' | b'!' | b'=' | b'+' | b'-' | b'*' | b'/' | b':',
+            b'<' | b'>' | b'=' | b'+' | b'-' | b'*' | b'/' | b':',
             Some(b'=')
         ) | (b'<' | b'>', Some(b'>' | b'<'))
     )
@@ -1010,9 +1039,14 @@ fn lex_command(
             let env = &text[*pos + 1..*pos + offset];
             *pos += offset + 1;
             if name == "begin" {
-                if env == "tikzpicture" {
+                let end = match env {
+                    "tikzpicture" => Some("end{tikzpicture}"),
+                    "adjustbox" => Some("end{adjustbox}"),
+                    _ => None,
+                };
+                if let Some(end) = end {
                     state.protected.remaining = 1;
-                    state.protected.mode = ArgumentMode::TikzPicture;
+                    state.protected.mode = ArgumentMode::Environment(end);
                 } else if MATH_ENVS.contains(&env)
                     || args.math.iter().any(|item| item == env)
                 {
