@@ -8,3 +8,27 @@
   p & q \\
   % \end{tabular}
 \end{tabular}
+
+% comments keep their spacing and do not change the column widths
+\begin{tabular}{cc}
+  a & b \\
+  % old  row &  with & more \\
+  long cell & d \\ % was:  x & y
+  e & f % a very long note & more
+  \\
+  50\% & g \\
+  % \end{tabular}
+  \verb|%| & h % i &  j
+\end{tabular}
+
+% commented tables are not formatted
+% \begin{tabular}{cc}
+%   a & b \\ c & d \\
+%   long cell & e \\
+% \end{tabular}
+
+% \begin{tabular}
+\begin{tabular}{cc}
+  a & b \\
+  long cell & é % é  &  é
+\end{tabular}

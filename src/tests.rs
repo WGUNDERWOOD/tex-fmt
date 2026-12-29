@@ -45,6 +45,7 @@ mod structure {
         math,
         no_indent_envs,
         sections,
+        table_comments,
         tables,
         tabsize,
     ];

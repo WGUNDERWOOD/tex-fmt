@@ -1,6 +1,6 @@
 //! Formatting tables
 
-use crate::comments::find_comment_index;
+use crate::comments::is_escaped;
 use crate::format::{Pattern, State};
 use crate::regexes::{ENV_BEGIN, ENV_END, RE_DOUBLE_SPACES, RE_TABLE_BREAK};
 use crate::LINE_END;
@@ -22,11 +22,6 @@ fn remove_double_spaces(text: &str, masked: &str) -> (String, String) {
     (output, mask)
 }
 
-// Find where the trailing comment starts, or the end of the line
-fn code_len(mask: &str) -> usize {
-    find_comment_index(mask, &Pattern::new(mask)).unwrap_or(mask.len())
-}
-
 // Add line breaks after "\\"
 fn add_line_breaks(text: &str, masked: &str) -> (String, String) {
     let mut new_text = String::new();
@@ -35,15 +30,10 @@ fn add_line_breaks(text: &str, masked: &str) -> (String, String) {
         let indent = mask.len() - mask.trim_start().len();
         let mut start = 0;
         let mut end = mask.len();
-        let code_end = code_len(mask);
         for _ in 0..11 {
             let Some(row_end) = RE_TABLE_BREAK.find(&mask[start..end]) else {
                 break;
             };
-            // Splitting a comment would turn its tail into code
-            if start + row_end.start() >= code_end {
-                break;
-            }
             let split = start + row_end.start() + 2;
             for (input, output) in
                 [(line, &mut new_text), (mask, &mut new_mask)]
@@ -154,9 +144,8 @@ fn nesting_groups(masked: &str, tables: &[String]) -> Vec<usize> {
 /// Find the end of the last table opener on a line, including its arguments
 fn last_opener_end(mask: &str, tables: &[String]) -> Option<usize> {
     let bytes = mask.as_bytes();
-    let code = &bytes[..code_len(mask)];
     let mut last = None;
-    for index in memchr::memchr_iter(b'\\', code) {
+    for index in memchr::memchr_iter(b'\\', bytes) {
         let Some(name) = mask[index + 1..].strip_prefix("begin{") else {
             continue;
         };
@@ -319,8 +308,8 @@ pub enum LineMask {
     Text(String),
 }
 
-// Apply the masks to the given lines, keeping byte positions, so that table
-// formatting neither detects nor changes the masked text
+// Apply the masks to the given lines and hide comments, keeping byte
+// positions, so that table formatting neither detects nor changes them
 fn mask_lines(text: &str, masks: &[(usize, LineMask)]) -> String {
     let mut masked = text.as_bytes().to_vec();
     let ends = memchr::memchr_iter(b'\n', text.as_bytes())
@@ -346,10 +335,29 @@ fn mask_lines(text: &str, masks: &[(usize, LineMask)]) -> String {
         }
         start = end + 1;
     }
-    String::from_utf8(masked).expect("Masks only replace literals with dots")
+    mask_comments(&mut masked);
+    String::from_utf8(masked).expect("Masks only replace text with dots")
 }
 
-/// Format all the tables in the text, leaving masked text unchanged.
+// Hide the text of each comment, keeping its percent sign. Percent signs in
+// literals should already be masked.
+fn mask_comments(masked: &mut [u8]) {
+    let mut start = 0;
+    while let Some(offset) = memchr::memchr(b'%', &masked[start..]) {
+        let index = start + offset;
+        start = index + 1;
+        if is_escaped(masked, index) {
+            continue;
+        }
+        let end = memchr::memchr(b'\n', &masked[start..])
+            .map_or(masked.len(), |i| start + i);
+        masked[start..end].fill(b'.');
+        start = end;
+    }
+}
+
+/// Format all the tables in the text, leaving masked text and comments
+/// unchanged.
 #[must_use]
 pub fn format_tables(
     text: &str,
@@ -358,8 +366,7 @@ pub fn format_tables(
     masks: &[(usize, LineMask)],
 ) -> String {
     // Mask first, as a table opener in a literal would hide later tables.
-    let masked = (!masks.is_empty()).then(|| mask_lines(text, masks));
-    let mask = masked.as_deref().unwrap_or(text);
+    let mask = &mask_lines(text, masks);
     let table_positions = find_table_positions(mask, tables);
     if table_positions.is_empty() {
         return text.to_string();
