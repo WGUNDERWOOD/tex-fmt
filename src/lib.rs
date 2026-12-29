@@ -28,9 +28,7 @@ pub mod write;
 pub mod wasm;
 
 #[cfg(test)]
-pub mod tests;
-#[cfg(test)]
-mod tests_args;
+mod tests;
 
 /// Line ending used internally during formatting.
 ///

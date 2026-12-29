@@ -1,7 +1,7 @@
 //! Utilities for performing text substitutions
 
 use crate::args::Args;
-use crate::comments::Line;
+use crate::comments::{is_escaped, Line};
 use crate::format::{Pattern, State};
 use crate::logging::Log;
 use crate::regexes;
@@ -133,18 +133,28 @@ pub(crate) fn find_line_split(
     }
 
     let masked = line.masked();
-    let [before, after] = if masked.contains('\n') {
-        let captures =
-            regexes::RE_SPLITTING_SHARED_LINE_CAPTURE.captures(masked)?;
-        [captures.get(1)?.range(), captures.get(2)?.range()]
-    } else {
-        let trimmed = masked.trim_start();
-        let start = masked.len() - trimmed.len();
-        let command = regexes::RE_SPLITTING_COMMAND
-            .find_at(masked, start + trimmed.chars().next()?.len_utf8())?;
-        [start..command.start(), command.start()..masked.len()]
-    };
-    (after.start <= line.code_len()).then_some([before, after])
+    let trimmed = masked.trim_start();
+    let mut from =
+        masked.len() - trimmed.len() + trimmed.chars().next()?.len_utf8();
+    loop {
+        let start =
+            regexes::RE_SPLITTING_COMMAND.find_at(masked, from)?.start();
+        if start > line.code_len() {
+            return None;
+        }
+        // A literal can span lines, so find the text before the command on
+        // its own line.
+        let line_start = masked[..start].rfind('\n').map_or(0, |i| i + 1);
+        let before = masked[line_start..start].trim_start();
+        // In `\\item`, the first two backslashes are a line break.
+        if !before.is_empty() && !is_escaped(masked.as_bytes(), start) {
+            let end = masked[start..]
+                .find('\n')
+                .map_or(masked.len(), |i| start + i);
+            return Some([start - before.len()..start, start..end]);
+        }
+        from = start + 1;
+    }
 }
 
 /// Ensure lines are split correctly.

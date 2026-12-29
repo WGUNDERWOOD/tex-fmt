@@ -1,8 +1,8 @@
 //! Utilities for indenting source lines
 
 use crate::args::Args;
-use crate::comments::Line;
-use crate::environment::EnvironmentMatcher;
+use crate::comments::{is_escaped, Line};
+use crate::environment::{count_commands, EnvironmentMatcher};
 use crate::format::{section_command, Pattern, State};
 use crate::logging::Log;
 use crate::regexes::{ENV_BEGIN, ENV_END, ITEM};
@@ -77,8 +77,8 @@ impl Sections {
                 clippy::cast_possible_truncation,
                 clippy::cast_possible_wrap
             )]
-            let change = code.matches(ENV_BEGIN).count() as i16
-                - code.matches(ENV_END).count() as i16;
+            let change = count_commands(code, ENV_BEGIN) as i16
+                - count_commands(code, ENV_END) as i16;
             self.envs = self.envs.saturating_add(change);
             let envs = self.envs;
             for open in &mut self.open {
@@ -138,8 +138,9 @@ fn environment_indent(
     {
         return (0, 0);
     }
-    let begins = pattern.contains_env_begin && line.contains(ENV_BEGIN);
-    let ends = pattern.contains_env_end && line.contains(ENV_END);
+    let begins =
+        pattern.contains_env_begin && count_commands(line, ENV_BEGIN) > 0;
+    let ends = pattern.contains_env_end && count_commands(line, ENV_END) > 0;
     let closing = if ends && !environments.no_indent.ends_on(line) {
         1 + i16::from(environments.lists.ends_on(line))
     } else {
@@ -159,7 +160,7 @@ fn environment_indent(
     } else if ends {
         closing
     } else {
-        i16::from(pattern.contains_item && line.contains(ITEM))
+        i16::from(pattern.contains_item && count_commands(line, ITEM) > 0)
     };
     (change, dedent)
 }
@@ -226,13 +227,8 @@ fn mask_left_right(bytes: &[u8]) -> Cow<'_, [u8]> {
         // Skip longer commands like `\leftarrow`, and escaped backslashes
         // like `\\left`, but not `\\\left`.
         let end = index + 1 + len;
-        let escapes = bytes[..index]
-            .iter()
-            .rev()
-            .take_while(|&&b| b == b'\\')
-            .count();
         if bytes.get(end).is_some_and(u8::is_ascii_alphabetic)
-            || escapes % 2 == 1
+            || is_escaped(bytes, index)
         {
             continue;
         }

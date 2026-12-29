@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-echo "Getting performance metrics"
 DIR="$(mktemp -d -p /dev/shm)"
 trap 'rm -rf "$DIR"' EXIT
 cp -r ../tests/* "$DIR"
-cargo build --release
+cargo build -q --release
 
 echo
 echo -n "Test files: $(find "$DIR"/*/source/* "$DIR"/*/target/* | wc -l) files,"

@@ -1,6 +1,6 @@
 default: \
   generate test doc clippy format \
-  shellcheck binary wasm perf todo
+  shellcheck binary wasm todo perf
 
 all: \
   generate test doc clippy format \
@@ -18,13 +18,13 @@ build:
   @cargo build -r
 
 test:
-  @cargo test --no-fail-fast --lib
+  @cargo test -q --no-fail-fast --lib
 
 doc:
-  @cargo doc
+  @cargo doc -q
 
 generate:
-  @cargo build -r
+  @cargo build -qr
   @target/release/tex-fmt --completion bash > completion/tex-fmt.bash
   @target/release/tex-fmt --completion zsh > completion/_tex-fmt
   @target/release/tex-fmt --completion fish > completion/tex-fmt.fish
@@ -42,7 +42,7 @@ release-ctan:
   @bash extra/release.sh ctan
 
 clippy:
-  @cargo clippy -r --all-targets && cargo shear
+  @cargo clippy -qr --all-targets && cargo shear
 
 format:
   @cargo fmt
@@ -53,10 +53,10 @@ latex:
 
 wasm:
   @mkdir -p web/pkg
-  @cargo build -r -F wasm --lib --target wasm32-unknown-unknown
+  @cargo build -qr -F wasm --lib --target wasm32-unknown-unknown
   @wasm-bindgen --target web --out-dir web/pkg \
       target/wasm32-unknown-unknown/release/tex_fmt.wasm
-  @cd web/pkg && wasm-opt -Oz -o tex_fmt_bg.wasm tex_fmt_bg.wasm
+  @cd web/pkg && wasm-opt -O1 -o tex_fmt_bg.wasm tex_fmt_bg.wasm
 
 perf:
   @cd extra && bash perf.sh

@@ -30,12 +30,7 @@ impl<'a> Line<'a> {
             if pattern.contains_comment {
                 line.comment =
                     text.match_indices('%').find_map(|(index, _)| {
-                        let escapes = text.as_bytes()[..index]
-                            .iter()
-                            .rev()
-                            .take_while(|&&byte| byte == b'\\')
-                            .count();
-                        (escapes % 2 == 0).then_some(index)
+                        (!is_escaped(text.as_bytes(), index)).then_some(index)
                     });
             }
             return line;
@@ -44,6 +39,36 @@ impl<'a> Line<'a> {
             Self::scan(text, text.len(), pattern.contains_comment, None);
         line.mask_literals();
         line
+    }
+
+    /// Read a line of a `.bib` file, where a percent sign inside a field value
+    /// is plain text and does not start a comment.
+    pub(crate) fn new_bib(
+        text: &'a str,
+        pattern: &Pattern,
+        brace_depth: i16,
+        in_quotes: bool,
+    ) -> Self {
+        if !pattern.contains_comment {
+            return Self::new(text, pattern);
+        }
+        let pattern = Pattern {
+            contains_comment: false,
+            ..pattern.clone()
+        };
+        let mut line = Self::new(text, &pattern);
+        line.comment = scan_bib(line.masked(), brace_depth, in_quotes).0;
+        line
+    }
+
+    /// Whether a quoted field value is open after this line of a `.bib` file.
+    pub(crate) fn leaves_quotes_open(
+        &self,
+        brace_depth: i16,
+        in_quotes: bool,
+    ) -> bool {
+        (in_quotes || self.text.contains('"'))
+            && scan_bib(self.masked(), brace_depth, in_quotes).1
     }
 
     fn mask_literals(&mut self) {
@@ -307,6 +332,34 @@ impl Paragraph {
     }
 }
 
+/// Scan a line of a `.bib` file, given the number of open braces and whether
+/// a quoted field value is open at its start. Return where a comment begins
+/// and whether a quoted value is still open at the end of the line.
+///
+/// The braces of an entry are open around its fields, so at least two braces
+/// are open inside a braced value. Quotes inside such a value are plain text.
+fn scan_bib(
+    line: &str,
+    mut brace_depth: i16,
+    mut in_quotes: bool,
+) -> (Option<usize>, bool) {
+    for (index, byte) in line.bytes().enumerate() {
+        match byte {
+            b'{' => brace_depth += 1,
+            b'}' => {
+                brace_depth = (brace_depth - 1).max(0);
+                in_quotes &= brace_depth > 0;
+            }
+            b'"' if brace_depth == 1 => in_quotes = !in_quotes,
+            b'%' if brace_depth <= 1 && !in_quotes => {
+                return (Some(index), in_quotes);
+            }
+            _ => {}
+        }
+    }
+    (None, in_quotes)
+}
+
 pub(crate) fn may_contain_literal(text: &str) -> bool {
     let bytes = text.as_bytes();
     memchr::memchr_iter(b'\\', bytes)
@@ -328,6 +381,17 @@ pub(crate) fn is_literal_command(rest: &[u8]) -> bool {
         Some(b'h') => rest.starts_with(b"href") && percent_on_line(rest),
         _ => false,
     }
+}
+
+/// Check if the character at an index follows an odd number of backslashes,
+/// so belongs to a control symbol such as `\%` or `\\`.
+pub(crate) fn is_escaped(bytes: &[u8], index: usize) -> bool {
+    let escapes = bytes[..index]
+        .iter()
+        .rev()
+        .take_while(|&&byte| byte == b'\\')
+        .count();
+    escapes % 2 == 1
 }
 
 fn percent_on_line(rest: &[u8]) -> bool {

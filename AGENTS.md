@@ -4,7 +4,7 @@
 
 tex-fmt is a LaTeX formatter written in Rust (edition 2021). `src/bin.rs` provides the CLI entry point; `src/lib.rs` exposes the library. Formatting logic lives in focused modules such as `indent.rs`, `wrap.rs`, `table.rs`, and `comments.rs`; argument and configuration handling live in `cli.rs`, `args.rs`, and `config.rs`.
 
-`src/tests.rs` runs fixtures under `tests/`. Each case contains matching `source/` and `target/` files, optionally accompanied by `tex-fmt.toml` or `cli.txt`. `web/` contains the browser interface, `extra/` holds development scripts and graphics, and `man/`, `completion/`, and `ctan/` support distribution and documentation.
+`src/tests.rs` lists the fixtures under `tests/` in groups, each running as its own test; the harness is in `src/tests/fixtures.rs`. Each case contains matching `source/` and `target/` files, optionally accompanied by `tex-fmt.toml` or `cli.txt`. `web/` contains the browser interface, `extra/` holds development scripts and graphics, and `man/`, `completion/`, and `ctan/` support distribution and documentation.
 
 ## Build, Test, and Development Commands
 
@@ -30,7 +30,7 @@ Use rustfmt with the repository's 80-column maximum and default four-space Rust 
 
 ## Testing Guidelines
 
-Use Rust's built-in test framework. Add regression fixtures with descriptive directory names and identical filenames under `source/` and `target/`. The harness checks expected output and idempotence. Supply case-specific configuration when needed. No numeric coverage threshold is configured. CI tests stable Rust on Linux, macOS, and Windows. Do not run clippy or performance tests too frequently. Never try to build the LaTeX documents as this is very slow.
+Use Rust's built-in test framework. Add regression fixtures with descriptive directory names and identical filenames under `source/` and `target/`, and list each directory in a group in `src/tests.rs`. The harness checks expected output and idempotence. Supply case-specific configuration when needed. No numeric coverage threshold is configured. CI tests stable Rust on Linux, macOS, and Windows. Do not run clippy or performance tests too frequently. Never try to build the LaTeX documents as this is very slow.
 
 ## Commit & Pull Request Guidelines
 

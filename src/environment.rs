@@ -1,5 +1,6 @@
 //! Matching configured environments against begin and end commands.
 
+use crate::comments::is_escaped;
 use crate::regexes::{ENV_BEGIN, ENV_END};
 
 pub(crate) struct EnvironmentMatcher<T> {
@@ -42,6 +43,13 @@ impl<T: AsRef<[String]>> EnvironmentMatcher<T> {
     pub(crate) fn ends_on(&self, line: &str) -> bool {
         contains_any(line, self.end.as_ref())
     }
+}
+
+/// Count uses of a command, excluding text after a line break like `\\item`.
+pub(crate) fn count_commands(line: &str, command: &str) -> usize {
+    line.match_indices(command)
+        .filter(|(index, _)| !is_escaped(line.as_bytes(), *index))
+        .count()
 }
 
 /// Check if the line contains any of the markers.

@@ -1,0 +1,28 @@
+\documentclass{article}
+
+\begin{document}
+
+% a line break followed by text is not a command
+First\\item two
+\\item at the start of a line
+First\\begin{center} two
+First\\end{center} two
+First\\section{two} three
+First\\chapter{two} three
+
+% an odd number of backslashes ends with a command
+\begin{itemize}
+\item First\\item two \item Third
+Fourth\\item five
+\item First\\\item Second
+\item First\\\\item two
+\item First\\\\\item Second
+\end{itemize}
+
+% commands after a line break are still split
+First\\ \begin{center} Second\\begin two \end{center}
+First\\\begin{center}
+Second\\\end{center}
+First\\\section{Second}
+
+\end{document}
