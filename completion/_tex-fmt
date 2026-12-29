@@ -21,6 +21,8 @@ _tex-fmt() {
 '--tabsize=[Number of characters to use as tab size \[default\: 2\]]:N:_default' \
 '--config=[Path to config file]:PATH:_files' \
 '--completion=[Generate shell completion script]:SHELL:(bash elvish fish powershell zsh)' \
+'--space-operators=[Format math operator spacing (bare flag selects roomy)]::STYLE:(off compact cozy roomy)' \
+'--spaces-around-operators=[Format math operator spacing (bare flag selects roomy)]::STYLE:(off compact cozy roomy)' \
 '-c[Check formatting, do not modify files]' \
 '--check[Check formatting, do not modify files]' \
 '--diff[Show diff of changes, do not modify files]' \
@@ -45,8 +47,6 @@ _tex-fmt() {
 '--recursive[Recursively search for files to format]' \
 '--format-tables[Format tables]' \
 '--format-math[Format mathematics]' \
-'--space-operators[Space infix operators and commands in math mode]' \
-'--spaces-around-operators[Space infix operators and commands in math mode]' \
 '--indent-sections[Indent the contents of sections]' \
 '-h[Print help]' \
 '--help[Print help]' \

@@ -1,6 +1,6 @@
 # Unreleased
 
-- New `--space-operators` option to add spaces around infix operators in math mode.
+- New `--space-operators` option for compact, cozy, or roomy spacing in math mode.
 
 # v0.6.0
 

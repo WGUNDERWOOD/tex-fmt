@@ -102,7 +102,7 @@ fn format_text(
     let aligned_envs = aligned_envs(args);
     let (mut old_text, mut protected) =
         clean_source(old_text, args, &verbatim_envs);
-    if args.space_operators {
+    if args.space_operators != crate::args::OperatorSpacing::Off {
         old_text = Cow::Owned(space_operators(&old_text, &mut protected, args));
     }
     let mut protected = protected.iter().peekable();

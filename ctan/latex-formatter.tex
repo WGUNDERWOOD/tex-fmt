@@ -99,7 +99,7 @@ tex-fmt --fail-on-change file.tex  # format file.tex and return exit-code 1
 tex-fmt --nowrap file.tex          # do not wrap long lines
 tex-fmt --format-tables file.tex   # format tables (align ampersands)
 tex-fmt --format-math file.tex     # format mathematics (align ampersands)
-tex-fmt --space-operators file.tex # space infix operators and commands
+tex-fmt --space-operators=cozy file.tex # keep simple math compact
 tex-fmt --indent-sections file.tex # indent the contents of sections
 tex-fmt --stdin                    # read from stdin and print to stdout
 tex-fmt --help                     # view help information
@@ -240,8 +240,8 @@ The following arguments can be passed on the command line.
       instead of spaces for indentation \\
       \texttt{--format-tables}      &       &         & Format tables \\
       \texttt{--format-math}        &       &         & Format mathematics \\
-      \texttt{--space-operators}    &       &         & Add spaces
-      around infix operators in math mode \\
+      \texttt{--space-operators}    &       &         & Choose compact,
+      cozy, or roomy math spacing \\
       \texttt{--indent-sections}    &       &         & Indent the
       contents of sections \\
       \texttt{--stdin}              & \texttt{-s}  &         &
@@ -302,8 +302,8 @@ The first example in each row is the default value.
       & Format tables \\
       \texttt{format-math}    & bool     & \texttt{false}
       & Format mathematics \\
-      \texttt{space-operators} & bool    & \texttt{false}
-      & Space infix operators and commands in math mode \\
+      \texttt{space-operators} & str/bool    & \texttt{false}
+      & Choose compact, cozy, or roomy math spacing \\
       \texttt{indent-sections} & bool    & \texttt{false}
       & Indent the contents of sections \\
       \texttt{stdin}          & bool     & \texttt{false}

@@ -1,0 +1,179 @@
+\documentclass{article}
+\usepackage{amsmath}
+
+% Cozy source spacing. Compare styles with --space-operators=roomy --nowrap.
+% Inline cases 01-10 and 21-23. Display cases 11-20 and 24-26. Mixed cases 27-33.
+\begin{document}
+
+% 01. A single relation
+Lorem ipsum dolor sit amet $i=1$ consectetur adipiscing elit.
+
+% 02. A signed decimal counts as one operand
+Sed do eiusmod tempor incididunt \(x=-0.25\) ut labore et dolore magna aliqua.
+
+% 03. A control word needs a separator before a letter
+Ut enim ad minim veniam $\alpha\leq n$ quis nostrud exercitation.
+
+% 04. One operation versus a chain
+Duis aute irure dolor $a+b$ in reprehenderit $a + b + c$ in voluptate.
+
+% 05. The same sum inside an equality
+Velit esse cillum dolore $y = a + b$ eu fugiat nulla pariatur.
+
+% 06. Implicit multiplication and a power
+Excepteur sint occaecat $E = m c^2$ cupidatat non proident.
+
+% 07. A short index inside a longer expression
+Sunt in culpa qui officia $x_{i+1} = x_i + h$ deserunt mollit anim.
+
+% 08. Chained comparisons
+Lorem ipsum dolor sit amet $0 \leq p \leq 1$ consectetur adipiscing elit.
+
+% 09. Unary signs and subtraction
+Sed ut perspiciatis unde $f(-x) = -x^2 - 1$ omnis iste natus error.
+
+% 10. A line near the wrapping threshold
+Ut enim ad minim veniam $i=1$, $j=2$, $k=3$ quis nostrud exercitation ullamco.
+
+% 11. Same expression as 01, now displayed
+Lorem ipsum dolor sit amet
+\begin{equation}
+  i=1
+\end{equation}
+consectetur adipiscing elit.
+
+% 12. A lower limit and a fraction
+Sed do eiusmod tempor incididunt
+\begin{equation}
+  \sum_{i=1}^n i = \frac{n(n+1)}{2}
+\end{equation}
+ut labore et dolore magna aliqua.
+
+% 13. A longer lower limit
+Ut enim ad minim veniam
+\begin{equation}
+  S_n = \sum_{1 \leq i < j \leq n} a_{ij}
+\end{equation}
+quis nostrud exercitation.
+
+% 14. Simple and compound fraction arguments
+Duis aute irure dolor
+\begin{equation}
+  r = \frac{a+b}{c + d - e}
+\end{equation}
+in reprehenderit in voluptate.
+
+% 15. Explicit multiplication of two groups
+Velit esse cillum dolore
+\begin{equation}
+  (a+b) \times (a-b) = a^2 - b^2
+\end{equation}
+eu fugiat nulla pariatur.
+
+% 16. A limit with adjacent control words
+Excepteur sint occaecat
+\begin{equation}
+  \lim_{n\to\infty} \left(1 + \frac{1}{n}\right)^n = e
+\end{equation}
+cupidatat non proident.
+
+% 17. A compound exponent and explicit thin space
+Sunt in culpa qui officia
+\begin{equation}
+  F(t) = \int_0^t e^{a + b x}\,dx
+\end{equation}
+deserunt mollit anim.
+
+% 18. Nested parentheses and a radical
+Lorem ipsum dolor sit amet
+\begin{equation}
+  d = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}
+\end{equation}
+consectetur adipiscing elit.
+
+% 19. Conditions, text and alignment boundaries
+Sed ut perspiciatis unde
+\begin{equation}
+  g(x) =
+  \begin{cases}
+    -x & \text{if } x<0, \\
+    x & \text{if } x\geq0.
+  \end{cases}
+\end{equation}
+omnis iste natus error.
+
+% 20. Alignment, continuation and a protected label
+Ut enim ad minim veniam
+\begin{align}
+  y_i &= \alpha + \beta x_i + \varepsilon_i \label{eq:linear-model} \\
+  y_{i+1} - y_i &= \beta (x_{i+1} - x_i) \notag \\
+  &\quad + (\varepsilon_{i+1} - \varepsilon_i).
+\end{align}
+quis nostrud exercitation.
+
+% 21. More digits, same token count
+Lorem ipsum dolor sit amet $n=1000$ consectetur adipiscing elit.
+
+% 22. A decorated operand tips the balance
+Sed do eiusmod tempor $x_i = 0$ incididunt ut labore et dolore magna aliqua.
+
+% 23. A binary operator between two control words
+Ut enim ad minim veniam $\alpha+\beta$ quis nostrud exercitation.
+
+% 24. A simple shift inside a function argument
+Duis aute irure dolor
+\begin{equation}
+  f(x+h) = f(x) + h
+\end{equation}
+in reprehenderit in voluptate.
+
+% 25. Simple shifts in both a subscript and a superscript
+Excepteur sint occaecat
+\begin{equation}
+  a_{n+1} = 2^{n-1} + 1
+\end{equation}
+cupidatat non proident.
+
+% 26. The same difference alone and as part of a longer numerator
+Sunt in culpa qui officia
+\begin{equation}
+  \frac{x-y}{2} + \frac{x - y + z}{3} = 0
+\end{equation}
+deserunt mollit anim.
+
+% 27. Preserve implicit products and names
+Lorem ipsum $mc^2$, $m c^2$, $GDP_t$ et $x_i y_j$ dolor sit amet.
+
+% 28. Scripted functions and negative summands
+Sed do eiusmod tempor incididunt
+\begin{equation}
+  \max_{i=1} x_i + \sin^2 x = \sum_{j=1}^n -y_j
+\end{equation}
+ut labore et dolore magna aliqua.
+
+% 29. Nested expressions on opposite sides
+Ut enim ad minim veniam $a + b(c+d)$ quis nostrud $(a+b)c + d$ exercitation.
+
+% 30. The first line is part of a longer expression
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, etiam $a + b
++ c + d = e + f + g$.
+
+% 31. Assess the two sides of an aligned relation independently
+Lorem ipsum dolor sit amet
+\begin{align}
+  a+b &= c+d \label{eq:sum} \\
+  x &= y + z + w \notag
+\end{align}
+consectetur adipiscing elit.
+
+% 32. Conditional probability, absolute values, and named operators
+Sed do eiusmod tempor $\Pr(X=1 | Y=0)$ incididunt ut labore et dolore.
+\begin{equation}
+  \operatorname*{arg\,min}_{i} |x_i - y_i| = k
+\end{equation}
+
+% 33. Named delimiters and terminal punctuation
+Ut enim ad minim veniam $\langle a+b,c+d\rangle$ quis nostrud exercitation.
+Duis aute irure dolor $\lVert x+y\rVert$ in reprehenderit $a+b.$
+
+\end{document}

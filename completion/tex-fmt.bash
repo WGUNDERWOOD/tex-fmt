@@ -53,6 +53,14 @@ _tex__fmt() {
                     COMPREPLY=($(compgen -W "bash elvish fish powershell zsh" -- "${cur}"))
                     return 0
                     ;;
+                --space-operators)
+                    COMPREPLY=($(compgen -W "off compact cozy roomy" -- "${cur}"))
+                    return 0
+                    ;;
+                --spaces-around-operators)
+                    COMPREPLY=($(compgen -W "off compact cozy roomy" -- "${cur}"))
+                    return 0
+                    ;;
                 *)
                     COMPREPLY=()
                     ;;

@@ -1,9 +1,10 @@
-//! Add spaces around infix operators in math mode.
+//! Format spacing around infix operators in math mode.
 
-use crate::args::Args;
+use crate::args::{Args, OperatorSpacing};
 use crate::comments::Line;
 use crate::format::Pattern;
 use crate::ignore::ignore_marker;
+use std::borrow::Cow;
 
 /// Standard LaTeX and `amsmath` environments that enter math mode.
 const MATH_ENVS: &[&str] = &[
@@ -41,18 +42,32 @@ const MATH_ENVS: &[&str] = &[
     "subarray",
 ];
 
-/// Commands whose argument contains text, identifiers, or dimensions.
+/// Number of non-math arguments before returning to the enclosing mode.
+/// For example, \textcolor takes a color followed by content in the
+/// current mode, whereas \colorbox puts its content in a text box.
+fn protected_args(name: &str) -> Option<(u8, ArgumentMode)> {
+    use ArgumentMode::{Hyperref, Metadata, Normal, Tikz};
+    match name {
+        "label" | "tag" => Some((1, Metadata)),
+        "tikz" => Some((1, Tikz)),
+        "ref" | "eqref" | "pageref" | "cite" | "url" | "nolinkurl" | "path"
+        | "operatorname" | "hspace" | "vspace" | "includegraphics"
+        | "color" | "textcolor" | "num" | "numlist" | "numproduct" | "unit"
+        | "si" | "ang" | "autoref" | "nameref" | "cref" | "Cref" | "citep"
+        | "citet" | "input" | "include" | "framebox" | "makebox" => {
+            Some((1, Normal))
+        }
+        "rule" | "href" | "colorbox" | "raisebox" | "qty" | "SI"
+        | "qtylist" | "qtyproduct" | "SIlist" | "numrange" | "hyperlink"
+        | "hypertarget" | "rotatebox" => Some((2, Normal)),
+        "hyperref" => Some((4, Hyperref)),
+        "fcolorbox" | "qtyrange" | "SIrange" | "resizebox" => Some((3, Normal)),
+        _ => None,
+    }
+}
+
+/// Text groups may themselves contain explicitly delimited math.
 const TEXT_COMMANDS: &[&str] = &[
-    "label",
-    "ref",
-    "eqref",
-    "pageref",
-    "cite",
-    "tag",
-    "url",
-    "operatorname",
-    "hspace",
-    "vspace",
     "text",
     "textrm",
     "textsf",
@@ -68,7 +83,6 @@ const TEXT_COMMANDS: &[&str] = &[
     "hbox",
     "vbox",
     "fbox",
-    "framebox",
     "intertext",
     "shortintertext",
 ];
@@ -110,9 +124,6 @@ const PREFIX_COMMANDS: &[&str] = &[
     "ln",
     "lg",
     "exp",
-    "lim",
-    "limsup",
-    "liminf",
     "max",
     "min",
     "sup",
@@ -125,6 +136,11 @@ const PREFIX_COMMANDS: &[&str] = &[
     "Pr",
     "arg",
     "deg",
+    "not",
+    "pmod",
+    "lim",
+    "limsup",
+    "liminf",
     "sum",
     "prod",
     "coprod",
@@ -143,8 +159,16 @@ const PREFIX_COMMANDS: &[&str] = &[
     "biguplus",
     "bigsqcup",
     "bigodot",
-    "not",
-    "pmod",
+];
+
+/// Named delimiters and commands that size the following delimiter.
+const OPEN_COMMANDS: &[&str] = &[
+    "langle", "lvert", "lVert", "lbrace", "lceil", "lfloor", "lgroup", "left",
+    "bigl", "Bigl", "biggl", "Biggl",
+];
+const CLOSE_COMMANDS: &[&str] = &[
+    "rangle", "rvert", "rVert", "rbrace", "rceil", "rfloor", "rgroup", "right",
+    "bigr", "Bigr", "biggr", "Biggr",
 ];
 
 /// Binary operator and relation commands.
@@ -201,7 +225,6 @@ const OPERATOR_COMMANDS: &[&str] = &[
     "doteq",
     "asymp",
     "models",
-    "mid",
     "parallel",
     "perp",
     "in",
@@ -257,28 +280,6 @@ const OPERATOR_COMMANDS: &[&str] = &[
     "mod",
 ];
 
-/// Commands with two argument groups that should be followed by a space.
-const TWO_ARGUMENT_COMMANDS: &[&str] = &[
-    "frac", "dfrac", "tfrac", "cfrac", "binom", "dbinom", "tbinom", "overset",
-    "underset", "stackrel",
-];
-
-/// Commands with one argument group that should be followed by a space.
-const ONE_ARGUMENT_COMMANDS: &[&str] = &[
-    "sqrt",
-    "overline",
-    "underline",
-    "hat",
-    "widehat",
-    "bar",
-    "vec",
-    "dot",
-    "ddot",
-    "tilde",
-    "widetilde",
-    "boxed",
-];
-
 /// A delimiter or grouping construct being tracked across lines.
 #[derive(PartialEq, Eq, Debug)]
 enum Context {
@@ -298,9 +299,103 @@ enum Context {
     MathGroup(usize),
 }
 
-impl Context {
-    const fn is_math(&self) -> bool {
-        !matches!(self, Self::TextGroup(_))
+/// Scan opaque arguments without interpreting their contents as TeX math.
+/// Keep state across lines and comments, including between arguments.
+#[derive(Debug, Default)]
+struct ProtectedArgs {
+    remaining: u8,
+    braces: usize,
+    optional: bool,
+    // Some commands need special handling beyond counting braces.
+    mode: ArgumentMode,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum ArgumentMode {
+    #[default]
+    Normal,
+    Metadata,
+    Hyperref,
+    Tikz,
+    TikzPath,
+    TikzPicture,
+}
+
+impl ProtectedArgs {
+    fn scan(&mut self, text: &str, pos: &mut usize) -> Option<Kind> {
+        use ArgumentMode::{Hyperref, Metadata, Tikz, TikzPath, TikzPicture};
+        let bytes = text.as_bytes();
+        // Braced arguments and optional arguments end at their closing
+        // delimiter. Bare TikZ paths and pictures have their own terminators.
+        let mut grouped = !matches!(self.mode, TikzPath | TikzPicture);
+        if grouped && self.braces == 0 && !self.optional {
+            match bytes[*pos] {
+                b'[' => {
+                    self.optional = true;
+                    // hyperref supports both [label]{text} and four groups.
+                    if self.mode == Hyperref {
+                        self.remaining = 1;
+                    }
+                    *pos += 1;
+                }
+                b'{' => {
+                    self.braces = 1;
+                    *pos += 1;
+                }
+                _ if self.mode == Tikz => {
+                    self.mode = TikzPath;
+                    grouped = false;
+                }
+                _ => {
+                    self.remaining = 0;
+                    return None;
+                }
+            }
+        }
+        while *pos < bytes.len() {
+            let byte = bytes[*pos];
+            if byte == b'%' {
+                break;
+            }
+            *pos += 1;
+            match byte {
+                b'\\' => {
+                    if self.mode == TikzPicture {
+                        let end = "end{tikzpicture}";
+                        if text[*pos..].starts_with(end) {
+                            *pos += end.len();
+                            self.remaining = 0;
+                            return Some(Kind::Close);
+                        }
+                    }
+                    if let Some(c) = text[*pos..].chars().next() {
+                        *pos += c.len_utf8();
+                    }
+                }
+                b'{' => self.braces += 1,
+                b'}' if self.braces > 0 => {
+                    self.braces -= 1;
+                    if grouped && self.braces == 0 && !self.optional {
+                        self.remaining -= 1;
+                        return Some(if self.mode == Metadata {
+                            Kind::Separator
+                        } else {
+                            Kind::Close
+                        });
+                    }
+                }
+                b';' if self.mode == TikzPath && self.braces == 0 => {
+                    self.remaining = 0;
+                    return Some(Kind::Close);
+                }
+                b']' if self.optional && self.braces == 0 => {
+                    self.optional = false;
+                    return Some(Kind::Close);
+                }
+                _ => {}
+            }
+        }
+        Some(Kind::Text)
     }
 }
 
@@ -315,24 +410,18 @@ struct MathState {
     prev_kind: Option<Kind>,
     /// A command argument may begin on the following line.
     pending: Option<PendingGroup>,
+    protected: ProtectedArgs,
 }
 
 impl MathState {
     fn in_math(&self) -> bool {
-        self.contexts.last().is_some_and(Context::is_math)
+        !matches!(self.contexts.last(), None | Some(Context::TextGroup(_)))
     }
 
     fn close(&mut self, context: &Context) {
         if self.contexts.last() == Some(context) {
             self.contexts.pop();
         }
-    }
-
-    fn after_operand(&self) -> bool {
-        matches!(
-            self.prev_kind,
-            Some(Kind::Operand | Kind::Close | Kind::Postfix)
-        )
     }
 }
 
@@ -345,6 +434,14 @@ enum Kind {
     Open,
     /// A closing delimiter.
     Close,
+    /// A command which introduces a text argument.
+    TextStart,
+    /// A vertical bar to resolve after recognizing scripted operators.
+    Bar,
+    /// A relation separating two independently formatted expressions.
+    Condition,
+    /// A text argument ends an operand but also separates conditions.
+    TextEnd,
     /// A prefix operator, such as `\sin` or `\sum`.
     Prefix,
     /// A subscript or superscript marker.
@@ -365,19 +462,28 @@ enum Kind {
     Text,
 }
 
-/// A token in a line of LaTeX source.
+impl Kind {
+    const fn ends_operand(self) -> bool {
+        matches!(
+            self,
+            Self::Operand | Self::Close | Self::TextEnd | Self::Postfix
+        )
+    }
+}
+
+/// A token in a block of LaTeX source.
 #[derive(Clone, Copy, Debug)]
 struct Token {
-    /// Start byte offset in the line.
+    /// Start byte offset in the block.
     start: usize,
-    /// End byte offset in the line.
+    /// End byte offset in the block.
     end: usize,
     /// Token kind.
     kind: Kind,
     /// Whether the token is an infix operator.
     infix: bool,
-    /// Replace the preceding whitespace with one space.
-    space_before: bool,
+    /// Desired gap before this token, or None to preserve it.
+    space_before: Option<bool>,
 }
 
 /// A group waiting for an opening brace.
@@ -389,7 +495,7 @@ enum PendingGroup {
     Math,
 }
 
-/// Add spaces around infix operators in math mode.
+/// Format spacing around infix operators in math mode.
 ///
 /// Protected regions from [`crate::format`] are copied unchanged, and their
 /// offsets are updated for the rewritten text.
@@ -425,104 +531,284 @@ fn space_lines(
     args: &Args,
     output: &mut String,
 ) {
+    // Retain tokens until the enclosing math ends. Offsets refer to the
+    // original block, even across line breaks and masked literals.
+    let mut tokens = Vec::new();
+    let mut scan = String::new();
+    let mut offset = 0;
     for line in text.split_inclusive('\n') {
         let content = line.strip_suffix('\n').unwrap_or(line);
         let source = Line::new(content, &Pattern::new(content));
-        let scan = source.masked();
-        let mut tokens = tokenize_line(scan, state, args);
-        if scan.trim_end().ends_with("% tex-fmt: skip")
-            || ignore_marker(scan).is_some()
-        {
-            output.push_str(line);
+        // The literal mask can hide \href and its URL when the line
+        // contains a percent sign. Keep the command and a dummy first
+        // argument visible so its link text is protected too.
+        let mut mask = Cow::Borrowed(source.masked());
+        for span in &source.literals {
+            if content[span.clone()].starts_with("\\href") {
+                let masked = mask.to_mut();
+                masked.replace_range(span.start..span.start + 6, "\\href{");
+                masked.replace_range(span.end - 1..span.end, "}");
+            }
+        }
+        let line_tokens = tokenize_line(&mask, state, args);
+        let skip = mask.trim_end().ends_with("% tex-fmt: skip")
+            || ignore_marker(&mask).is_some();
+        if !skip {
+            for mut token in line_tokens {
+                token.start += scan.len();
+                token.end += scan.len();
+                tokens.push(token);
+            }
+            scan.push_str(&mask);
+            if line.ends_with('\n') {
+                scan.push('\n');
+            }
+        }
+        if skip || state.contexts.is_empty() {
+            let end = offset + scan.len();
+            write_block(&text[offset..end], &scan, &mut tokens, args, output);
+            tokens.clear();
+            scan.clear();
+            offset = end;
+            if skip {
+                output.push_str(line);
+                offset += line.len();
+            }
+        }
+    }
+    write_block(&text[offset..], &scan, &mut tokens, args, output);
+}
+
+fn write_block(
+    original: &str,
+    scan: &str,
+    tokens: &mut [Token],
+    args: &Args,
+    output: &mut String,
+) {
+    mark_spaces(tokens, scan, args.space_operators);
+    let mut cursor = 0;
+    for pair in tokens.windows(2) {
+        let (left, right) = (pair[0], pair[1]);
+        let Some(space) = right.space_before else {
+            continue;
+        };
+        // Never replace a line break or trailing comment with a space.
+        if scan[left.end..right.start].contains('\n') {
             continue;
         }
-        mark_spaces(&mut tokens, scan);
-        // Masked literals can contain multibyte characters. Only slice the
-        // original source at edited gaps, never inside a literal.
-        let mut cursor = 0;
-        for pair in tokens.windows(2) {
-            if pair[1].space_before {
-                output.push_str(&line[cursor..pair[0].end]);
-                output.push(' ');
-                cursor = pair[1].start;
-            }
+        output.push_str(&original[cursor..left.end]);
+        let word = &scan[left.start..left.end];
+        if space
+            || (word.starts_with('\\')
+                && word.as_bytes().last().is_some_and(u8::is_ascii_alphabetic)
+                && scan.as_bytes()[right.start].is_ascii_alphabetic())
+        {
+            output.push(' ');
         }
-        output.push_str(&line[cursor..]);
+        cursor = right.start;
+    }
+    output.push_str(&original[cursor..]);
+}
+
+/// A single symbol or a contiguous decimal, optionally signed.
+fn simple_operand(tokens: &[Token], text: &str) -> bool {
+    let tokens = match tokens {
+        [sign, rest @ ..] if sign.kind == Kind::Operator && !sign.infix => rest,
+        _ => tokens,
+    };
+    match tokens {
+        [one] => one.kind == Kind::Operand,
+        [first, .., last] => {
+            let number = &text[first.start..last.end];
+            number.bytes().all(|b| b.is_ascii_digit() || b == b'.')
+                && number.matches('.').count() <= 1
+        }
+        _ => false,
     }
 }
 
-fn mark_spaces(tokens: &mut [Token], text: &str) {
-    for index in 0..tokens.len() {
-        let token = tokens[index];
-        if token.infix {
-            if index > 0 {
-                let previous = tokens[index - 1];
-                if previous.kind == Kind::Amp
-                    && index >= 2
-                    && tokens[index - 2].end == previous.start
+/// Only leaf expressions can be simple. A nested group makes the
+/// surrounding expression complex on both sides. Scanning the boundaries
+/// directly avoids recursion even for deeply nested input.
+fn mark_simple(tokens: &mut [Token], text: &str) {
+    let mut start = 0;
+    let mut follows_group = false;
+    for end in 0..=tokens.len() {
+        let boundary = tokens.get(end).map_or(Kind::Delim, |t| t.kind);
+        // In a+b &= c+d, the relation belongs to neither side.
+        let aligned = end > 0
+            && tokens[end - 1].kind == Kind::Amp
+            && tokens.get(end).is_some_and(|t| t.infix);
+        if !aligned
+            && matches!(
+                boundary,
+                Kind::Operand
+                    | Kind::Prefix
+                    | Kind::Script
+                    | Kind::Operator
+                    | Kind::Postfix
+            )
+        {
+            continue;
+        }
+        if !follows_group && boundary != Kind::Open {
+            let period = end > start
+                && &text[tokens[end - 1].start..tokens[end - 1].end] == ".";
+            let run = &mut tokens[start..end - usize::from(period)];
+            if let Some(i) = run.iter().position(|t| t.infix) {
+                if simple_operand(&run[..i], text)
+                    && simple_operand(&run[i + 1..], text)
                 {
-                    tokens[index - 1].space_before = true;
-                } else if allows_space_before(previous.kind) {
-                    tokens[index].space_before = true;
+                    run[i].space_before = Some(false);
                 }
             }
-            if let Some(next) = tokens.get_mut(index + 1) {
-                next.space_before = allows_space_after(next.kind);
+        }
+        follows_group = boundary == Kind::Close;
+        start = end + 1;
+    }
+}
+
+/// The first token after a scripted function or limit starts its argument.
+/// In particular, the minus in `\sum_i -x_i` is unary.
+fn mark_prefixes(tokens: &mut [Token], text: &str) {
+    for index in 0..tokens.len() {
+        let token = tokens[index];
+        let mut start = index + 1;
+        if token.kind == Kind::Operand
+            && matches!(
+                &text[token.start..token.end],
+                "\\operatorname" | "\\operatorname*"
+            )
+        {
+            // The protected name is one token, plus any continued lines.
+            while tokens.get(start).is_some_and(|t| t.kind == Kind::Text) {
+                start += 1;
             }
-        } else if matches!(token.kind, Kind::Operand | Kind::Prefix) {
-            let Some(name) = text[token.start..token.end].strip_prefix('\\')
-            else {
+            if !tokens.get(start).is_some_and(|t| t.kind == Kind::Close) {
                 continue;
-            };
-            let end = command_end(tokens, index, text, name);
-            if end > index + 1
-                && end < tokens.len()
-                && tokens[end - 1].end == tokens[end].start
-                && allows_space_after(tokens[end].kind)
-                && !text[tokens[end].start..].starts_with('.')
-            {
-                tokens[end].space_before = true;
+            }
+            start += 1;
+        } else if token.kind != Kind::Prefix {
+            continue;
+        }
+        if tokens.get(start).is_some_and(|t| {
+            matches!(
+                &text[t.start..t.end],
+                "\\limits" | "\\nolimits" | "\\displaylimits"
+            )
+        }) {
+            start += 1;
+        }
+        let mut end = start;
+        while tokens.get(end).is_some_and(|t| t.kind == Kind::Script) {
+            end = skip_argument(tokens, end + 1, text);
+        }
+        if end == start {
+            continue;
+        }
+        let Some(next) = tokens.get_mut(end) else {
+            continue;
+        };
+        let value = &text[next.start..next.end];
+        if is_sign(value) {
+            next.infix = false;
+        }
+        if allows_space_after(next.kind) && !next.infix && value != "." {
+            next.space_before = Some(true);
+        }
+    }
+}
+
+fn is_sign(value: &str) -> bool {
+    matches!(value, "+" | "-" | "\\pm" | "\\mp")
+}
+
+/// A bar at the start of an operand opens an absolute value or norm.
+/// Between operands, with no matching opener, it separates conditions.
+fn mark_bars(tokens: &mut [Token], text: &str) {
+    let mut open = Vec::new();
+    for i in 0..tokens.len() {
+        let token = tokens[i];
+        if matches!(token.kind, Kind::Delim | Kind::Amp | Kind::RowBreak) {
+            open.clear();
+        }
+        if token.kind != Kind::Bar {
+            continue;
+        }
+        let prev = i.checked_sub(1).map(|j| tokens[j]);
+        let value = &text[token.start..token.end];
+        let begins = token.space_before == Some(true)
+            || !prev.is_some_and(|p| p.kind.ends_operand());
+        let kind = if begins {
+            open.push(value);
+            Kind::Open
+        } else if open.last() == Some(&value) {
+            open.pop();
+            Kind::Close
+        } else if value == "|"
+            && tokens
+                .get(i + 1)
+                .is_some_and(|t| allows_space_after(t.kind) && !t.infix)
+            && prev.is_none_or(|p| &text[p.start..p.end] != "\\right")
+        {
+            Kind::Condition
+        } else {
+            Kind::Close
+        };
+        tokens[i].kind = kind;
+        tokens[i].infix = kind == Kind::Condition;
+        if let Some(next) = tokens.get_mut(i + 1) {
+            if is_sign(&text[next.start..next.end]) {
+                next.infix = kind == Kind::Close;
             }
         }
     }
 }
 
-/// Find the index after a command and its scripts or arguments.
-fn command_end(
-    tokens: &[Token],
-    start: usize,
-    text: &str,
-    name: &str,
-) -> usize {
-    if tokens[start].kind == Kind::Prefix {
-        return skip_scripts(tokens, start + 1, text);
+fn mark_spaces(tokens: &mut [Token], text: &str, style: OperatorSpacing) {
+    mark_prefixes(tokens, text);
+    mark_bars(tokens, text);
+    let spaced = style != OperatorSpacing::Compact;
+    if style == OperatorSpacing::Cozy {
+        mark_simple(tokens, text);
     }
-    let count = if TWO_ARGUMENT_COMMANDS.contains(&name) {
-        2
-    } else if ONE_ARGUMENT_COMMANDS.contains(&name) {
-        1
-    } else {
-        return start + 1;
-    };
-    let mut index = start + 1;
-    if matches!(name, "sqrt" | "cfrac")
-        && tokens
-            .get(index)
-            .is_some_and(|t| &text[t.start..t.end] == "[")
-    {
-        index = skip_argument(tokens, index, text);
+    for index in 0..tokens.len() {
+        let token = tokens[index];
+        let space = if token.infix {
+            let space = token.space_before.unwrap_or(spaced);
+            if index > 0 {
+                let previous = tokens[index - 1];
+                if previous.kind == Kind::Amp {
+                    tokens[index].space_before = Some(false);
+                    if index >= 2 && allows_space_before(tokens[index - 2].kind)
+                    {
+                        tokens[index - 1].space_before = Some(spaced);
+                    }
+                } else if allows_space_before(previous.kind) {
+                    tokens[index].space_before = Some(space);
+                }
+            }
+            space
+        } else if token.kind == Kind::Operator
+            && index > 0
+            && !matches!(
+                tokens[index - 1].kind,
+                Kind::Separator | Kind::Amp | Kind::RowBreak
+            )
+        {
+            // Unary signs stay attached to the operand.
+            false
+        } else {
+            continue;
+        };
+        if let Some(next) = tokens
+            .get_mut(index + 1)
+            .filter(|t| allows_space_after(t.kind))
+        {
+            next.space_before = Some(space);
+        }
     }
-    for _ in 0..count {
-        index = skip_argument(tokens, index, text);
-    }
-    skip_scripts(tokens, index, text)
-}
-
-fn skip_scripts(tokens: &[Token], mut index: usize, text: &str) -> usize {
-    while tokens.get(index).is_some_and(|t| t.kind == Kind::Script) {
-        index = skip_argument(tokens, index + 1, text);
-    }
-    index
 }
 
 /// A TeX argument is one token or a braced group. Only match the relevant
@@ -554,17 +840,19 @@ fn skip_argument(tokens: &[Token], start: usize, text: &str) -> usize {
 
 /// Whether whitespace may be inserted before this token kind.
 const fn allows_space_before(kind: Kind) -> bool {
-    matches!(
-        kind,
-        Kind::Operand | Kind::Close | Kind::Postfix | Kind::Operator
-    )
+    kind.ends_operand() || matches!(kind, Kind::Operator)
 }
 
 /// Whether whitespace may be inserted after this token kind.
 const fn allows_space_after(kind: Kind) -> bool {
     matches!(
         kind,
-        Kind::Operand | Kind::Open | Kind::Prefix | Kind::Operator
+        Kind::Operand
+            | Kind::Open
+            | Kind::Prefix
+            | Kind::TextStart
+            | Kind::Operator
+            | Kind::Bar
     )
 }
 
@@ -576,93 +864,113 @@ fn tokenize_line(text: &str, state: &mut MathState, args: &Args) -> Vec<Token> {
     while pos < bytes.len() {
         let start = pos;
         let byte = bytes[pos];
-        pos += 1;
         if matches!(byte, b' ' | b'\t') {
+            pos += 1;
             continue;
         }
         if byte == b'%' {
             break;
         }
-        let pending = state.pending.take();
-        let math = state.in_math();
-        let kind = match byte {
-            b'\\' => lex_command(text, &mut pos, state, args),
-            b'{' => {
-                state.brace_depth += 1;
-                if let Some(group) = pending {
-                    state.contexts.push(match group {
-                        PendingGroup::Text => {
-                            Context::TextGroup(state.brace_depth)
-                        }
-                        PendingGroup::Math => {
-                            Context::MathGroup(state.brace_depth)
-                        }
-                    });
-                }
-                Kind::Open
-            }
-            b'}' => {
-                if matches!(state.contexts.last(),
-                    Some(Context::TextGroup(depth) | Context::MathGroup(depth))
-                    if *depth == state.brace_depth)
-                {
-                    state.contexts.pop();
-                }
-                state.brace_depth = state.brace_depth.saturating_sub(1);
-                Kind::Close
-            }
-            b'$' => {
-                // In $a$$b$ the middle dollars close and reopen inline math.
-                if state.contexts.last() == Some(&Context::Dollar) {
-                    state.contexts.pop();
-                } else if bytes.get(pos) == Some(&b'$') {
-                    pos += 1;
-                    if state.contexts.last() == Some(&Context::DisplayDollar) {
-                        state.contexts.pop();
-                    } else {
-                        state.contexts.push(Context::DisplayDollar);
-                    }
-                } else {
-                    state.contexts.push(Context::Dollar);
-                }
-                Kind::Delim
-            }
-            _ if math
-                && state.prev_kind == Some(Kind::Script)
-                && is_operator_byte(byte) =>
-            {
-                Kind::Operand
-            }
-            _ if math && is_two_char_operator(bytes, start) => {
-                pos += 1;
-                Kind::Operator
-            }
-            _ if math && is_operator_byte(byte) => Kind::Operator,
-            b'(' | b'[' => Kind::Open,
-            b')' | b']' => Kind::Close,
-            b'&' => Kind::Amp,
-            b',' | b';' | b':' => Kind::Separator,
-            b'_' | b'^' => Kind::Script,
-            b'!' | b'\'' => Kind::Postfix,
-            b'|' if math && state.after_operand() => Kind::Close,
-            b'|' if math => Kind::Open,
-            _ => {
-                pos = start + text[start..].chars().next().unwrap().len_utf8();
-                Kind::Operand
-            }
-        };
-        let sign = matches!(&text[start..pos], "+" | "-" | "\\pm" | "\\mp");
-        let infix = kind == Kind::Operator && (!sign || state.after_operand());
+        let kind = next_kind(text, &mut pos, state, args);
+        let sign = is_sign(&text[start..pos]);
+        let infix = kind == Kind::Condition
+            || (kind == Kind::Operator
+                && (!sign || state.prev_kind.is_some_and(Kind::ends_operand)));
         tokens.push(Token {
             start,
             end: pos,
             kind,
             infix,
-            space_before: false,
+            space_before: None,
         });
         state.prev_kind = Some(kind);
     }
     tokens
+}
+
+/// Read a token, treating protected arguments as indivisible groups.
+fn next_kind(
+    text: &str,
+    pos: &mut usize,
+    state: &mut MathState,
+    args: &Args,
+) -> Kind {
+    if state.protected.remaining > 0 {
+        if let Some(kind) = state.protected.scan(text, pos) {
+            return kind;
+        }
+    }
+    let start = *pos;
+    let bytes = text.as_bytes();
+    let byte = bytes[start];
+    *pos += 1;
+    let pending = state.pending.take();
+    let math = state.in_math();
+    match byte {
+        b'\\' => lex_command(text, pos, state, args),
+        b'{' => {
+            state.brace_depth += 1;
+            if let Some(group) = pending {
+                state.contexts.push(match group {
+                    PendingGroup::Text => Context::TextGroup(state.brace_depth),
+                    PendingGroup::Math => Context::MathGroup(state.brace_depth),
+                });
+            }
+            Kind::Open
+        }
+        b'}' => {
+            if matches!(state.contexts.last(),
+                    Some(Context::TextGroup(depth) | Context::MathGroup(depth))
+                    if *depth == state.brace_depth)
+            {
+                state.contexts.pop();
+            }
+            state.brace_depth = state.brace_depth.saturating_sub(1);
+            if !math && state.in_math() {
+                Kind::TextEnd
+            } else {
+                Kind::Close
+            }
+        }
+        b'$' => {
+            // In $a$$b$ the middle dollars close and reopen inline math.
+            if state.contexts.last() == Some(&Context::Dollar) {
+                state.contexts.pop();
+            } else if bytes.get(*pos) == Some(&b'$') {
+                *pos += 1;
+                if state.contexts.last() == Some(&Context::DisplayDollar) {
+                    state.contexts.pop();
+                } else {
+                    state.contexts.push(Context::DisplayDollar);
+                }
+            } else {
+                state.contexts.push(Context::Dollar);
+            }
+            Kind::Delim
+        }
+        _ if math
+            && state.prev_kind == Some(Kind::Script)
+            && is_operator_byte(byte) =>
+        {
+            Kind::Operand
+        }
+        _ if math && is_two_char_operator(bytes, start) => {
+            *pos += 1;
+            Kind::Operator
+        }
+        _ if math && is_operator_byte(byte) => Kind::Operator,
+        b'(' | b'[' => Kind::Open,
+        b')' | b']' => Kind::Close,
+        b'&' => Kind::Amp,
+        b',' | b';' | b':' => Kind::Separator,
+        b'_' | b'^' => Kind::Script,
+        b'!' | b'\'' => Kind::Postfix,
+        b'|' if math => Kind::Bar,
+        _ => {
+            *pos = start + text[start..].chars().next().unwrap().len_utf8();
+            Kind::Operand
+        }
+    }
 }
 
 /// Check for a two-character operator such as `:=` or `<=`.
@@ -706,6 +1014,7 @@ fn lex_command(
             '[' => state.contexts.push(Context::Bracket),
             ']' => state.close(&Context::Bracket),
             '\\' => return Kind::RowBreak,
+            '|' if state.in_math() => return Kind::Bar,
             '{' => return Kind::Open,
             '}' => return Kind::Close,
             ',' | ':' | ';' | '!' | ' ' => return Kind::Separator,
@@ -718,7 +1027,10 @@ fn lex_command(
             let env = &text[*pos + 1..*pos + offset];
             *pos += offset + 1;
             if name == "begin" {
-                if MATH_ENVS.contains(&env)
+                if env == "tikzpicture" {
+                    state.protected.remaining = 1;
+                    state.protected.mode = ArgumentMode::TikzPicture;
+                } else if MATH_ENVS.contains(&env)
                     || args.math.iter().any(|item| item == env)
                 {
                     state.contexts.push(Context::Env(env.to_owned()));
@@ -734,22 +1046,36 @@ fn lex_command(
     }
     if name == "ensuremath" {
         state.pending = Some(PendingGroup::Math);
-    } else if !state.in_math() {
+    } else if !state.in_math() && name != "tikz" {
         return Kind::Text;
+    } else if let Some((count, mode)) = protected_args(name) {
+        if bytes.get(*pos) == Some(&b'*') {
+            *pos += 1;
+        }
+        state.protected.remaining = count;
+        state.protected.mode = mode;
+        if mode == ArgumentMode::Metadata {
+            return Kind::Separator;
+        }
     } else if TEXT_COMMANDS.contains(&name) {
         if bytes.get(*pos) == Some(&b'*') {
             *pos += 1;
         }
         state.pending = Some(PendingGroup::Text);
-    } else if SPACING_COMMANDS.contains(&name) {
+        return Kind::TextStart;
+    } else if SPACING_COMMANDS.contains(&name)
+        || matches!(name, "notag" | "nonumber")
+    {
         return Kind::Separator;
     } else if PREFIX_COMMANDS.contains(&name) {
         return Kind::Prefix;
+    } else if name == "mid" {
+        return Kind::Condition;
     } else if OPERATOR_COMMANDS.contains(&name) {
         return Kind::Operator;
-    } else if name == "left" {
+    } else if OPEN_COMMANDS.contains(&name) {
         return Kind::Open;
-    } else if name == "right" {
+    } else if CLOSE_COMMANDS.contains(&name) {
         return Kind::Close;
     }
     Kind::Operand
