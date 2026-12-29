@@ -110,7 +110,7 @@ fn parsing() {
 }
 
 #[test]
-fn generated_output() {
+fn display() {
     // The --args output lists options
     colored::control::set_override(false);
     let output = merged(&["-p", "a.tex"], "").to_string();
@@ -121,8 +121,10 @@ fn generated_output() {
     assert!(output.contains("recursive:               false"));
     assert!(output.contains("files:                   a.tex"));
     assert!(!output.contains("arguments"));
+}
 
-    // Completions and man page are up to date
+#[test]
+fn completions_up_to_date() {
     let shells = [
         (Shell::Bash, "completion/tex-fmt.bash"),
         (Shell::Zsh, "completion/_tex-fmt"),
@@ -139,6 +141,10 @@ fn generated_output() {
             "{path} is out of date; run just generate"
         );
     }
+}
+
+#[test]
+fn man_page_up_to_date() {
     let mut actual = Vec::new();
     Man::new(get_cli_command()).render(&mut actual).unwrap();
     let expected = fs::read("man/tex-fmt.1").unwrap();
