@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-echo "Testing binary"
 
 # tempdir for unmodified test files
 DIR_ORIG="$(mktemp -d)"
@@ -10,7 +9,7 @@ DIR_TEST="$(mktemp -d)"
 cp -r ../tests/* "$DIR_TEST"
 
 # build binary
-cargo build --release
+cargo build -q --release
 BIN=$(realpath "../target/release/tex-fmt")
 
 # run tex-fmt in DIR_TEST
