@@ -1,4 +1,5 @@
 \documentclass{article}
+\usepackage{enumitem}
 
 \begin{document}
 
@@ -58,7 +59,10 @@ appropriately, but also has numbered items
 1) number one and 2) number two.
 ).
 
-% Unmatched closing braces are ignored with a warning
+% Unmatched closing braces are ignored with a warning.
+% LaTeX skips these, as they would be errors.
+
+\iffalse
 
 \begin{itemize}
 \item An extra closing brace}
@@ -70,6 +74,8 @@ appropriately, but also has numbered items
 Text (with a stray } brace
 inside
 parentheses).
+
+\fi
 
 % Unmatched opening delimiters must be skipped
 

@@ -53,8 +53,8 @@ format:
   @ruff format -q --no-cache --line-length 80 extra/*.py
   @shfmt -w -i 4 -ci -bn -sr extra/*.sh
 
-latex:
-  @cd extra && bash latex.sh
+latex *args:
+  @python extra/latex.py {{args}}
 
 arxiv *args:
   @python extra/arxiv.py {{args}}
@@ -122,7 +122,7 @@ clean:
   @rm -rfv ctan/latex-formatter/
   @rm -fv ctan/latex-formatter.pdf
   @rm -fv ctan/latex-formatter.tar.gz
-  @rm -rf tmp/build tmp/release tmp/arxiv.csv tmp/arxiv.lock
+  @rm -rf tmp/build tmp/release tmp/arxiv.csv tmp/arxiv.lock tmp/latex.csv
 
 clean-all: clean
   @rm -rf tmp/

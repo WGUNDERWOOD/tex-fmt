@@ -30,7 +30,7 @@ Use rustfmt with the repository's 80-column maximum and default four-space Rust 
 
 ## Testing Guidelines
 
-Use Rust's built-in test framework. Add regression fixtures with descriptive directory names and identical filenames under `source/` and `target/`, and list each directory in a group in `src/tests.rs`. The harness checks expected output and idempotence. Supply case-specific configuration when needed. No numeric coverage threshold is configured. CI tests stable Rust on Linux, macOS, and Windows. Do not run clippy or performance tests too frequently. Never try to build the LaTeX documents as this is very slow.
+Use Rust's built-in test framework. Every `.tex` file in a fixture should be a complete document which compiles with LuaLaTeX; `just latex` checks that the source and target give the same PDF. Add regression fixtures with descriptive directory names and identical filenames under `source/` and `target/`, and list each directory in a group in `src/tests.rs`. The harness checks expected output and idempotence. Supply case-specific configuration when needed. No numeric coverage threshold is configured. CI tests stable Rust on Linux, macOS, and Windows. Do not run clippy or performance tests too frequently. Never try to build the LaTeX documents as this is very slow.
 
 ## Commit & Pull Request Guidelines
 

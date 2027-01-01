@@ -22,3 +22,4 @@ profile.txt
 *.dvi
 /tmp/
 !/extra/arxiv.csv
+__pycache__/

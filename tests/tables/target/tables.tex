@@ -1,3 +1,8 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+
 \begin{document}
 
 A table after a table opener in a literal
@@ -20,7 +25,7 @@ A table after a table opener in a verbatim environment
 
 Some text before the table
 
-\begin{tabular}
+\begin{tabular}{cccccc}
   1    & 2    & 3    & 1    & 2    & 3 \\
   4    & 5    & 6    & 4    & 5    & 6 \\
   1111 & 2222 & 3333 & 1111 & 2222 & 3333 \\
@@ -39,7 +44,7 @@ Some text before the table
 
 Some text between the tables
 
-\begin{tabular}
+\begin{tabular}{c}
   1
 \end{tabular}
 

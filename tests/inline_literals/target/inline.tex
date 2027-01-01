@@ -1,3 +1,8 @@
+\documentclass{article}
+\usepackage{fvextra}
+\usepackage{listings}
+\usepackage[draft]{minted2}
+
 \begin{document}
 \begin{quote}
   \verb|({a % b| words words words
@@ -16,8 +21,11 @@
      middle	 text
    last ]| % actual comment
   body still in quote
+  \iffalse % LaTeX skips this, as it is
+  % not valid
    \verb|unfinished % line
   text after unfinished verb
+  \fi
 \end{quote}
 outside
 \begin{quote}
