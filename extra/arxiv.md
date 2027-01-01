@@ -8,64 +8,34 @@ source code does not change the compiled PDF file.
 These results are for tex-fmt v0.6.0,
 with flags `--format-tables` and `--format-math`.
 
-Of 500 papers, 348 could be tested;
+Of 500 papers, 318 could be tested;
 the others had no usable LaTeX source,
 were too large, or did not compile before formatting.
 Full results are available in [arxiv.csv](arxiv.csv).
 
 | Result | Papers | Share |
 | --- | ---: | ---: |
-| PDF identical | 265 | 76% |
+| PDF identical | 265 | 83% |
 | PDF looks the same | 1 | 0% |
-| tex-fmt reported an error | 41 | 12% |
+| tex-fmt reported an error | 11 | 3% |
 | Formatted paper did not compile | 9 | 3% |
-| PDF differs | 32 | 9% |
+| PDF differs | 32 | 10% |
 
 ## Papers with problems
 
 ### tex-fmt reported an error
 
-[0710.5353v1](https://arxiv.org/abs/0710.5353v1),
-[0711.2238v1](https://arxiv.org/abs/0711.2238v1),
-[0712.0221v1](https://arxiv.org/abs/0712.0221v1),
-[0801.3130v1](https://arxiv.org/abs/0801.3130v1),
 [0802.0357v1](https://arxiv.org/abs/0802.0357v1),
-[0802.1847v1](https://arxiv.org/abs/0802.1847v1),
 [0802.3544v11](https://arxiv.org/abs/0802.3544v11),
 [0807.0678v1](https://arxiv.org/abs/0807.0678v1),
-[0810.4193v3](https://arxiv.org/abs/0810.4193v3),
-[0812.0604v1](https://arxiv.org/abs/0812.0604v1),
-[0812.3204v1](https://arxiv.org/abs/0812.3204v1),
 [0812.4460v1](https://arxiv.org/abs/0812.4460v1),
-[0907.5277v1](https://arxiv.org/abs/0907.5277v1),
-[0910.1914v2](https://arxiv.org/abs/0910.1914v2),
 [1003.1709v2](https://arxiv.org/abs/1003.1709v2),
-[1003.4008v3](https://arxiv.org/abs/1003.4008v3),
-[1007.0458v1](https://arxiv.org/abs/1007.0458v1),
-[1010.2294v1](https://arxiv.org/abs/1010.2294v1),
 [1101.3862v1](https://arxiv.org/abs/1101.3862v1),
-[1104.5096v1](https://arxiv.org/abs/1104.5096v1),
-[1107.0375v1](https://arxiv.org/abs/1107.0375v1),
-[1207.6677v2](https://arxiv.org/abs/1207.6677v2),
-[1208.2427v2](https://arxiv.org/abs/1208.2427v2),
-[1209.0460v1](https://arxiv.org/abs/1209.0460v1),
-[1210.5814v1](https://arxiv.org/abs/1210.5814v1),
 [1303.0500v1](https://arxiv.org/abs/1303.0500v1),
-[1310.4810v2](https://arxiv.org/abs/1310.4810v2),
-[1312.0278v2](https://arxiv.org/abs/1312.0278v2),
-[1404.7593v2](https://arxiv.org/abs/1404.7593v2),
-[1412.1889v1](https://arxiv.org/abs/1412.1889v1),
-[1604.02503v1](https://arxiv.org/abs/1604.02503v1),
-[1604.03184v1](https://arxiv.org/abs/1604.03184v1),
-[1707.06370v1](https://arxiv.org/abs/1707.06370v1),
 [1710.09003v1](https://arxiv.org/abs/1710.09003v1),
 [1711.07743v1](https://arxiv.org/abs/1711.07743v1),
-[1804.03818v1](https://arxiv.org/abs/1804.03818v1),
 [1906.03546v1](https://arxiv.org/abs/1906.03546v1),
-[2005.13096v2](https://arxiv.org/abs/2005.13096v2),
-[2008.00778v2](https://arxiv.org/abs/2008.00778v2),
-[2009.13070v1](https://arxiv.org/abs/2009.13070v1),
-[2111.10060v1](https://arxiv.org/abs/2111.10060v1)
+[2005.13096v2](https://arxiv.org/abs/2005.13096v2)
 
 ### Formatted paper did not compile
 
@@ -121,4 +91,4 @@ Full results are available in [arxiv.csv](arxiv.csv).
 | Source larger than 5 MB | 52 |
 | No LaTeX source available | 47 |
 | No main LaTeX file found | 2 |
-| Original paper did not compile | 51 |
+| Original paper did not compile | 81 |

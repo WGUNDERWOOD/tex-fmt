@@ -871,11 +871,16 @@ def check_paper(tex_fmt, row, passed):
     shutil.copytree(source, build / "output", symlinks=True)
 
     show(arxiv_id, "running tex-fmt")
-    format_tex(build / "output", tex_fmt)
-    row["output_hash"] = hash_tex(build / "output")
-    # There is no need to build the same files again
-    if build_key(row) in passed:
-        return "OkIdentical"
+    tex_fmt_error = None
+    try:
+        format_tex(build / "output", tex_fmt)
+        row["output_hash"] = hash_tex(build / "output")
+        # There is no need to build the same files again
+        if build_key(row) in passed:
+            return "OkIdentical"
+    except PaperError as error:
+        # Only report this if the original paper can be built
+        tex_fmt_error = error
 
     # Use the bibliography provided with the paper, if there is one
     has_bbl = (source / main).with_suffix(".bbl").exists()
@@ -896,6 +901,9 @@ def check_paper(tex_fmt, row, passed):
             failed = error.result == "ErrBuildFailure"
             if not failed or compiler == compilers[-1]:
                 raise
+
+    if tex_fmt_error:
+        raise tex_fmt_error
 
     show(arxiv_id, f"building output PDF with {compiler}")
     new = build_pdf(build / "output", *options, "ErrOutputBuild")
