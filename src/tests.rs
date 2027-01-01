@@ -35,6 +35,7 @@ mod documents {
 /// Indentation and line breaks around environments, brackets and commands.
 mod structure {
     fixtures![
+        added_spaces,
         brackets,
         custom_math,
         custom_tables,

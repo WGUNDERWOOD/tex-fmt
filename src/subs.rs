@@ -149,7 +149,7 @@ pub(crate) fn find_line_split(
         // In `\\item`, the first two backslashes are a line break.
         if !before.is_empty()
             && !is_escaped(masked.as_bytes(), start)
-            && !split_adds_space(before)
+            && !split_adds_space(before, &masked[start..])
         {
             let end = masked[start..]
                 .find('\n')
@@ -160,12 +160,16 @@ pub(crate) fn find_line_split(
     }
 }
 
-/// Check if a line break after this text would add a space inside braces.
+/// Check if a line break between these could add a space to the PDF.
 ///
-/// For example, splitting `\newcommand{\be}{\begin{equation}}` before
-/// `\begin` would put a space in the definition, which can change the output.
-fn split_adds_space(before: &str) -> bool {
-    !before.ends_with(char::is_whitespace) && has_open_brace(before)
+/// For example, splitting `(\begin{tabular}` before `\begin` would put a space
+/// after the bracket. Inside braces this always counts, as the text could be a
+/// macro definition such as `\newcommand{\be}{\begin{equation}}`.
+fn split_adds_space(before: &str, after: &str) -> bool {
+    !before.ends_with(char::is_whitespace)
+        && (has_open_brace(before)
+            || !(regexes::RE_SPACE_SAFE_AFTER.is_match(after)
+                || regexes::RE_SPACE_SAFE_BEFORE.is_match(before)))
 }
 
 /// Check if any braces opened in the text are not closed.

@@ -68,6 +68,39 @@ pub static RE_SPLITTING_SHARED_LINE_CAPTURE: LazyLock<Regex> =
         .unwrap()
     });
 
+/// Environments where a space before or after `\begin` or `\end` has no effect,
+/// as they start a new line in the PDF or are only used in mathematics.
+const SPACE_SAFE_ENVS: &str = r"(?x:
+    (?: document | abstract | center | flushleft | flushright
+      | quote | quotation | verse | verbatim | lstlisting
+      | itemize | enumerate | description
+      | theorem | lemma | proposition | corollary | definition | example
+      | remark | proof
+      | cases | array | [pbBvV]?matrix | smallmatrix
+      | split | aligned | alignedat | gathered )
+    | (?: equation | align | alignat | flalign | gather
+      | multline | eqnarray | displaymath ) \*?
+)";
+
+/// Text which can have a space added after it without changing the PDF: a
+/// command name, a line break, the start of a displayed equation, or the start
+/// or end of an environment in [`SPACE_SAFE_ENVS`]
+pub(crate) static RE_SPACE_SAFE_BEFORE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        r"(?:^|[^\\])(?:\\\\)*(?:\$\$|\\(?:[a-zA-Z@]+|\\|\[|(?:begin|end)\{{{SPACE_SAFE_ENVS}\}}))$"
+    ))
+    .unwrap()
+});
+
+/// Commands which can have a space added before them without changing the PDF:
+/// sections, items and the environments in [`SPACE_SAFE_ENVS`]
+pub(crate) static RE_SPACE_SAFE_AFTER: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        r"^\\(?:item|(?:sub)*section|chapter|part|(?:begin|end)\{{{SPACE_SAFE_ENVS}\}})"
+    ))
+    .unwrap()
+});
+
 /// Multiple spaces after a non-space character, to remove from tables
 pub(crate) static RE_DOUBLE_SPACES: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(\S) {2,}").unwrap());

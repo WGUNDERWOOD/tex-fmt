@@ -2,32 +2,27 @@
 
 \begin{document}
 
-\newenvironment{env1}{}{}
-\newenvironment{env2}{}{}
-\newenvironment{env3}{}{}
-\newenvironment{env4}{}{}
-
 % environments on separate lines
-\begin{env1}
-\begin{env2}
-\end{env2}
-\end{env1}
+\begin{center}
+\begin{quote}
+\end{quote}
+\end{center}
 
 % environments on shared lines
-\begin{env1}\begin{env2}
-\end{env2}\end{env1}
+\begin{center}\begin{quote}
+\end{quote}\end{center}
 
 % environments on shared lines with spaces
-\begin{env1} \begin{env2}
-\end{env2} \end{env1}
+\begin{center} \begin{quote}
+\end{quote} \end{center}
 
 % environments all on same line
-\begin{env1}\begin{env2}\end{env2}\end{env1} % with a comment \begin{env1}
+\begin{center}\begin{quote}\end{quote}\end{center} % with a comment \begin{center}
 
 % environments with extra brackets
-\begin{env1}(a)(b \begin{env2}[c{d}e] \end{env2}[f]g)\end{env1}
+\begin{center}(a)(b \begin{quote}[c{d}e] \end{quote}[f]g)\end{center}
 
 % environments and a long line
-\begin{env1}\begin{env2}\begin{env3}\begin{env4}\end{env4}\end{env3}\end{env2}\end{env1}
+\begin{center}\begin{quote}\begin{flushleft}\begin{flushright}\end{flushright}\end{flushleft}\end{quote}\end{center}
 
 \end{document}

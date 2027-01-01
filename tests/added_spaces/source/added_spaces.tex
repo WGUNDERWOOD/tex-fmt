@@ -1,0 +1,40 @@
+\documentclass{article}
+\usepackage{amsmath}
+
+\newenvironment{myenv}{}{}
+
+\begin{document}
+
+% Do not split lines where the line break would add a space to the PDF
+
+Text (\begin{tabular}{c}a\end{tabular}) and \textbf{b}\begin{minipage}{1cm}c\end{minipage}.
+Text\begin{myenv}text\end{myenv}text.
+
+Text (\begin{tabular}{c}
+a \\
+b
+\end{tabular}) text.
+
+% A command name after a line break is not a command
+
+Text \\text\begin{tabular}{c}a\end{tabular}
+
+% Split lines if there is already a space
+
+Text \begin{tabular}{c} a \end{tabular}
+
+% Split lines before commands which start a new line in the PDF
+
+Text.\section{Section}
+Text.\begin{itemize}\item One.\item Two.\end{itemize}
+Text.\begin{equation}x = 1.\end{equation}
+Text.\begin{align*}x &= 1.\end{align*}
+
+% Split lines after text which ignores spaces
+
+\[\begin{array}{c}a\end{array}\]
+$$\begin{array}{c}a\end{array}$$
+Text\quad\begin{tabular}{c}a \\\end{tabular}
+\begin{center}\begin{tabular}{c}a\end{tabular}\end{center}
+
+\end{document}
