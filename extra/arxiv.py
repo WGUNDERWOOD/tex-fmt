@@ -576,6 +576,9 @@ def build_pdf(directory, main, compiler, bibtex, error_name):
     env = os.environ | {
         "SOURCE_DATE_EPOCH": "315532800",
         "FORCE_SOURCE_DATE": "1",
+        # Ghostscript can write uninitialised memory, so fill it with a
+        # fixed value. This only works with glibc.
+        "MALLOC_PERTURB_": "1",
     }
 
     # The source is untrusted, so ignore its latexmkrc and disable the shell

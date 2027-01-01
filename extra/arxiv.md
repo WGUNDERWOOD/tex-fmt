@@ -15,8 +15,7 @@ Full results are available in [arxiv.csv](arxiv.csv).
 
 | Result | Papers |
 | --- | ---: |
-| PDF identical | 265 |
-| PDF looks the same | 1 |
+| PDF identical | 266 |
 | tex-fmt reported an error | 11 |
 | Formatted paper did not compile | 9 |
 | PDF differs | 32 |

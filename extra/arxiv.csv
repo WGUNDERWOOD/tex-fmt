@@ -5,6 +5,7 @@ arxiv_id,input_hash,output_hash,tex_fmt,tex_fmt_hash,flags,latexmk,engine,texliv
 0704.1849v1,4a07da63a6a0,11142ce369cf,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
 0705.4046v2,84cd3741f5b1,ec8d7bf41d5b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
 0708.0391v2,8213e2f31b5f,67b7e9786846,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0708.1308v1,9737affbe154,042fd8590a05,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
 0709.1568v1,e245281e3827,42f78f46cb1d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
 0709.4678v3,a9eb87f6ffec,0429623ddbc5,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
 0710.0836v2,f4ffedb515d3,76df44f1025b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
@@ -264,7 +265,6 @@ arxiv_id,input_hash,output_hash,tex_fmt,tex_fmt_hash,flags,latexmk,engine,texliv
 2610.33019v1,92f0d85e0b18,a7133f971359,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
 2611.26396v1,0adf11a72157,431c4badcd4a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
 2612.17787v1,4eec6dfb8707,e07d6ce5c25a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
-0708.1308v1,9737affbe154,042fd8590a05,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkVisual
 0904.3998v2,,,,,,,,,ErrDownloadTooLarge
 1002.2100v1,,,,,,,,,ErrDownloadTooLarge
 1202.2153v1,,,,,,,,,ErrDownloadTooLarge
