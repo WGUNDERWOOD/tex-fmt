@@ -5,7 +5,7 @@ default: \
 all: \
   generate test doc clippy format \
   shellcheck binary wasm todo \
-  prof callgrind logo ctan perfcomp latex
+  prof callgrind logo ctan arxiv perfcomp latex
 
 alias b := build
 alias d := doc
