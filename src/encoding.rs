@@ -66,7 +66,7 @@ pub fn encode(text: &str, encoding: Encoding) -> Cow<'_, [u8]> {
                 if let Some(byte) = placeholder_to_byte(c) {
                     bytes.push(byte);
                 } else {
-                    // Only ASCII is expected here
+                    // This is ASCII, except for file names in diffs
                     let mut buffer = [0; 4];
                     bytes.extend(c.encode_utf8(&mut buffer).as_bytes());
                 }

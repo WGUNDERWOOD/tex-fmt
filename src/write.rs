@@ -1,23 +1,30 @@
 //! Utilities for writing formatted files
 
 use crate::args::Args;
-use crate::encoding::{encode, Encoding};
+use crate::encoding::{display, encode, Encoding};
 use crate::logging::{record_file_log, Log};
 use log::Level::{Error, Info};
 use similar::TextDiff;
 use std::fs;
-use std::io::{stdout, Write};
+use std::io::{stdout, IsTerminal, Write};
 use std::path::Path;
 
 /// Print text in the encoding of the input
+///
+/// Terminals cannot show bytes which are not valid UTF-8, and writing them to
+/// a Windows console is an error, so they are only written to files and pipes.
 ///
 /// # Panics
 ///
 /// This function panics if writing to stdout fails, like [`print!`]
 fn print_text(text: &str, encoding: Encoding) {
-    stdout()
-        .write_all(&encode(text, encoding))
-        .expect("Could not write to stdout");
+    let mut stdout = stdout();
+    let result = if encoding == Encoding::Bytes && stdout.is_terminal() {
+        stdout.write_all(display(text).as_bytes())
+    } else {
+        stdout.write_all(&encode(text, encoding))
+    };
+    result.expect("Could not write to stdout");
 }
 
 /// Handle the newly formatted file
