@@ -3,6 +3,11 @@
 
 \newenvironment{myenv}{}{}
 
+% Do not split lines after a macro argument, as it could end with a space
+
+\newcommand{\mycell}[1]{%
+\begin{tabular}{c}#1\end{tabular}}
+
 \begin{document}
 
 % Do not split lines where the line break would add a space to the PDF
@@ -29,6 +34,21 @@ Text.\section{Section}
 Text.\begin{itemize}\item One.\item Two.\end{itemize}
 Text.\begin{equation}x = 1.\end{equation}
 Text.\begin{align*}x &= 1.\end{align*}
+
+% Split lines before the end of tables, minipages and figures
+
+\begin{tabular}{cc}
+a & b \\
+long cell & d\end{tabular}
+
+\begin{minipage}{5cm}
+Text
+text.\end{minipage}
+
+\begin{figure}
+\caption{Caption}\end{figure}
+
+A cell \mycell{text }.
 
 % Split lines after text which ignores spaces
 

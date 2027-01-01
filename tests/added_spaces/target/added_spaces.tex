@@ -3,12 +3,18 @@
 
 \newenvironment{myenv}{}{}
 
+% Do not split lines after a macro argument, as it could end with a space
+
+\newcommand{\mycell}[1]{%
+\begin{tabular}{c}#1\end{tabular}}
+
 \begin{document}
 
 % Do not split lines where the line break would add a space to the PDF
 
-Text (\begin{tabular}{c}a\end{tabular}) and
-\textbf{b}\begin{minipage}{1cm}c\end{minipage}.
+Text (\begin{tabular}{c}a
+\end{tabular}) and \textbf{b}\begin{minipage}{1cm}c
+\end{minipage}.
 Text\begin{myenv}text\end{myenv}text.
 
 Text (\begin{tabular}{c}
@@ -18,7 +24,8 @@ Text (\begin{tabular}{c}
 
 % A command name after a line break is not a command
 
-Text \\text\begin{tabular}{c}a\end{tabular}
+Text \\text\begin{tabular}{c}a
+\end{tabular}
 
 % Split lines if there is already a space
 
@@ -42,6 +49,24 @@ Text.
 \begin{align*}x &= 1.
 \end{align*}
 
+% Split lines before the end of tables, minipages and figures
+
+\begin{tabular}{cc}
+  a & b \\
+  long cell & d
+\end{tabular}
+
+\begin{minipage}{5cm}
+  Text
+  text.
+\end{minipage}
+
+\begin{figure}
+  \caption{Caption}
+\end{figure}
+
+A cell \mycell{text }.
+
 % Split lines after text which ignores spaces
 
 \[
@@ -54,7 +79,8 @@ Text\quad
 \begin{tabular}{c}a \\
 \end{tabular}
 \begin{center}
-  \begin{tabular}{c}a\end{tabular}
+  \begin{tabular}{c}a
+  \end{tabular}
 \end{center}
 
 \end{document}

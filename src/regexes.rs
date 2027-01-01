@@ -87,16 +87,27 @@ const SPACE_SAFE_ENVS: &str = r"(?x:
 /// or end of an environment in [`SPACE_SAFE_ENVS`]
 pub(crate) static RE_SPACE_SAFE_BEFORE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
-        r"(?:^|[^\\])(?:\\\\)*(?:\$\$|\\(?:[a-zA-Z@]+|\\|\[|(?:begin|end)\{{{SPACE_SAFE_ENVS}\}}))$"
+        r"(?x) (?: ^ | [^\\] ) (?: \\\\ )* (?:
+            \$\$
+            | \\ (?: [a-zA-Z@]+ | \\ | \[ )
+            | \\ (?: begin | end ) \{{ {SPACE_SAFE_ENVS} \}}
+        ) $"
     ))
     .unwrap()
 });
 
 /// Commands which can have a space added before them without changing the PDF:
-/// sections, items and the environments in [`SPACE_SAFE_ENVS`]
+/// sections, items, the environments in [`SPACE_SAFE_ENVS`], and the end of
+/// some others which ignore a space at the end of their contents
 pub(crate) static RE_SPACE_SAFE_AFTER: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
-        r"^\\(?:item|(?:sub)*section|chapter|part|(?:begin|end)\{{{SPACE_SAFE_ENVS}\}})"
+        r"(?x) ^ \\ (?:
+            item | (?:sub)*section | chapter | part
+            | (?: begin | end ) \{{ {SPACE_SAFE_ENVS} \}}
+            | end \{{ (?:
+                tabular[*x]? | longtable | minipage | (?: figure | table ) \*?
+            ) \}}
+        )"
     ))
     .unwrap()
 });

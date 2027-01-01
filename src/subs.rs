@@ -164,10 +164,13 @@ pub(crate) fn find_line_split(
 ///
 /// For example, splitting `(\begin{tabular}` before `\begin` would put a space
 /// after the bracket. Inside braces this always counts, as the text could be a
-/// macro definition such as `\newcommand{\be}{\begin{equation}}`.
+/// macro definition such as `\newcommand{\be}{\begin{equation}}`. It also
+/// counts after a macro argument such as `#1`, which could already end with a
+/// space.
 fn split_adds_space(before: &str, after: &str) -> bool {
     !before.ends_with(char::is_whitespace)
         && (has_open_brace(before)
+            || before.trim_end_matches(char::is_numeric).ends_with('#')
             || !(regexes::RE_SPACE_SAFE_AFTER.is_match(after)
                 || regexes::RE_SPACE_SAFE_BEFORE.is_match(before)))
 }
