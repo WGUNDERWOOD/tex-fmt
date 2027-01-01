@@ -3,6 +3,7 @@
 //! Each directory in `tests/` is a fixture, listed in one of the groups below.
 
 mod args;
+mod encoding;
 mod fixtures;
 
 /// Define a test for each named fixture directory in `tests/`.
@@ -55,7 +56,7 @@ mod structure {
 
 /// Line wrapping and handling of characters and line endings.
 mod text {
-    fixtures![empty, line_endings, unicode, wrap, wrap_chars];
+    fixtures![empty, line_endings, non_utf8, unicode, wrap, wrap_chars];
 }
 
 /// Comments, and text which should not be formatted.

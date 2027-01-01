@@ -9,6 +9,7 @@ pub mod args;
 pub mod cli;
 pub mod comments;
 pub mod config;
+pub mod encoding;
 mod environment;
 pub mod format;
 pub mod ignore;

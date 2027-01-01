@@ -1,0 +1,21 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[ansinew]{luainputenc}
+\begin{document}
+
+% Comment with éèü which is not valid UTF-8
+Café naïve über. Some long lines contain accents such as éèêë and
+should be wrapped à la française.
+
+% Bytes which are whitespace in Latin-1 should be kept
+\begin{itemize}
+  \item No-break space 
+  \item  Next line…
+\end{itemize}
+
+\begin{tabular}{ll}
+  été & hiver \\
+  a   & noël \\
+\end{tabular}
+
+\end{document}

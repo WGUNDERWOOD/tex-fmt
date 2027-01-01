@@ -2,6 +2,7 @@
 
 use crate::args::{Args, TabChar};
 use crate::comments::{is_literal_command, Line, Source};
+use crate::encoding::{display, Encoding};
 use crate::environment::EnvironmentMatcher;
 use crate::ignore::{get_ignore, ignore_marker, Ignore, IGNORE_MARKER};
 use crate::indent::{
@@ -697,23 +698,39 @@ pub(crate) fn section_command(rest: &[u8]) -> Option<(usize, &[u8])> {
     Some((level, after.strip_prefix(b"*").unwrap_or(after)))
 }
 
+/// Format the text of one file and handle the output
+fn run_file(
+    file: &Path,
+    text: &str,
+    encoding: Encoding,
+    args: &Args,
+    logs: &mut Vec<Log>,
+) -> u8 {
+    let old_logs = logs.len();
+    let new_text = format_file(text, file, args, logs);
+    if encoding == Encoding::Bytes {
+        for line in logs[old_logs..].iter_mut().filter_map(|l| l.line.as_mut())
+        {
+            *line = display(line);
+        }
+    }
+    process_output(args, file, text, &new_text, encoding, logs)
+}
+
 /// Run tex-fmt with the provided arguments
 pub fn run(args: &Args, logs: &mut Vec<Log>) -> u8 {
     let mut exit_code = 0;
     if args.stdin {
         let stdin_path = PathBuf::from("<stdin>");
-        if let Some(text) = read_stdin(logs) {
-            let new_text = format_file(&text, &stdin_path, args, logs);
-            exit_code =
-                process_output(args, &stdin_path, &text, &new_text, logs);
+        if let Some((text, encoding)) = read_stdin(logs) {
+            exit_code = run_file(&stdin_path, &text, encoding, args, logs);
         } else {
             exit_code = 1;
         }
     } else {
         for file in &args.files {
-            if let Some(text) = read(file, logs) {
-                let new_text = format_file(&text, file, args, logs);
-                exit_code |= process_output(args, file, &text, &new_text, logs);
+            if let Some((text, encoding)) = read(file, logs) {
+                exit_code |= run_file(file, &text, encoding, args, logs);
             } else {
                 exit_code = 1;
             }

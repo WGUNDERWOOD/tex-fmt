@@ -3,6 +3,7 @@
 use crate::args::*;
 use crate::cli::*;
 use crate::config::*;
+use crate::encoding::{decode, encode};
 use crate::format::format_file;
 use crate::logging::*;
 use colored::Colorize;
@@ -43,12 +44,17 @@ fn test_file(
 
     // Run tex-fmt
     let mut logs = Vec::<Log>::new();
-    let source_text = fs::read_to_string(source_file).unwrap();
-    let target_text = fs::read_to_string(target_file).unwrap();
+    let (source_text, encoding) = decode(fs::read(source_file).unwrap())
+        .expect("Source file should not contain null bytes");
+    let target_bytes = fs::read(target_file).unwrap();
     let fmt_source_text =
         format_file(&source_text, source_file, &args, &mut logs);
 
-    if fmt_source_text != target_text {
+    // Compare bytes, as the files may not be valid UTF-8
+    let pass = *encode(&fmt_source_text, encoding) == *target_bytes;
+    if !pass {
+        let (target_text, _) = decode(target_bytes)
+            .expect("Target file should not contain null bytes");
         println!(
             "{} {} -> {}",
             "fail".red().bold(),
@@ -77,7 +83,7 @@ fn test_file(
         }
     }
 
-    fmt_source_text == target_text
+    pass
 }
 
 fn read_files_from_dir(dir: &PathBuf) -> Vec<String> {
