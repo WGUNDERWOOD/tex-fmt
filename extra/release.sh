@@ -110,6 +110,7 @@ prep() {
     echo "  - Check the updated flake with nix develop"
     echo "  - Review the changes with git diff"
     echo "  - Run just perfcomp and update README.md"
+    echo "  - Run just arxiv and check any errors"
 }
 
 # Release: publish to crates.io, tag and create the GitHub release
@@ -161,7 +162,9 @@ release() {
         return
     fi
     echo "Done. Binaries are being built by the Publish workflow."
-    echo "Next: just release-ctan"
+    echo "Next:"
+    echo "  - Run just release-ctan"
+    echo "  - Run just release-arxiv and commit extra/arxiv.csv"
 }
 
 # CTAN: build, validate and submit the CTAN package

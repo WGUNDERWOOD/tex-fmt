@@ -20,3 +20,5 @@ profile.txt
 *.fls
 *.synctex.gz
 *.dvi
+/tmp/
+!/extra/arxiv.csv

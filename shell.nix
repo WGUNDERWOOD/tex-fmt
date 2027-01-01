@@ -24,7 +24,9 @@ pkgs.mkShell {
       pkgs.clippy
       pkgs.diff-so-fancy
       pkgs.gh
+      pkgs.git
       pkgs.hyperfine
+      pkgs.just
       pkgs.lld
       pkgs.poppler-utils
       pkgs.ripgrep

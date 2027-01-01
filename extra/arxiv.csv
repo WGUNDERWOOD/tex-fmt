@@ -1,0 +1,501 @@
+arxiv_id,input_hash,output_hash,tex_fmt,tex_fmt_hash,flags,latexmk,engine,texlive,result
+0704.0961v1,8569651aec67,a11113ee0875,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0704.1028v1,2373b4d248a3,d497fe16e312,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0704.1178v1,8e312789c823,31f40b7e9b90,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0704.1849v1,4a07da63a6a0,11142ce369cf,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0705.4046v2,84cd3741f5b1,ec8d7bf41d5b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0708.0391v2,8213e2f31b5f,67b7e9786846,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0709.1568v1,e245281e3827,42f78f46cb1d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0709.4678v3,a9eb87f6ffec,0429623ddbc5,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0710.0836v2,f4ffedb515d3,76df44f1025b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0710.1362v4,00aceaa6c658,6de9f84fb656,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0710.5222v1,31bb644b65d7,c4e2606fa3ef,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0802.4342v1,5099f2bb1646,3cd63d8aba81,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0803.1015v2,bd491a9293bc,d605d2d431cf,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0803.1233v4,8cc9df9d60fb,ca990f972adb,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0803.2030v1,b9adb74b80e9,c276bb5d5b2f,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0804.4127v2,d78a95f41843,99dfa5317a6e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0805.2272v1,2674a6953ef7,15e169a045dd,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0807.0832v1,5d0cdd3f103c,c8d300456f9c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0807.1959v1,5ea1d5ac3110,72c76e25f0ae,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0809.2898v1,79d012ffa1c0,f531c1b19185,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0809.4168v2,cd348877f3d5,13776288eccc,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0810.2849v1,7cd0d56fd1f6,0ee26cc08d42,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0811.4482v1,f3de54104025,fa90660ed528,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0812.1838v1,92b96ad94518,c47abcbf5945,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0812.4861v2,123a9484287b,427601d3de82,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0901.4430v4,c2ea5865ba5d,5fac82417ac4,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0901.4835v4,f8fc20b5b4f0,55aa2cf77689,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0902.0088v1,15d6292df0ba,bf772bee0dcf,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0903.4209v1,c3a02b26b8c0,a976e0a923b4,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0903.4910v1,89bbb55c77c8,b0bce3460746,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0904.4033v2,b627d2a3febb,b988d8b6b56e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0905.4140v3,9d5a7a7d8ea3,723bf0f0b8f5,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0905.4489v2,acc7ee88044d,be784efa5112,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0905.4765v3,f70f16dc8d42,cc3007152f9e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0906.1029v1,61323cf5c77c,ca43f906c0e7,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0906.1252v1,171084f2e952,a0cc1c635e96,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0906.2257v1,f3159a26fd81,b9a7bd7075d9,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0906.4227v1,407bf623c487,de584857caa5,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0907.4921v2,1bfcb92fda4c,e6ec44e689fd,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0908.2148v1,6f62463e3eee,682db6a02a30,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0908.3111v2,3c11faa9e35d,b8f19879a16f,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0910.0648v1,f219abe19391,f523fc674b4b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0910.1225v1,ec15328efd48,fac9b5435445,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0911.3517v3,9db9851f26a1,939b7ce55585,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0912.0670v1,fee710cb3e2d,8da3c3055fc7,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0912.1166v2,a81d0288e1d0,70fbc0187289,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0912.4801v2,910d300776fe,4fe5659b8c55,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1001.5321v2,b1a455846e84,aa64ffc575a4,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1002.2703v2,818c8133f9d9,ea96b03f07b8,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1004.1182v1,e1bb7188a444,96aa7f0be77c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1004.2256v3,7656b9b57a08,ed38ae57e5ca,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1008.0123v1,885bb641d4f8,0e011a181ec3,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1009.4629v2,6653e9d22fe9,2732a7a3518a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1009.5838v1,1553a8c9ebe6,ce3f78388270,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1010.1735v1,54e69a3ab7e2,6b6df6efe829,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1010.5752v1,c2ca91dfe52f,6e9167e45e14,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1011.0131v2,08e41ed4804b,719129a94d79,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1012.0860v2,850d0900a8f3,feadabb8ce6e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1012.2433v2,998dcbc24fe2,e99e31cb2b02,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1012.4632v2,a27c9717b481,1eadf9099996,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1101.0794v1,08d7bc634cac,44c86e11d3f6,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1101.2412v1,edc30c40fb8c,ed6a97d96846,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1101.4273v1,0c2aa8d22450,c3666d823e23,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1102.3083v1,c757f5c7909a,c20a6d5488b7,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1102.4182v1,394cfe0a31ae,347fda866c41,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1102.5380v1,42df46367e75,5dfa4295121a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1104.0725v1,9c51f5fd775e,bfe9bcd41c6f,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1105.0042v2,593adb00e819,ef5f82d3016a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1105.2880v1,84998a918b4d,208dff60b97e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1105.5588v2,55a43f30fbf8,18e9c5be37b8,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1107.0781v1,181336d8fe99,4e85833faaaf,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1108.1754v1,aa0fd481f0e2,247ff1adf678,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1110.0357v1,40dab90479ad,eda3a142c204,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1111.4433v2,18d1868181ce,fe19076cc089,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1112.2263v2,2d3732e8b37e,fb58949833a3,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1112.5798v1,db4d959f3b3c,21a57d71bae2,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1203.0894v1,f4cb5bab19ca,d37e00e6aa37,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1203.4033v2,6598948062f4,0c7fa5eecafc,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1203.6249v1,fc8490c69656,332c35d4a208,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1204.0742v3,da55c320dc8c,dcc94afca1ac,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1204.1695v3,c07b95ee60f7,fb242a4a96c6,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1207.3800v2,3b6fc08c49ee,1144addae094,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1207.4097v2,07a4f3e20a13,2d27bf954a97,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1208.4132v2,de44a999102f,8bef660902f9,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1208.6044v1,e67525f14b6f,e1c0b09da1cf,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1208.6053v1,af145dd96eca,3656d3129bcc,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1211.0308v1,e3d27f5555e8,b7c42724af71,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1211.4943v1,05f6b4c4c3b4,074aa97ccef2,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1212.0110v1,b24b0cb6d38e,9e4d0e1ae97d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1212.4983v1,95d4ca4a6686,216a0f864499,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1212.6585v1,48d244debb96,ed6556d9162a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1301.5435v3,c8bcd0deab70,14dc8ae4996d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1302.5089v2,4add7441d4d0,11c97a5b153d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1303.3937v2,8e4dd6a21b36,96b1b7e68009,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1304.1441v1,9f807adacd16,f5f02648741c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1305.1065v2,c35442f08446,6671dd046c33,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1305.1898v1,81ea6ee61a3d,afa1838d25db,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1306.0072v2,b39ea0cab814,7c8b33f09b48,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1308.0660v2,dda216fe5757,0f657486b839,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1308.2126v3,10dba95c436e,4c82ba951157,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1309.6504v1,343d31688ce4,ee62b901ac8c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1310.3524v2,36f8a3f5f4a7,0cc9e9e9403d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1312.2639v1,c4eceb7c7dda,3b23daf4ecce,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1312.6537v2,35fd6ef708ca,d72a040ce6c7,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1401.7798v1,d0216aab822b,c18da3b2ab13,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1402.0950v1,ff0e7621f870,ece165bc7af2,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1403.3536v1,13c6da67a1ff,5dd3af6d1a83,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1404.1223v1,5d8632c6b60a,7ffbb1fde6f5,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1404.6595v4,b47d40d2d6a1,6d99f5a9bfb5,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1405.4468v2,db570e36bc2c,e4984d46fa68,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1406.5812v2,c27caa320fb7,de8506310691,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1409.3854v1,896aba228359,3755aacc90e2,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1409.4593v1,f97c63715e89,6281ac16c3b0,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1409.8446v1,a6e3ce2a2845,f407d6ab0183,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1410.2314v1,f9de42603468,32d413e260ef,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1411.1159v3,887dd518689d,679186de7437,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1411.2288v4,cabb507e2faf,8401e2ee09bd,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1412.7388v2,7ccf8d8ee041,8b34433bc2c1,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1502.03067v1,bef734100fae,293e10bc81d0,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1503.03950v1,4ceb8ca4c541,50ed01614f2d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1504.01179v1,e2fcf99e1044,3a366eb339ce,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1505.00322v2,2b0b1783cd73,059592e0a21e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1506.01703v3,ddb645f60d94,84591d229fe4,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1506.05452v2,092d1847ad19,d083e01c9709,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1507.06009v3,fe5c46aeeb66,f227619df9e2,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1508.03774v1,e1bdacedb96e,c70895bd9158,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1509.05436v1,bbb768d824fe,d8241ff14f4c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1509.08350v1,85d4732dd45b,e258f73baa9e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1510.04841v1,ddccf0181f24,1fd6eb9481b7,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1511.00703v1,6b676595d4d0,755bc8290eed,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1511.08559v1,b2df6fc28b12,b5c61587a207,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1512.00629v1,a76f672c4922,2b2c08ef385a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1512.06368v3,e8fcf1d79fa2,9e54ea78dd3a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1602.03960v1,a7a91a8bf1bd,e31219b4698d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1603.05767v1,efce8f9b5c2b,e9092278f0c0,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1603.07385v1,b157a616518a,f82e03d7921e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1604.00454v2,432f769dbdcf,f023654397ec,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1604.04833v1,fbcea9f9c7c1,c46a3897465a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1605.00063v1,b7e59647395d,d37cadcbdd14,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1605.06181v1,21659a72a1da,3d1d4230fda6,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1606.03598v1,aa1c87826a59,f236e56d3dd8,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1606.09320v1,76d5efbb8817,41dc459e918b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1608.06980v2,2205526d71cb,a09f9a19acf0,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1609.03420v5,c223f27ea8ea,0cd3c9a9072b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1609.09796v1,c7bb20a790c9,2dbda1f4f91c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1611.03663v1,577ad7b3d2f2,df9ffa55d088,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1611.07803v3,e253adc12d20,9c3470baf11c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1701.03960v2,22c17c77c041,73c945f32b0d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1702.03132v1,9a564f7c18ee,e0e9044ac0d2,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1702.06260v3,892091e8211d,941eefcf149e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1705.07835v1,28c344351dbd,d06dc435b303,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1706.01980v2,20beec2fbc9b,b32944545685,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1706.03184v2,7fb688099f10,4c05a2b56626,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1706.06101v2,98461d3b4461,7dd2ae61afcf,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1707.09437v1,108b339f0bac,3d1401b31001,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1708.07294v1,f5f7690aaa2a,f9af97b7d6b5,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1709.00153v1,b105008597e3,b98fcd28b675,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1710.00180v3,cac90c171149,ca42c6188435,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1711.08060v1,5f45d1bc4111,d8ddc8cdeb1d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1801.06406v2,e8d7dcf2469e,01bee230d645,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1801.06803v1,0838e119a400,eb136eaef76d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1802.01446v1,ecb9e608f8af,fbd9f450f28d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1805.04244v1,575223a20030,0714d3fd3905,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1807.02605v2,29219fa8a777,6755d67d60a9,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1809.02015v3,8f7e91d23a60,ad5f94c75267,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1810.08859v1,8884bb6ab9f3,e3edbc59455a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1810.12863v1,6ac0eb57b7bb,2e6aef83d678,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1812.06594v1,84e7886bcc4d,b5d59e6a1164,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1901.05437v1,e158e59e7780,4aaaa780f4bc,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1902.05473v1,bed8f0a3486c,d6260681c237,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1903.03208v3,95222ef57062,f27f6fd1e08a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1903.06967v1,053d43469e64,6e26e415fabb,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1904.10901v1,49f82c1e0126,67c4fe78b281,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1905.07500v2,d7b12631edb0,837897fe3348,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1905.13308v2,6c921e2ebf59,1304d3cd3540,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1906.03735v1,4c7ab28dd072,28e077b4cedb,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1908.08186v1,7bd876b08bfb,25e7df01ee92,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1909.08943v1,4f663fc5092b,a40a88e4943c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1910.03775v1,72bb803eb342,d4b760affabd,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1910.04492v1,7a76091a2551,4dd90cc6d447,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1911.07420v1,da7ec61b6618,3b43de7ab7a2,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+1912.11867v1,6d34f6d8c462,e5db88bb0685,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2002.06549v1,034fe42acacb,6fb50575d87c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2002.08567v3,2e578486e786,b026ea5250cc,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2002.10051v1,ac6f40d57dad,75f56df1677c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2002.11679v1,77f87482c039,32af1c879baa,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2002.11868v1,934cf443e58e,5f978a589da6,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2002.11874v3,8f9a4c2c7a9a,0ff5f7c6d396,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2003.12251v1,53fbf179a415,cebd65717206,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2004.13347v2,ff15564c2a7a,9745f7b0d69c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2006.12335v3,47266f3b8a4c,a43ec18e0732,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2007.09373v1,4704d42f4a9c,d8d0f4a0aaeb,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2007.12394v1,22d699da8aa1,0b2c492ab3ff,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2007.14907v1,522bdc750c92,b48d2b907342,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2010.03776v2,6b73345f31d0,0f0aa354c5ad,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2010.06179v3,23b2da5e434c,82721cccafb7,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2012.00186v1,1e950210419d,ce7c1bb68939,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2101.10530v2,7cca93366751,ebb0316f242b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2103.08736v2,4d47d16d280a,2de0cda6e178,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2104.08485v1,e3e8cbcf65fa,845ea7cec18e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2106.15359v2,383d7da33c18,9fb36206ca39,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2108.02860v1,d249e4794213,e9dd9540d8a7,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2109.09595v2,99b3e3618093,922d4c4229a5,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2110.12397v2,d65fc4f2025b,0f68dda058a1,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2111.14078v2,d380c8d39d9f,41b10100df64,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2201.12758v2,5a55e84ecce3,e983fa2adb7c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2201.12896v3,1a3e8bd39934,7351ba29245d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2205.05808v2,268df7f46dac,1f5deb6c4248,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2206.05550v1,86ffe258735d,8d1349562853,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2206.07851v1,4a734ee734f1,829694e80254,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2207.08076v4,1e4508db0f3e,b61a0c2f4293,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2208.11877v1,5fbe73a24679,42681f291509,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2210.07133v2,9d7e04d31881,f5d731a414dd,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2211.01574v3,4cf394730802,e89ade08fb08,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2301.05138v1,6443b1ce5e33,c365504c553f,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2304.08248v7,9271aa5bf6cb,271e0219e603,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2305.08041v1,6dc75a72ee43,a7a4683aa836,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2308.04553v4,687379c2fc52,a1cb638b9ad8,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2308.15585v1,b44bc38485dc,4ced2ecb1d72,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2310.08657v5,a81a0546c289,30a07997f816,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2310.15767v3,0b757ab08ba1,076b61163bde,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2401.06505v1,b6b4119ed787,345b7685430f,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2401.14645v1,ba448a8babb9,781b741f5797,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2403.13346v3,acda69d0ec08,7ddaf5be485e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2404.00551v2,9e4b38a32496,80a7d2746497,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2404.00654v3,81c532e8a66b,965c8e0a8332,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2404.09282v2,72af1f36fece,c40c5a7e1c33,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2405.07415v1,57ef2466a3fa,d9dd68f16c3b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2405.16499v3,f13aaeae65b6,3c600786d770,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2406.00560v1,214409393fb2,d4861fc6dcfe,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2409.04708v1,2ca0ba6048fa,186e85b7c169,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2410.00731v1,83dd3c82a937,31ff0bbd0c86,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2410.16811v2,b9f2692dcea6,8a489eedbdd0,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2410.17115v1,9e772b70f106,8038a8165780,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2412.00361v2,591a8fbd6ee6,639140ce5bd3,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2412.06199v1,7b84c1ae1f06,05bccd5556a4,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2412.10228v4,b773ab0ea466,9477f83f51cd,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2412.12869v1,dd1bb15dfcc0,d6962207ccef,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2412.13615v1,7da3501e0894,a3319e4c6c9a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2412.19581v1,869b6f0f1a71,70ded8285944,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2501.13216v2,6d0853a4e304,41705f1ccb27,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2501.15113v1,177ab7f12a7a,9787c525e48e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2502.02538v2,0b3bc905e8a2,cbe5c4418db9,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2503.08252v2,9b5f71453aaa,1bf502bcef8e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2504.04270v2,72f80a77d07a,a932ff3efd61,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2504.19186v3,d2a68f7801c5,eb5d9e7e4c3e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2506.13813v1,fbeba1a4fbeb,4b014b6c8d01,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2507.07655v2,3d04c5b7d381,339a7c5097c8,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2508.13424v2,0cefc9773042,fc02bf8b9f09,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2508.15391v2,7e5a270a7b5a,f93817dd03b6,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2510.02642v1,7e07613d91a4,b5347be910b4,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2510.17379v2,ae21ea3fd32f,7c1d57e6014e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2512.16319v1,9806b80fb6a8,b6629058bb2b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2512.24597v1,a415bf9629ba,33d8b935d896,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2602.14549v2,a3b3e361d6d5,12747d7a9978,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2604.08876v1,971872d3af80,654dcc382608,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2604.12645v2,a69e09710df8,82186fc02ced,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2605.26246v1,d6e563875abf,6b33f05001eb,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2608.00413v1,4c3c1294a9e5,2bee5ef040e8,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2608.20617v1,82a7a6636bc3,d5e0907c7afd,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2609.04652v1,a2a89c824887,7e3b9f3a2f55,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2610.04999v1,b7627c81e8e1,7d667dc9aca0,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2610.33019v1,92f0d85e0b18,a7133f971359,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2611.26396v1,0adf11a72157,431c4badcd4a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+2612.17787v1,4eec6dfb8707,e07d6ce5c25a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkIdentical
+0708.1308v1,9737affbe154,042fd8590a05,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,OkVisual
+0904.3998v2,,,,,,,,,ErrDownloadTooLarge
+1002.2100v1,,,,,,,,,ErrDownloadTooLarge
+1202.2153v1,,,,,,,,,ErrDownloadTooLarge
+1301.1380v3,,,,,,,,,ErrDownloadTooLarge
+1307.5665v2,,,,,,,,,ErrDownloadTooLarge
+1310.0697v7,,,,,,,,,ErrDownloadTooLarge
+1408.2655v1,,,,,,,,,ErrDownloadTooLarge
+1503.07374v1,,,,,,,,,ErrDownloadTooLarge
+1505.00435v1,,,,,,,,,ErrDownloadTooLarge
+1508.00900v1,,,,,,,,,ErrDownloadTooLarge
+1512.02741v1,,,,,,,,,ErrDownloadTooLarge
+1605.04005v1,,,,,,,,,ErrDownloadTooLarge
+1608.04397v1,,,,,,,,,ErrDownloadTooLarge
+1610.00291v2,,,,,,,,,ErrDownloadTooLarge
+1708.05300v2,,,,,,,,,ErrDownloadTooLarge
+1804.00440v1,,,,,,,,,ErrDownloadTooLarge
+1903.07370v1,,,,,,,,,ErrDownloadTooLarge
+1905.08765v1,,,,,,,,,ErrDownloadTooLarge
+1909.03723v1,,,,,,,,,ErrDownloadTooLarge
+1909.06487v1,,,,,,,,,ErrDownloadTooLarge
+1911.07519v1,,,,,,,,,ErrDownloadTooLarge
+1911.10313v7,,,,,,,,,ErrDownloadTooLarge
+2001.01788v1,,,,,,,,,ErrDownloadTooLarge
+2006.13408v1,,,,,,,,,ErrDownloadTooLarge
+2009.07407v2,,,,,,,,,ErrDownloadTooLarge
+2009.10306v2,,,,,,,,,ErrDownloadTooLarge
+2011.10726v2,,,,,,,,,ErrDownloadTooLarge
+2202.13402v2,,,,,,,,,ErrDownloadTooLarge
+2203.14307v1,,,,,,,,,ErrDownloadTooLarge
+2204.07776v2,,,,,,,,,ErrDownloadTooLarge
+2204.08081v2,,,,,,,,,ErrDownloadTooLarge
+2206.02231v3,,,,,,,,,ErrDownloadTooLarge
+2207.08944v1,,,,,,,,,ErrDownloadTooLarge
+2210.10771v1,,,,,,,,,ErrDownloadTooLarge
+2210.15257v2,,,,,,,,,ErrDownloadTooLarge
+2302.07442v1,,,,,,,,,ErrDownloadTooLarge
+2302.12024v3,,,,,,,,,ErrDownloadTooLarge
+2307.15925v1,,,,,,,,,ErrDownloadTooLarge
+2309.16889v2,,,,,,,,,ErrDownloadTooLarge
+2407.15732v1,,,,,,,,,ErrDownloadTooLarge
+2408.09615v1,,,,,,,,,ErrDownloadTooLarge
+2409.19830v2,,,,,,,,,ErrDownloadTooLarge
+2410.08332v1,,,,,,,,,ErrDownloadTooLarge
+2410.23582v2,,,,,,,,,ErrDownloadTooLarge
+2506.23227v1,,,,,,,,,ErrDownloadTooLarge
+2507.03921v1,,,,,,,,,ErrDownloadTooLarge
+2509.01077v1,,,,,,,,,ErrDownloadTooLarge
+2603.18350v1,,,,,,,,,ErrDownloadTooLarge
+2603.28205v2,,,,,,,,,ErrDownloadTooLarge
+2605.20501v3,,,,,,,,,ErrDownloadTooLarge
+2607.12177v1,,,,,,,,,ErrDownloadTooLarge
+2608.05241v1,,,,,,,,,ErrDownloadTooLarge
+0707.0058v1,,,,,,,,,ErrNoSource
+0712.0048v1,,,,,,,,,ErrNoSource
+0812.0897v1,,,,,,,,,ErrNoSource
+0911.0157v1,,,,,,,,,ErrNoSource
+1005.5440v1,,,,,,,,,ErrNoSource
+1101.4080v1,,,,,,,,,ErrNoSource
+1103.6210v1,,,,,,,,,ErrNoSource
+1208.3923v1,,,,,,,,,ErrNoSource
+1211.4136v2,,,,,,,,,ErrNoSource
+1211.5820v1,,,,,,,,,ErrNoSource
+1212.0748v2,,,,,,,,,ErrNoSource
+1310.1334v1,,,,,,,,,ErrNoSource
+1401.6645v1,,,,,,,,,ErrNoSource
+1404.5528v1,,,,,,,,,ErrNoSource
+1412.7789v1,,,,,,,,,ErrNoSource
+1503.03113v1,,,,,,,,,ErrNoSource
+1508.01992v1,,,,,,,,,ErrNoSource
+1509.00739v1,,,,,,,,,ErrNoSource
+1605.06735v1,,,,,,,,,ErrNoSource
+1606.06162v1,,,,,,,,,ErrNoSource
+1608.03690v1,,,,,,,,,ErrNoSource
+1611.10205v3,,,,,,,,,ErrNoSource
+1707.02353v1,,,,,,,,,ErrNoSource
+1708.00856v1,,,,,,,,,ErrNoSource
+1802.04448v2,,,,,,,,,ErrNoSource
+1804.07433v2,,,,,,,,,ErrNoSource
+1805.07582v1,,,,,,,,,ErrNoSource
+1808.04691v1,,,,,,,,,ErrNoSource
+1808.10812v1,,,,,,,,,ErrNoSource
+1809.09417v1,,,,,,,,,ErrNoSource
+1912.06555v2,,,,,,,,,ErrNoSource
+2001.09932v1,,,,,,,,,ErrNoSource
+2001.11387v1,,,,,,,,,ErrNoSource
+2002.01694v1,,,,,,,,,ErrNoSource
+2010.13574v1,,,,,,,,,ErrNoSource
+2103.02943v1,,,,,,,,,ErrNoSource
+2103.15212v1,,,,,,,,,ErrNoSource
+2108.05809v1,,,,,,,,,ErrNoSource
+2110.03216v1,,,,,,,,,ErrNoSource
+2206.05757v2,,,,,,,,,ErrNoSource
+2207.07291v1,,,,,,,,,ErrNoSource
+2212.07080v1,,,,,,,,,ErrNoSource
+2308.04186v1,,,,,,,,,ErrNoSource
+2401.02547v1,,,,,,,,,ErrNoSource
+2412.06216v3,,,,,,,,,ErrNoSource
+2507.03559v1,,,,,,,,,ErrNoSource
+2507.09553v1,,,,,,,,,ErrNoSource
+0809.4437v3,,,,,,,,,ErrNoMainFile
+0910.4642v2,,,,,,,,,ErrNoMainFile
+0704.1885v1,d9266050aed0,052d9a20db2a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+0705.0760v1,80acdca3aa92,67a5a5a820f1,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+0706.3415v1,68a8ddf21dde,155c7d4796b8,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+0706.4024v1,c17f21cd5b93,cf9308fd0e9b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+0707.1277v1,dfc1a486e46a,48341df1adfe,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+0707.3236v1,4852e97262c4,db748a22d483,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+0803.0344v2,1ac7926144da,c6f3a364f29a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+0812.4724v1,c44520ebc058,933fddccebfd,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+0904.1708v2,790b3620e387,416306685cf8,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+0908.0914v1,34a139a1c75f,24013b43c89f,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1004.4314v3,8956ad5d3917,7fcf2bc93022,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1012.2567v2,9ccbf256ee7f,dcc8287a8b96,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1107.2434v1,5506f3bb0cc1,e65a18f397e1,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1201.2988v2,a9282594d0d9,d1e60dd585db,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1205.4057v2,cd1842d4b8f1,dea9a0889949,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1211.4242v3,0c6ca19e6964,db58c81fbe2a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1301.4191v2,8efc68f6449c,f481f877ec36,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1305.3598v2,0f6862b11a51,b2ea3660d928,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1308.2379v2,dbf5ac87ade2,e3ad0c679119,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1310.8090v1,05dd3c4d5bf0,bf487180377a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1311.1293v1,f5f0bbba98f6,366d2cae020b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1311.3081v2,3087edc88150,eaebc207df07,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1402.5238v1,ab9a50a6a975,8f62391bd002,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1404.3362v2,380285abe422,960cb0bb5f58,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1410.8613v3,8256533a40b1,2986d327d507,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1412.6727v1,5885d24f2d6d,8030a1a49cdf,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1604.06441v1,62af3377372a,e26fbffba639,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1605.06210v1,c763205cda27,38a5ec62311f,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1605.08973v1,bd7dde73c9f2,26bea7120f2b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1607.03810v1,d8c51c09dad7,ea54a02b8b6a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1610.04770v1,89557ce9a6d8,1b54bba4943a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1612.02326v2,e24f07d30505,02e7de7c5d4a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1701.03961v2,ea9a6a700b7c,c81ff7d8fc9a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1701.05731v1,cc4a53f4d1a2,4702e01b6630,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1702.01159v1,2effd5b89590,f6b911059f0f,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1703.01096v2,dbfff374df7d,43770ce81aa5,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1708.06086v2,831d6ac3a814,20bfc33f1597,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1803.04648v4,ec10fc0a6ba7,6d8db6018a49,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1804.10860v2,1dd90909e607,8dec3d4acc3b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1904.09446v1,d0a53aa69f82,bb4c45557d1e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+1906.05609v2,ec0630036d62,9580092df19e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+2003.02344v1,34af7b99ee1a,cd111f25a046,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+2101.07234v2,1a89011c533e,8f398193560a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+2106.08489v1,84cb8c723911,27f68e76374a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+2106.12908v1,eb9af3ca4db5,ad1477450005,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+2404.08147v2,8687e4245d14,15461c5d5c2f,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+2410.02398v2,9c4467a5cc30,f4b3fbb382da,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+2411.03643v2,3aca3f74cb4b,44bcded8ad5a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+2507.08134v1,e430f9159a4d,99aeda8e4b38,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+2601.03322v2,7ab36103e8d9,8ac351a1d813,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+2607.08428v1,731bf7c70b8c,8bcbc10821e6,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrBuildFailure
+0710.5353v1,e08a849db0e5,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0711.2238v1,37028ac0417e,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0712.0221v1,f983518b60aa,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0801.3130v1,577e74e7c209,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0802.0357v1,56eb872dd188,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0802.1847v1,434efca48f52,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0802.3544v11,0851ee4c3fcc,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0807.0678v1,88b647afb9a7,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0810.4193v3,409325896c6c,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0812.0604v1,5ccfbeddd582,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0812.3204v1,ac9f23cdc7a6,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0812.4460v1,1ae052084149,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0907.5277v1,c3c3f2571a0a,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0910.1914v2,3728e1f03f75,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1003.1709v2,5dfc2157408e,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1003.4008v3,4c25cc062e35,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1007.0458v1,b250c4493ece,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1010.2294v1,eb3e4c839cd8,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1101.3862v1,bbc4fb76c86a,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1104.5096v1,24e9a01ef2d9,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1107.0375v1,ef8ccde2f1f7,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1207.6677v2,3c053389217c,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1208.2427v2,9b4136966095,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1209.0460v1,d93714d62d72,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1210.5814v1,c6e819c86e9f,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1303.0500v1,1bdeb4cacf2d,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1310.4810v2,56738978a347,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1312.0278v2,d24c1c9bbd62,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1404.7593v2,26d282743483,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1412.1889v1,a94e5e4c0615,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1604.02503v1,3b47fe8ce0a5,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1604.03184v1,387297dc655f,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1707.06370v1,1d69d8311e59,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1710.09003v1,31e74e553120,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1711.07743v1,dc096bd4f7f2,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1804.03818v1,34d30ba165e6,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+1906.03546v1,8b8bba7282bc,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+2005.13096v2,4c5e0ffb1703,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+2008.00778v2,18d1b2837bd8,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+2009.13070v1,d3c05b893a9f,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+2111.10060v1,bc77a4430ede,,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrTexFmt
+0807.2493v1,ada9961b1e5c,4e38120b3a0a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+0812.4588v1,5f7f83f82aa4,325503955d0e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+0901.2810v1,e96053d69750,c8815331af07,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+0902.4738v1,46bdf370010a,f8ad6e4fa14d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1012.0749v1,4e808726e514,2e2e383ad670,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1305.4584v1,98549376dd09,2ee2e52f2305,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1308.3903v2,072e34ca01d0,574a2e4f666c,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1404.0313v1,30942a941f27,6226eb0b8f1d,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1404.6969v2,7fc35c661193,c60297c24d23,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1409.3266v1,319c71ef9dbd,89d8fc78a08a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1410.4442v1,525f5f8124dd,2d9d15e1e1ad,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1411.4140v1,c5aa88b044e1,cd50fed0fa30,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1509.07587v2,9f691ef44a67,7991b44613ba,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1612.00703v2,57e9a12aa943,0e55450d7792,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1709.02935v1,668ada3db9ef,886ac2ad566f,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1709.06500v3,9e7aff7bfa0a,40a795a5896e,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1802.05822v1,c067571d8d78,0acbf4940809,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1806.00712v1,a35d76c752a5,7d1e9814fdca,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1806.00752v4,4b5cdfb0271e,f914d25cd3d4,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1810.08923v1,e8e15e18e60f,23032cfbd6be,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1906.07671v1,8fe1559d3c4b,09c36a48e0ca,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1908.07808v1,87dc8b93189e,bd760ef41bd6,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+2004.12141v7,8c989328ed7c,fada958b625f,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+2008.07657v1,0ff7959c536e,ade55effdeb5,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+2102.08835v3,8a6fe3e9cfb0,97c32cc4b5c2,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+2207.11206v1,211d92c992d3,fa8709a2422a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+2311.06986v2,aa9d514c59dd,2b0a85634186,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+2412.18176v2,7c185379291c,ae90d07b5816,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+2502.05077v3,2a5936d6f2d1,3a12a07cca0a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+2512.17965v3,41633065e96b,376c0999b981,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+2601.10814v3,b0bc70967e00,ba06066e655b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+2610.22308v1,eacd2cd80601,b6f50abc8296,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrDifferent
+1007.2244v2,53b419c2b208,adf0cb302d0b,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrOutputBuildFailure
+1508.05573v2,0437e7f4d13c,3051979bbc42,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrOutputBuildFailure
+1601.00326v3,6f731662158d,140f72296574,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrOutputBuildFailure
+1708.03014v3,0fdc349d23d1,44d8b4318f75,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrOutputBuildFailure
+1906.03304v1,6e3bc03125c0,34fab3a99b2a,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrOutputBuildFailure
+1910.04926v1,5ff3bf4ba796,acc254ecf8e1,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrOutputBuildFailure
+2203.03885v2,505ab4bc8761,e7f9e905f3df,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrOutputBuildFailure
+2304.06318v3,4f814533f1cd,d2faf198e6b4,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrOutputBuildFailure
+2508.17361v2,7520e92de42e,ac56139d63c2,v0.6.0,752549b7d704,--format-tables --format-math,4.87,pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org),2025-r78234,ErrOutputBuildFailure

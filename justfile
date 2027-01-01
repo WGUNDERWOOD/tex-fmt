@@ -41,6 +41,9 @@ release-publish:
 release-ctan:
   @bash extra/release.sh ctan
 
+release-arxiv *args:
+  @python extra/arxiv.py --release {{args}}
+
 clippy:
   @cargo clippy -qr --all-targets && cargo shear
 
@@ -50,6 +53,9 @@ format:
 
 latex:
   @cd extra && bash latex.sh
+
+arxiv *args:
+  @python extra/arxiv.py {{args}}
 
 wasm:
   @mkdir -p web/pkg
@@ -114,3 +120,7 @@ clean:
   @rm -rfv ctan/latex-formatter/
   @rm -fv ctan/latex-formatter.pdf
   @rm -fv ctan/latex-formatter.tar.gz
+  @rm -rf tmp/build tmp/release tmp/arxiv.csv tmp/arxiv.lock
+
+clean-all: clean
+  @rm -rf tmp/

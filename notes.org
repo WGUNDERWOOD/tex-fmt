@@ -9,6 +9,7 @@
 *** Update ctan/README.md and ctan/latex-formatter.tex if needed
 *** nix develop
 *** just perfcomp and update performance results in README.md
+*** just arxiv and check any errors
 *** git diff, commit, push
 ** Release
 *** Check GitHub action tests pass
@@ -16,6 +17,10 @@
 *** just release-publish
 ** CTAN
 *** just release-ctan
+** Check papers from arXiv
+*** just release-arxiv
+*** git commit extra/arxiv.csv and push
+*** To add papers later, use just arxiv --get-papers and repeat
 ** Publish in nixpkgs
 *** Go to nixpkgs fork directory
 *** git checkout master
