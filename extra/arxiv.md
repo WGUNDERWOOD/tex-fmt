@@ -7,69 +7,125 @@ Each release of tex-fmt is run on a sample of papers from
 source code does not change the compiled PDF file.
 Uses flags `--format-tables` and `--format-math`.
 
-Of 500 papers, 318 could be tested;
+Of 1000 papers, 634 could be tested;
 the others had no usable LaTeX source,
 were too large, or did not compile before formatting.
 Full results are available in [arxiv.csv](arxiv.csv).
 
 | Result | Papers |
 | --- | ---: |
-| PDF identical | 262 |
-| tex-fmt reported an error | 11 |
-| Formatted paper did not compile | 10 |
-| PDF differs | 35 |
-| Total | 318 |
+| PDF identical | 512 |
+| PDF looks the same | 1 |
+| tex-fmt reported an error | 26 |
+| Formatted paper did not compile | 27 |
+| PDF differs | 68 |
+| Total | 634 |
 
 ## Papers with problems
 
 ### tex-fmt reported an error
 
+[0705.1768v1](https://arxiv.org/abs/0705.1768v1),
 [0802.0357v1](https://arxiv.org/abs/0802.0357v1),
 [0802.3544v11](https://arxiv.org/abs/0802.3544v11),
 [0807.0678v1](https://arxiv.org/abs/0807.0678v1),
 [0812.4460v1](https://arxiv.org/abs/0812.4460v1),
+[0906.1395v2](https://arxiv.org/abs/0906.1395v2),
+[0907.3764v2](https://arxiv.org/abs/0907.3764v2),
 [1003.1709v2](https://arxiv.org/abs/1003.1709v2),
+[1011.1087v1](https://arxiv.org/abs/1011.1087v1),
 [1101.3862v1](https://arxiv.org/abs/1101.3862v1),
+[1107.1524v2](https://arxiv.org/abs/1107.1524v2),
+[1212.5523v1](https://arxiv.org/abs/1212.5523v1),
 [1303.0500v1](https://arxiv.org/abs/1303.0500v1),
+[1305.4335v1](https://arxiv.org/abs/1305.4335v1),
+[1306.1461v2](https://arxiv.org/abs/1306.1461v2),
+[1506.04244v1](https://arxiv.org/abs/1506.04244v1),
+[1602.04406v1](https://arxiv.org/abs/1602.04406v1),
+[1607.07925v1](https://arxiv.org/abs/1607.07925v1),
 [1710.09003v1](https://arxiv.org/abs/1710.09003v1),
 [1711.07743v1](https://arxiv.org/abs/1711.07743v1),
 [1906.03546v1](https://arxiv.org/abs/1906.03546v1),
-[2005.13096v2](https://arxiv.org/abs/2005.13096v2)
+[1912.03615v1](https://arxiv.org/abs/1912.03615v1),
+[2005.13096v2](https://arxiv.org/abs/2005.13096v2),
+[2205.03884v1](https://arxiv.org/abs/2205.03884v1),
+[2308.06326v2](https://arxiv.org/abs/2308.06326v2),
+[2405.02777v3](https://arxiv.org/abs/2405.02777v3)
 
 ### Formatted paper did not compile
 
 [1007.2244v2](https://arxiv.org/abs/1007.2244v2),
+[1106.0938v3](https://arxiv.org/abs/1106.0938v3),
+[1204.3260v3](https://arxiv.org/abs/1204.3260v3),
+[1206.0672v2](https://arxiv.org/abs/1206.0672v2),
+[1307.8237v1](https://arxiv.org/abs/1307.8237v1),
 [1508.05573v2](https://arxiv.org/abs/1508.05573v2),
 [1601.00326v3](https://arxiv.org/abs/1601.00326v3),
+[1606.07857v1](https://arxiv.org/abs/1606.07857v1),
+[1703.00080v3](https://arxiv.org/abs/1703.00080v3),
 [1708.03014v3](https://arxiv.org/abs/1708.03014v3),
+[1710.01801v1](https://arxiv.org/abs/1710.01801v1),
+[1812.07199v2](https://arxiv.org/abs/1812.07199v2),
 [1906.03304v1](https://arxiv.org/abs/1906.03304v1),
 [1910.04926v1](https://arxiv.org/abs/1910.04926v1),
+[1912.05876v2](https://arxiv.org/abs/1912.05876v2),
+[2108.04372v3](https://arxiv.org/abs/2108.04372v3),
 [2203.03885v2](https://arxiv.org/abs/2203.03885v2),
+[2301.03038v3](https://arxiv.org/abs/2301.03038v3),
+[2304.00381v2](https://arxiv.org/abs/2304.00381v2),
 [2304.06318v3](https://arxiv.org/abs/2304.06318v3),
+[2306.15127v1](https://arxiv.org/abs/2306.15127v1),
+[2308.09140v2](https://arxiv.org/abs/2308.09140v2),
 [2404.00551v2](https://arxiv.org/abs/2404.00551v2),
-[2508.17361v2](https://arxiv.org/abs/2508.17361v2)
+[2407.05294v1](https://arxiv.org/abs/2407.05294v1),
+[2410.05127v4](https://arxiv.org/abs/2410.05127v4),
+[2508.17361v2](https://arxiv.org/abs/2508.17361v2),
+[2611.25329v1](https://arxiv.org/abs/2611.25329v1)
 
 ### PDF differs
 
+[0704.3273v1](https://arxiv.org/abs/0704.3273v1),
+[0803.1873v1](https://arxiv.org/abs/0803.1873v1),
 [0807.2493v1](https://arxiv.org/abs/0807.2493v1),
+[0811.0629v1](https://arxiv.org/abs/0811.0629v1),
 [0812.4588v1](https://arxiv.org/abs/0812.4588v1),
 [0901.2810v1](https://arxiv.org/abs/0901.2810v1),
 [0902.4738v1](https://arxiv.org/abs/0902.4738v1),
+[0907.2719v2](https://arxiv.org/abs/0907.2719v2),
+[0911.3447v4](https://arxiv.org/abs/0911.3447v4),
+[1003.1829v1](https://arxiv.org/abs/1003.1829v1),
 [1012.0749v1](https://arxiv.org/abs/1012.0749v1),
+[1102.0595v1](https://arxiv.org/abs/1102.0595v1),
+[1102.5106v5](https://arxiv.org/abs/1102.5106v5),
+[1201.0307v2](https://arxiv.org/abs/1201.0307v2),
+[1202.0935v2](https://arxiv.org/abs/1202.0935v2),
+[1207.2722v3](https://arxiv.org/abs/1207.2722v3),
+[1212.4904v1](https://arxiv.org/abs/1212.4904v1),
 [1305.4584v1](https://arxiv.org/abs/1305.4584v1),
+[1308.3643v1](https://arxiv.org/abs/1308.3643v1),
 [1308.3903v2](https://arxiv.org/abs/1308.3903v2),
+[1312.1463v1](https://arxiv.org/abs/1312.1463v1),
+[1312.3921v3](https://arxiv.org/abs/1312.3921v3),
+[1402.4726v1](https://arxiv.org/abs/1402.4726v1),
 [1404.0313v1](https://arxiv.org/abs/1404.0313v1),
 [1404.6969v2](https://arxiv.org/abs/1404.6969v2),
+[1405.0048v1](https://arxiv.org/abs/1405.0048v1),
 [1409.3266v1](https://arxiv.org/abs/1409.3266v1),
 [1410.4442v1](https://arxiv.org/abs/1410.4442v1),
 [1411.4140v1](https://arxiv.org/abs/1411.4140v1),
+[1503.06222v2](https://arxiv.org/abs/1503.06222v2),
+[1505.02820v3](https://arxiv.org/abs/1505.02820v3),
 [1509.07587v2](https://arxiv.org/abs/1509.07587v2),
+[1510.07270v1](https://arxiv.org/abs/1510.07270v1),
+[1512.00507v3](https://arxiv.org/abs/1512.00507v3),
 [1612.00703v2](https://arxiv.org/abs/1612.00703v2),
 [1709.02935v1](https://arxiv.org/abs/1709.02935v1),
 [1709.06500v3](https://arxiv.org/abs/1709.06500v3),
+[1710.02155v1](https://arxiv.org/abs/1710.02155v1),
 [1802.05822v1](https://arxiv.org/abs/1802.05822v1),
 [1806.00712v1](https://arxiv.org/abs/1806.00712v1),
 [1806.00752v4](https://arxiv.org/abs/1806.00752v4),
+[1810.06126v1](https://arxiv.org/abs/1810.06126v1),
 [1810.08923v1](https://arxiv.org/abs/1810.08923v1),
 [1906.07671v1](https://arxiv.org/abs/1906.07671v1),
 [1908.07808v1](https://arxiv.org/abs/1908.07808v1),
@@ -77,21 +133,31 @@ Full results are available in [arxiv.csv](arxiv.csv).
 [2004.12141v7](https://arxiv.org/abs/2004.12141v7),
 [2008.07657v1](https://arxiv.org/abs/2008.07657v1),
 [2102.08835v3](https://arxiv.org/abs/2102.08835v3),
+[2103.08792v1](https://arxiv.org/abs/2103.08792v1),
+[2103.14143v2](https://arxiv.org/abs/2103.14143v2),
+[2203.01907v1](https://arxiv.org/abs/2203.01907v1),
 [2207.11206v1](https://arxiv.org/abs/2207.11206v1),
+[2210.16739v1](https://arxiv.org/abs/2210.16739v1),
+[2311.00408v1](https://arxiv.org/abs/2311.00408v1),
 [2311.06986v2](https://arxiv.org/abs/2311.06986v2),
 [2404.09282v2](https://arxiv.org/abs/2404.09282v2),
+[2405.15871v2](https://arxiv.org/abs/2405.15871v2),
+[2412.01678v1](https://arxiv.org/abs/2412.01678v1),
 [2412.18176v2](https://arxiv.org/abs/2412.18176v2),
 [2502.05077v3](https://arxiv.org/abs/2502.05077v3),
 [2510.02642v1](https://arxiv.org/abs/2510.02642v1),
 [2512.17965v3](https://arxiv.org/abs/2512.17965v3),
+[2512.21679v1](https://arxiv.org/abs/2512.21679v1),
 [2601.10814v3](https://arxiv.org/abs/2601.10814v3),
+[2601.15747v2](https://arxiv.org/abs/2601.15747v2),
+[2609.06426v1](https://arxiv.org/abs/2609.06426v1),
 [2610.22308v1](https://arxiv.org/abs/2610.22308v1)
 
 ## Papers excluded from testing
 
 | Reason | Papers |
 | --- | ---: |
-| Source larger than 5 MB | 52 |
-| No LaTeX source available | 47 |
-| No main LaTeX file found | 2 |
-| Original paper did not compile | 81 |
+| Source larger than 5 MB | 103 |
+| No LaTeX source available | 91 |
+| No main LaTeX file found | 6 |
+| Original paper did not compile | 166 |
