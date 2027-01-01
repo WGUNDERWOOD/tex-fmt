@@ -161,3 +161,4 @@ Full results are available in [arxiv.csv](arxiv.csv).
 | No LaTeX source available | 91 |
 | No main LaTeX file found | 6 |
 | Original paper did not compile | 166 |
+| Total | 366 |

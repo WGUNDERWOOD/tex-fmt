@@ -767,6 +767,7 @@ def write_page(path, version, results):
     lines += ["| Reason | Papers |", "| --- | ---: |"]
     for name in untested:
         lines.append(f"| {DESCRIPTIONS[name]} | {len(groups[name])} |")
+    lines.append(f"| Total | {len(results) - total} |")
     path.write_text("\n".join(lines) + "\n")
 
 
