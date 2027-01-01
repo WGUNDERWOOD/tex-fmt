@@ -15,11 +15,11 @@ Full results are available in [arxiv.csv](arxiv.csv).
 
 | Result | Papers | Share |
 | --- | ---: | ---: |
-| PDF identical | 265 | 83% |
-| PDF looks the same | 1 | 0% |
-| tex-fmt reported an error | 11 | 3% |
+| PDF identical | 265 | 84% |
+| PDF looks the same | 1 | 1% |
+| tex-fmt reported an error | 11 | 4% |
 | Formatted paper did not compile | 9 | 3% |
-| PDF differs | 32 | 10% |
+| PDF differs | 32 | 11% |
 
 ## Papers with problems
 

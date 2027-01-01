@@ -734,7 +734,8 @@ def write_page(path, version, results):
     ]
     for name in tested:
         count = len(groups[name])
-        share = f"{count / total:.0%}"
+        # Round up, so that rare results are not shown as 0%
+        share = f"{-(-100 * count // total)}%"
         lines.append(f"| {DESCRIPTIONS[name]} | {count} | {share} |")
 
     lines += ["", "## Papers with problems"]
