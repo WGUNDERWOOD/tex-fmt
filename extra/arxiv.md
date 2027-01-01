@@ -13,13 +13,14 @@ the others had no usable LaTeX source,
 were too large, or did not compile before formatting.
 Full results are available in [arxiv.csv](arxiv.csv).
 
-| Result | Papers | Share |
-| --- | ---: | ---: |
-| PDF identical | 265 | 84% |
-| PDF looks the same | 1 | 1% |
-| tex-fmt reported an error | 11 | 4% |
-| Formatted paper did not compile | 9 | 3% |
-| PDF differs | 32 | 11% |
+| Result | Papers |
+| --- | ---: |
+| PDF identical | 265 |
+| PDF looks the same | 1 |
+| tex-fmt reported an error | 11 |
+| Formatted paper did not compile | 9 |
+| PDF differs | 32 |
+| Total | 318 |
 
 ## Papers with problems
 

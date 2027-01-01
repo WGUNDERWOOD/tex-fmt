@@ -729,14 +729,12 @@ def write_page(path, version, results):
         "were too large, or did not compile before formatting.",
         "Full results are available in [arxiv.csv](arxiv.csv).",
         "",
-        "| Result | Papers | Share |",
-        "| --- | ---: | ---: |",
+        "| Result | Papers |",
+        "| --- | ---: |",
     ]
     for name in tested:
-        count = len(groups[name])
-        # Round up, so that rare results are not shown as 0%
-        share = f"{-(-100 * count // total)}%"
-        lines.append(f"| {DESCRIPTIONS[name]} | {count} | {share} |")
+        lines.append(f"| {DESCRIPTIONS[name]} | {len(groups[name])} |")
+    lines.append(f"| Total | {total} |")
 
     lines += ["", "## Papers with problems"]
     for name in tested:
