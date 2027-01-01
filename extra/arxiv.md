@@ -15,10 +15,10 @@ Full results are available in [arxiv.csv](arxiv.csv).
 
 | Result | Papers |
 | --- | ---: |
-| PDF identical | 266 |
+| PDF identical | 262 |
 | tex-fmt reported an error | 11 |
-| Formatted paper did not compile | 9 |
-| PDF differs | 32 |
+| Formatted paper did not compile | 10 |
+| PDF differs | 35 |
 | Total | 318 |
 
 ## Papers with problems
@@ -47,6 +47,7 @@ Full results are available in [arxiv.csv](arxiv.csv).
 [1910.04926v1](https://arxiv.org/abs/1910.04926v1),
 [2203.03885v2](https://arxiv.org/abs/2203.03885v2),
 [2304.06318v3](https://arxiv.org/abs/2304.06318v3),
+[2404.00551v2](https://arxiv.org/abs/2404.00551v2),
 [2508.17361v2](https://arxiv.org/abs/2508.17361v2)
 
 ### PDF differs
@@ -73,13 +74,16 @@ Full results are available in [arxiv.csv](arxiv.csv).
 [1810.08923v1](https://arxiv.org/abs/1810.08923v1),
 [1906.07671v1](https://arxiv.org/abs/1906.07671v1),
 [1908.07808v1](https://arxiv.org/abs/1908.07808v1),
+[2002.08567v3](https://arxiv.org/abs/2002.08567v3),
 [2004.12141v7](https://arxiv.org/abs/2004.12141v7),
 [2008.07657v1](https://arxiv.org/abs/2008.07657v1),
 [2102.08835v3](https://arxiv.org/abs/2102.08835v3),
 [2207.11206v1](https://arxiv.org/abs/2207.11206v1),
 [2311.06986v2](https://arxiv.org/abs/2311.06986v2),
+[2404.09282v2](https://arxiv.org/abs/2404.09282v2),
 [2412.18176v2](https://arxiv.org/abs/2412.18176v2),
 [2502.05077v3](https://arxiv.org/abs/2502.05077v3),
+[2510.02642v1](https://arxiv.org/abs/2510.02642v1),
 [2512.17965v3](https://arxiv.org/abs/2512.17965v3),
 [2601.10814v3](https://arxiv.org/abs/2601.10814v3),
 [2610.22308v1](https://arxiv.org/abs/2610.22308v1)

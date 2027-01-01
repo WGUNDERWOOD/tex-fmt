@@ -49,6 +49,10 @@ TEX_FMT_PATHS = ["src", "Cargo.toml", "Cargo.lock"]
 # --indent-sections
 FLAGS = ["--format-tables", "--format-math"]
 
+# Types of file to format. A .bib file only affects the PDF if the paper does
+# not provide a .bbl file.
+SUFFIXES = [".tex", ".bib", ".sty", ".cls"]
+
 # Only get papers since arXiv began using IDs such as 0704.0001
 FIRST_DATE = datetime(2007, 4, 1, tzinfo=timezone.utc)
 
@@ -461,9 +465,15 @@ def find_tex(directory):
     return sorted(p for p in directory.rglob("*.tex") if p.is_file())
 
 
-def hash_tex(directory):
-    """Hash the contents of all the LaTeX files in a directory."""
-    return short_hash(b"".join(p.read_bytes() for p in find_tex(directory)))
+def find_source(directory):
+    """List all the files to format in a directory."""
+    paths = [p for p in directory.rglob("*") if p.suffix in SUFFIXES]
+    return sorted(p for p in paths if p.is_file())
+
+
+def hash_source(directory):
+    """Hash the contents of all the files to format in a directory."""
+    return short_hash(b"".join(p.read_bytes() for p in find_source(directory)))
 
 
 def find_main(source):
@@ -498,12 +508,12 @@ def find_compilers(source):
     return ["pdflatex", "latex"]
 
 
-def format_tex(directory, tex_fmt):
+def format_source(directory, tex_fmt):
     """Format all the LaTeX files in a directory."""
     verbosity = "--verbose" if VERBOSE.is_set() else "--quiet"
     try:
         result = subprocess.run(
-            [tex_fmt, "--noconfig", verbosity, *FLAGS, *find_tex(directory)],
+            [tex_fmt, "--noconfig", verbosity, *FLAGS, *find_source(directory)],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             timeout=TIMEOUT,
@@ -864,7 +874,7 @@ def check_paper(tex_fmt, row, passed):
     compilers = find_compilers(source)
     row["engine"] = engine_version(compilers[0])
     row["texlive"] = texlive_version(row["engine"])
-    row["input_hash"] = hash_tex(source)
+    row["input_hash"] = hash_source(source)
 
     # Always start from a clean copy, as leftover files can break a build
     build = TMP / "build" / directory_name(arxiv_id)
@@ -875,8 +885,8 @@ def check_paper(tex_fmt, row, passed):
     show(arxiv_id, "running tex-fmt")
     tex_fmt_error = None
     try:
-        format_tex(build / "output", tex_fmt)
-        row["output_hash"] = hash_tex(build / "output")
+        format_source(build / "output", tex_fmt)
+        row["output_hash"] = hash_source(build / "output")
         # There is no need to build the same files again
         if build_key(row) in passed:
             return "OkIdentical"
