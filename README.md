@@ -74,6 +74,9 @@ E = m c^2
 - 📟&nbsp; Command line interface
 - 📜&nbsp; Handles LaTeX file types `.tex`, `.bib`, `.cls`, and `.sty`
 - 🦀&nbsp; Written entirely in safe Rust
+- 🧪&nbsp; Tested on hundreds of
+  [arXiv papers](https://github.com/WGUNDERWOOD/tex-fmt/blob/main/extra/arxiv.md)
+  to check that formatting doesn't change the PDF
 
 ## Installation
 

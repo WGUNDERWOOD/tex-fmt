@@ -164,7 +164,7 @@ release() {
     echo "Done. Binaries are being built by the Publish workflow."
     echo "Next:"
     echo "  - Run just release-ctan"
-    echo "  - Run just release-arxiv and commit extra/arxiv.csv"
+    echo "  - Run just release-arxiv and commit extra/arxiv.csv and extra/arxiv.md"
 }
 
 # CTAN: build, validate and submit the CTAN package
