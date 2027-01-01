@@ -125,8 +125,7 @@
 % own page and is set out in verse format.
 
 \newenvironment{dedication}
-{
-  \begin{alwayssingle}
+{\begin{alwayssingle}
     \thispagestyle{empty}
     \begin{center}
       \vspace*{1.5cm}
@@ -135,10 +134,7 @@
     \vspace{0.5cm}
     \begin{verse}
     \begin{center}}
-      {
-      \end{center}
-    \end{verse}
-\end{alwayssingle}}
+{\end{center}\end{verse}\end{alwayssingle}}
 
 % ACKNOWLEDGEMENTS
 %
@@ -148,32 +144,27 @@
 % on its own page.
 
 \newenvironment{acknowledgements}
-{
-  \begin{alwayssingle} \thispagestyle{empty}
+{\begin{alwayssingle} \thispagestyle{empty}
     \begin{center}
       \vspace*{1.5cm}
       {\Large \bfseries Acknowledgements}
     \end{center}
     \vspace{0.5cm}
   \begin{quote}}
-    {
-    \end{quote}
-\end{alwayssingle}}
+{\end{quote}\end{alwayssingle}}
 
 % The acknowledgementslong environment puts a large, bold, centered
 % "Acknowledgements" label at the top of the page. The acknowledgement itself
 % does not appears in a quote environment so you can get more in.
 
 \newenvironment{acknowledgementslong}
-{
-  \begin{alwayssingle} \thispagestyle{empty}
+{\begin{alwayssingle} \thispagestyle{empty}
     \begin{center}
       \vspace*{1.5cm}
       {\Large \bfseries Acknowledgements}
     \end{center}
   \vspace{0.5cm}}
-  {
-\end{alwayssingle}}
+{\end{alwayssingle}}
 
 % STATEMENT OF ORIGINALITY (AS SUGGESTED BY GSW)
 %
@@ -183,17 +174,14 @@
 % both sides, and on its own page.
 
 \newenvironment{originality}
-{
-  \begin{alwayssingle} \thispagestyle{empty}
+{\begin{alwayssingle} \thispagestyle{empty}
     \begin{center}
       \vspace*{1.5cm}
       {\Large \bfseries Statement of Originality}
     \end{center}
     \vspace{0.5cm}
   \begin{quote}}
-    {
-    \end{quote}
-\end{alwayssingle}}
+{\end{quote}\end{alwayssingle}}
 
 % The originalitylong environment puts a large, bold, centered
 % "Statement of originality" label at the top of the page. The statement
@@ -201,15 +189,13 @@
 % get more in.
 
 \newenvironment{originalitylong}
-{
-  \begin{alwayssingle} \thispagestyle{empty}
+{\begin{alwayssingle} \thispagestyle{empty}
     \begin{center}
       \vspace*{1.5cm}
       {\Large \bfseries Statement of Originality}
     \end{center}
   \vspace{0.5cm}}
-  {
-\end{alwayssingle}}
+{\end{alwayssingle}}
 
 %ABSTRACT
 %
@@ -217,37 +203,31 @@
 %the top of the page. The abstract itself appears in a quote environment,
 %i.e. tabbed in at both sides, and on its own page.
 
-\renewenvironment{abstract} {
-  \begin{alwayssingle} \thispagestyle{empty}
+\renewenvironment{abstract} {\begin{alwayssingle} \thispagestyle{empty}
     \begin{center}
       \vspace*{1.5cm}
       {\Large \bfseries  Abstract}
     \end{center}
     \vspace{0.5cm}
   \begin{quote}}
-    {
-    \end{quote}
-\end{alwayssingle}}
+{\end{quote}\end{alwayssingle}}
 
 %The abstractlong environment puts a large, bold, centered "Abstract" label at
 %the top of the page. The abstract itself does not appears in a quote
 %environment so you can get more in.
 
-\newenvironment{abstractlong} {
-  \begin{alwayssingle} \thispagestyle{empty}
+\newenvironment{abstractlong} {\begin{alwayssingle} \thispagestyle{empty}
     \begin{center}
       \vspace*{1.5cm}
       {\Large \bfseries  Abstract}
     \end{center}
   \vspace{0.5cm}}
-  {
-\end{alwayssingle}}
+{\end{alwayssingle}}
 
 %The abstractseparate environment is for running of a page with the abstract
 %on including title and author etc as required to be handed in separately
 
-\newenvironment{abstractseparate} {
-  \begin{alwayssingle} \thispagestyle{empty}
+\newenvironment{abstractseparate} {\begin{alwayssingle} \thispagestyle{empty}
     \vspace*{-1in}
     \begin{center}
       { \Large {\bfseries {\@title}} \par}
@@ -261,8 +241,7 @@
         \vspace*{2ex}
       {\@degreedate}}
   \end{center}}
-  {
-\end{alwayssingle}}
+{\end{alwayssingle}}
 
 %ROMANPAGES
 %

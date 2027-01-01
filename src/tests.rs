@@ -42,6 +42,7 @@ mod structure {
         environments,
         line_break_commands,
         lists,
+        macro_line_breaks,
         math,
         no_indent_envs,
         sections,

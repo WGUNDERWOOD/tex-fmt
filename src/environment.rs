@@ -40,6 +40,14 @@ impl<T: AsRef<[String]>> EnvironmentMatcher<T> {
             .any(|marker| text.starts_with(marker.as_str()))
     }
 
+    /// Check if the text starts with an end marker.
+    pub(crate) fn ends_at(&self, text: &str) -> bool {
+        self.end
+            .as_ref()
+            .iter()
+            .any(|marker| text.starts_with(marker.as_str()))
+    }
+
     pub(crate) fn ends_on(&self, line: &str) -> bool {
         contains_any(line, self.end.as_ref())
     }

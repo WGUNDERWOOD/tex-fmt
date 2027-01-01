@@ -1311,8 +1311,8 @@ law states that for suitable \(2\)-cells \(\alpha\), \(\beta\),
 This can be diagrammatically depicted as:
 \newsavebox{\innertop}
 \savebox{\innertop}{
-  \adjustbox{scale=0.8}{
-    \begin{tikzcd}[ampersand replacement=\&,column sep=small]
+  \adjustbox{scale=0.8}{\begin{tikzcd}[ampersand
+      replacement=\&,column sep=small]
       \bullet \& \bullet \& \bullet
       \arrow[""{name=0, anchor=center, inner sep=0},
       curve={height=-12pt}, from=1-1, to=1-2]
@@ -1327,8 +1327,8 @@ This can be diagrammatically depicted as:
 \end{tikzcd}}}
 \newsavebox{\innerbot}
 \savebox{\innerbot}{
-  \adjustbox{scale=0.8}{
-    \begin{tikzcd}[ampersand replacement=\&,column sep=small]
+  \adjustbox{scale=0.8}{\begin{tikzcd}[ampersand
+      replacement=\&,column sep=small]
       \bullet \& \bullet \& \bullet
       \arrow[""{name=0, anchor=center, inner sep=0},
       curve={height=-12pt}, from=1-1, to=1-2]
@@ -1343,8 +1343,8 @@ This can be diagrammatically depicted as:
 \end{tikzcd}}}
 \newsavebox{\innerleft}
 \savebox{\innerleft}{
-  \adjustbox{scale=1}{
-    \begin{tikzcd}[ampersand replacement=\&,column sep=small,cramped]
+  \adjustbox{scale=1}{\begin{tikzcd}[ampersand replacement=\&,column
+      sep=small,cramped]
       \bullet \& \bullet
       \arrow[""{name=0, anchor=center, inner sep=0},
       controls=+(80:0.7) and +(100:0.7),, from=1-1, to=1-2]
@@ -1357,8 +1357,8 @@ This can be diagrammatically depicted as:
 \end{tikzcd}}}
 \newsavebox{\innerright}
 \savebox{\innerright}{
-  \adjustbox{scale=1}{
-    \begin{tikzcd}[ampersand replacement=\&,column sep=small,cramped]
+  \adjustbox{scale=1}{\begin{tikzcd}[ampersand replacement=\&,column
+      sep=small,cramped]
       \bullet \& \bullet
       \arrow[""{name=0, anchor=center, inner sep=0},
       controls=+(80:0.7) and +(100:0.7), from=1-1, to=1-2]
@@ -1498,17 +1498,14 @@ returning an \(n\)-cell.
   \centering
   \begin{tabular}{P{3cm} P{3cm} P{3cm} P{4cm}}
     \(D^0\)&\(D^1\)&\(D^2\)&\(D^3\)\\
-    {
-      \begin{tikzcd}
+    {\begin{tikzcd}
         d_0
       \end{tikzcd}
-    }&{
-      \begin{tikzcd}[ampersand replacement=\&]
+    }&{\begin{tikzcd}[ampersand replacement=\&]
         d_0^- \& d_0^+
         \arrow[from=1-1, to=1-2, "d_1"]
       \end{tikzcd}
-    }&{
-      \begin{tikzcd}[ampersand replacement=\&]
+    }&{\begin{tikzcd}[ampersand replacement=\&]
         d_0^- \& d_0^+
         \arrow[""{name=0, anchor=center, inner sep=0}, "d_1^+",
         curve={height=-18pt}, from=1-1, to=1-2]
@@ -1516,8 +1513,7 @@ returning an \(n\)-cell.
         curve={height=18pt}, from=1-1, to=1-2]
         \arrow["d_2"', shorten <=3pt, shorten >=3pt, Rightarrow, from=1, to=0]
       \end{tikzcd}
-    }&{
-      \begin{tikzcd}[ampersand replacement=\&]
+    }&{\begin{tikzcd}[ampersand replacement=\&]
         d_0^- \&\& d_0^+
         \arrow[""{name=0, anchor=center, inner sep=0}, "d_1^+",
         curve={height=-25pt}, from=1-1, to=1-3]
@@ -4346,8 +4342,7 @@ the regular operation set is suspendable, we prove the following proposition.
         &= (\bdry {n+1} + {\Sigma(\Delta')} \cup \{y\}) \setminus
         \{x\} &\text{by inductive hypothesis}\\
         &= \bdry {n+1} + {\Sigma(\Delta)} &\text{as }n + 1 = \dim(\Sigma(A))\\
-        \intertext{
-      \item If \(n > \dim(A)\) then}
+      \intertext{\item If \(n > \dim(A)\) then}
         \Sigma(\bdry n \epsilon \Delta) &= \Sigma((\bdry n \epsilon
         {\Delta'}) \cup \{y,f\})\\
         &= \Sigma(\bdry n + {\Delta'}) \cup \{y,f\} \\
@@ -6774,14 +6769,14 @@ To ensure these definitions are unique, the following proposition is needed:
         \inc_{\Gamma} \bullet \inc_{\Gamma \vee \Delta} : \Gamma \to
         (\Gamma \vee \Delta) \vee \Theta &\equiv \inc_{\Gamma} :
         \Gamma \to \Gamma \vee (\Delta \vee \Theta)\\
-        \intertext{
-      \item \func{Catt.Wedge.Properties}{wedge-incs-assoc}, which says:}
+      \intertext{\item
+        \func{Catt.Wedge.Properties}{wedge-incs-assoc}, which says:}
         \inc_{\Delta} \bullet \inc_{\Gamma \vee \Delta} : \Delta \to
         (\Gamma \vee \Delta) \vee \Theta &\equiv \inc_{\Delta}
         \bullet \inc_{\Delta \vee \Theta} : \Delta \to \Gamma \vee
         (\Delta \vee \Theta)\\
-        \intertext{
-      \item \func{Catt.Wedge.Properties}{wedge-inc-right-assoc}, which says:}
+      \intertext{\item
+        \func{Catt.Wedge.Properties}{wedge-inc-right-assoc}, which says:}
         \inc_{\Theta} : \Theta \to (\Gamma \vee \Delta) \vee \Theta
         &\equiv \inc_{\Theta} \bullet \inc_{\Delta \vee \Theta} :
         \Theta \to \Gamma \vee (\Delta \vee \Theta)
@@ -9255,8 +9250,7 @@ this by the following diagram, where we take the branch \([0,0]\) of
 \(D^4\) (which we note is not the minimal branch).
 
 \[
-  \insertion {
-    \begin{tikzpicture}[xscale=1.4,every node/.append
+  \insertion {\begin{tikzpicture}[xscale=1.4,every node/.append
       style={scale=0.85},baseline=(x21.base)]
       \node [on grid] at (0,0) (x01) {$\bullet$};
       \node [on grid] at (0,1) (x11) {$\bullet$};
@@ -9269,8 +9263,8 @@ this by the following diagram, where we take the branch \([0,0]\) of
         \draw[Diag1,very thick] (x21.center) to (x31.center);
         \draw[Diag1,very thick] (x31.center) to (x41.center);
       \end{scope}
-  \end{tikzpicture}\quad} {[0,0]} {\quad
-    \begin{tikzpicture}[xscale=1.4,every node/.append
+  \end{tikzpicture}\quad} {[0,0]}
+  {\quad\begin{tikzpicture}[xscale=1.4,every node/.append
       style={scale=0.85},baseline=(x21.base), Diag2]
       \node [on grid] at (0,0) (x01) {$\bullet$};
       \node [on grid] at (0,1) (x11) {$\bullet$};
@@ -9355,8 +9349,7 @@ is linear by construction) by a disc. The diagram below depicts this
 construction.
 
 \[
-  \insertion {
-    \begin{tikzpicture}[xscale=1.4,every node/.append
+  \insertion {\begin{tikzpicture}[xscale=1.4,every node/.append
       style={scale=0.85},baseline=(x21.base)]
       \node [on grid] at (0,0) (x01) {$\bullet$};
       \node [on grid] at (0,1) (x11) {$\bullet$};
@@ -9375,8 +9368,8 @@ construction.
         \draw[very thick,Diag1] (x31.center) to (x41.center);
         \draw (x32.center) to (x42.center);
       \end{scope}
-  \end{tikzpicture}\quad} {[0,1,0,0]} {\quad
-    \begin{tikzpicture}[xscale=1.4,every node/.append
+  \end{tikzpicture}\quad} {[0,1,0,0]}
+  {\quad\begin{tikzpicture}[xscale=1.4,every node/.append
       style={scale=0.85},baseline=(x21.base),Diag2]
       \node [on grid] at (0,0) (x01) {$\bullet$};
       \node [on grid] at (0,1) (x11) {$\bullet$};
@@ -9710,8 +9703,7 @@ instead of the argument labelling wherever possible.
 \begin{figure}[ht]
   \centering
   \newsavebox\redbase
-  \sbox\redbase{\(
-      \begin{tikzpicture}[xscale=1.4,every node/.append
+  \sbox\redbase{\(\begin{tikzpicture}[xscale=1.4,every node/.append
         style={scale=0.85},baseline=(x11.base),Diag1]
         \node [on grid] at (0,0) (x01) {$\bullet$};
         \node [on grid] at (0,1) (x11) {$\bullet$};
@@ -9724,8 +9716,7 @@ instead of the argument labelling wherever possible.
         \draw (x11.center) to (x23.center);
       \end{tikzpicture}
       \quad\mathop{{}_{[1,0]}\mathord{\gg}}\quad
-      \insertion{
-        \begin{tikzpicture}[xscale=1.4,every node/.append
+      \insertion{\begin{tikzpicture}[xscale=1.4,every node/.append
           style={scale=0.85},baseline=(x11.base)]
           \node [on grid] at (0,0) (x01) {$\bullet$};
           \node [on grid] at (-0.5,1) (x11) {$\bullet$};
@@ -9741,8 +9732,7 @@ instead of the argument labelling wherever possible.
             \draw[Diag2, very thick] (x12.center) to (x22.center);
           \end{scope}
         \end{tikzpicture}\quad
-      }{[1,1]}{\quad
-        \begin{tikzpicture}[xscale=1.4,every node/.append
+      }{[1,1]}{\quad\begin{tikzpicture}[xscale=1.4,every node/.append
           style={scale=0.85},baseline=(x11.base),Diag2]
           \node [on grid] at (0,0) (x01) {$\bullet$};
           \node [on grid] at (0,1) (x11) {$\bullet$};
@@ -9753,9 +9743,8 @@ instead of the argument labelling wherever possible.
           \draw (x11.center) to (x22.center);
   \end{tikzpicture}}\)}
   \newsavebox\redleft
-  \sbox{\redleft}{\(\insertion{
-        \begin{tikzpicture}[xscale=1.4,every node/.append
-          style={scale=0.85},baseline=(x11.base)]
+  \sbox{\redleft}{\(\insertion{\begin{tikzpicture}[xscale=1.4,every
+          node/.append style={scale=0.85},baseline=(x11.base)]
           \node [on grid, Diag1] at (0,0) (x01) {$\bullet$};
           \node [on grid] at (-0.5,1) (x11) {$\bullet$};
           \node [on grid, Diag1] at (0,1)(x12){$\bullet$};
@@ -9774,8 +9763,7 @@ instead of the argument labelling wherever possible.
             \draw[Diag2, very thick] (x12.center) to (x24.center);
           \end{scope}
         \end{tikzpicture}\quad
-      }{[1,3]}{\quad
-        \begin{tikzpicture}[xscale=1.4,every node/.append
+      }{[1,3]}{\quad\begin{tikzpicture}[xscale=1.4,every node/.append
           style={scale=0.85},baseline=(x11.base),Diag2]
           \node [on grid] at (0,0) (x01) {$\bullet$};
           \node [on grid] at (0,1) (x11) {$\bullet$};
@@ -9787,9 +9775,8 @@ instead of the argument labelling wherever possible.
   \end{tikzpicture}}\)}
 
   \newsavebox\redright
-  \sbox{\redright}{\(
-      \begin{tikzpicture}[xscale=1.4,every node/.append
-        style={scale=0.85},baseline=(x11.base),Diag1]
+  \sbox{\redright}{\(\begin{tikzpicture}[xscale=1.4,every
+        node/.append style={scale=0.85},baseline=(x11.base),Diag1]
         \node [on grid] at (0,0) (x01) {$\bullet$};
         \node [on grid] at (0,1) (x11) {$\bullet$};
         \node [on grid] at (-0.5,2)(x21){$\bullet$};
@@ -9821,9 +9808,8 @@ instead of the argument labelling wherever possible.
   \end{tikzpicture}\)}
 
   \newsavebox\redleftbot
-  \sbox{\redleftbot}{
-    \begin{tikzpicture}[xscale=1.4,every node/.append
-      style={scale=0.85},baseline=(x11.base)]
+  \sbox{\redleftbot}{\begin{tikzpicture}[xscale=1.4,every
+      node/.append style={scale=0.85},baseline=(x11.base)]
       \node [on grid,Diag2] at (0,0) (x01) {$\bullet$};
       \node [on grid] at (-0.5,1) (x11) {$\bullet$};
       \node [on grid,Diag2] at (0,1)(x12){$\bullet$};
@@ -9846,9 +9832,8 @@ instead of the argument labelling wherever possible.
   \end{tikzpicture}}
 
   \newsavebox\redrightbot
-  \sbox{\redrightbot}{
-    \begin{tikzpicture}[xscale=1.4,every node/.append
-      style={scale=0.85},baseline=(x11.base)]
+  \sbox{\redrightbot}{\begin{tikzpicture}[xscale=1.4,every
+      node/.append style={scale=0.85},baseline=(x11.base)]
       \node [on grid,Diag1] at (0,0) (x01) {$\bullet$};
       \node [on grid] at (-0.5,1) (x11) {$\bullet$};
       \node [on grid,Diag1] at (0,1)(x12){$\bullet$};
@@ -10043,8 +10028,7 @@ diagram below, where the tree \(T\) has trunk height \(3\) and we set
 and it is easy to see that the two boundary of \(S\) and the
 insertion tree \(\insertion S P T\) are the same.
 
-\[\insertion{
-    \begin{tikzpicture}[xscale=1.4,every node/.append
+\[\insertion{\begin{tikzpicture}[xscale=1.4,every node/.append
       style={scale=0.85},baseline=(x21.base)]
       \node [on grid] at (0,0) (x01) {$\bullet$};
       \node [on grid] at (-0.5,1) (x11) {$\bullet$};
@@ -10066,8 +10050,7 @@ insertion tree \(\insertion S P T\) are the same.
       \end{scope}
   \end{tikzpicture}\quad}
   {[1,0,0]}
-  {\quad
-    \begin{tikzpicture}[xscale=1.4,every node/.append
+  {\quad\begin{tikzpicture}[xscale=1.4,every node/.append
       style={scale=0.85},baseline=(x21.base),Diag2]
       \node [on grid] at (0,0) (x01) {$\bullet$};
       \node [on grid] at (0,1) (x11) {$\bullet$};
@@ -10169,8 +10152,7 @@ boundary operation. Crucially, the branch is still well-formed under
 this line, and preforming the insertion on the truncated trees yields
 the truncation of the inserted tree.
 
-\[\insertion{
-    \begin{tikzpicture}[xscale=1.4,every node/.append
+\[\insertion{\begin{tikzpicture}[xscale=1.4,every node/.append
       style={scale=0.85},baseline=(x21.base)]
       \node [on grid] at (0,0) (x01) {$\bullet$};
       \node [on grid] at (-0.5,1) (x11) {$\bullet$};
@@ -10483,9 +10465,8 @@ performing both insertions, which are depicted in \cref{fig:chained-insertion}.
 \begin{figure}[ht]
   \centering
   \newsavebox\chaintop
-  \sbox\chaintop{\(\insertion{\insertion{
-          \begin{tikzpicture}[xscale=1.4,every node/.append
-            style={scale=0.85},baseline=(x21.base)]
+  \sbox\chaintop{\(\insertion{\insertion{\begin{tikzpicture}[xscale=1.4,every
+            node/.append style={scale=0.85},baseline=(x21.base)]
             \node [on grid] at (0,0) (x01) {$\bullet$};
             \node [on grid] at (-0.5,1) (x11) {$\bullet$};
             \node [on grid] at (0.5,1)(x12){$\bullet$};
@@ -10527,8 +10508,7 @@ performing both insertions, which are depicted in \cref{fig:chained-insertion}.
             \draw (x32.center) to (x42.center);
       \end{tikzpicture}}\quad}
       {[0,0,0,0]}
-      {
-        \begin{tikzpicture}[xscale=1.4,every node/.append
+      {\begin{tikzpicture}[xscale=1.4,every node/.append
           style={scale=0.85},baseline=(x21.base), Diag2]
           \node [on grid] at (0,0) (x01) {$\bullet$};
           \node [on grid] at (0,1) (x11) {$\bullet$};
@@ -10543,9 +10523,8 @@ performing both insertions, which are depicted in \cref{fig:chained-insertion}.
           \draw (x31.center) to (x42.center);
   \end{tikzpicture}}\)}
   \newsavebox\chainleft
-  \sbox\chainleft{\(\insertion{
-        \begin{tikzpicture}[xscale=1.4,every node/.append
-          style={scale=0.85},baseline=(x21.base)]
+  \sbox\chainleft{\(\insertion{\begin{tikzpicture}[xscale=1.4,every
+          node/.append style={scale=0.85},baseline=(x21.base)]
           \node [on grid, Diag1] at (0,0) (x01) {$\bullet$};
           \node [on grid] at (-0.5,1) (x11) {$\bullet$};
           \node [on grid, Diag1] at (0.5,1)(x12){$\bullet$};
@@ -10571,8 +10550,7 @@ performing both insertions, which are depicted in \cref{fig:chained-insertion}.
           \end{scope}
       \end{tikzpicture}\quad}
       {[1,0,0,0]}
-      {
-        \begin{tikzpicture}[xscale=1.4,every node/.append
+      {\begin{tikzpicture}[xscale=1.4,every node/.append
           style={scale=0.85},baseline=(x21.base), Diag2]
           \node [on grid] at (0,0) (x01) {$\bullet$};
           \node [on grid] at (0,1) (x11) {$\bullet$};
@@ -10588,9 +10566,8 @@ performing both insertions, which are depicted in \cref{fig:chained-insertion}.
     \end{tikzpicture}}\)
   }
   \newsavebox\chainright
-  \sbox\chainright{\(\insertion{
-        \begin{tikzpicture}[xscale=1.4,every node/.append
-          style={scale=0.85},baseline=(x21.base)]
+  \sbox\chainright{\(\insertion{\begin{tikzpicture}[xscale=1.4,every
+          node/.append style={scale=0.85},baseline=(x21.base)]
           \node [on grid] at (0,0) (x01) {$\bullet$};
           \node [on grid] at (-0.5,1) (x11) {$\bullet$};
           \node [on grid] at (0.5,1)(x12){$\bullet$};
@@ -10612,8 +10589,7 @@ performing both insertions, which are depicted in \cref{fig:chained-insertion}.
           \end{scope}
       \end{tikzpicture}\quad}
       {[1,0]}
-      {
-        \begin{tikzpicture}[xscale=1.4,every node/.append
+      {\begin{tikzpicture}[xscale=1.4,every node/.append
           style={scale=0.85},baseline=(x21.base), Diag2]
           \node [on grid] at (0,0) (x01) {$\bullet$};
           \node [on grid] at (0,1) (x11) {$\bullet$};
@@ -10635,8 +10611,7 @@ performing both insertions, which are depicted in \cref{fig:chained-insertion}.
     \end{tikzpicture}}\)
   }
   \newsavebox\chainbot
-  \sbox\chainbot{\(
-      \begin{tikzpicture}[xscale=1.4,every node/.append
+  \sbox\chainbot{\(\begin{tikzpicture}[xscale=1.4,every node/.append
         style={scale=0.85},baseline=(x21.base)]
         \node [on grid, Diag2] at (0.125,0) (x01) {$\bullet$};
         \node [on grid] at (-0.3125,1) (x11) {$\bullet$};
@@ -14162,8 +14137,7 @@ Consider the term \(\alpha : \arr f {\arr x \star y} g\). As an
 example, we build the following sequence of paddings:
 \begin{center}
   \begin{tabular}{P{3cm} P{9cm}}
-    \(P_0(\alpha)\)&{
-      \begin{tikzcd}[ampersand replacement=\&]
+    \(P_0(\alpha)\)&{\begin{tikzcd}[ampersand replacement=\&]
         x \& y
         \arrow[""{name=0, anchor=center, inner sep=0}, "f"',
         curve={height=12pt}, from=1-1, to=1-2]
@@ -14172,8 +14146,7 @@ example, we build the following sequence of paddings:
         \arrow["\alpha"', shorten <=3pt, shorten >=3pt, Rightarrow,
         from=0, to=1]
     \end{tikzcd}}\\
-    \(P_1(\alpha)\)&{
-      \begin{tikzcd}[ampersand replacement=\&]
+    \(P_1(\alpha)\)&{\begin{tikzcd}[ampersand replacement=\&]
         {R(N(x))} \& x \& y \& {R(N(y))}
         \arrow[""{name=0, anchor=center, inner sep=0}, "f"',
         curve={height=12pt}, from=1-2, to=1-3]
@@ -14184,8 +14157,7 @@ example, we build the following sequence of paddings:
         \arrow["\alpha"', shorten <=3pt, shorten >=3pt, Rightarrow,
         from=0, to=1]
     \end{tikzcd}}\\
-    \(P_2(\alpha)\)&{
-      \begin{tikzcd}[ampersand replacement=\&]
+    \(P_2(\alpha)\)&{\begin{tikzcd}[ampersand replacement=\&]
         {R(N(x))} \& x \& y \& {R(N(y))}
         \arrow[""{name=0, anchor=center, inner sep=0},
         "f"{description}, curve={height=12pt}, from=1-2, to=1-3]

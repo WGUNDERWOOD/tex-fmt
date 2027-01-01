@@ -147,7 +147,10 @@ pub(crate) fn find_line_split(
         let line_start = masked[..start].rfind('\n').map_or(0, |i| i + 1);
         let before = masked[line_start..start].trim_start();
         // In `\\item`, the first two backslashes are a line break.
-        if !before.is_empty() && !is_escaped(masked.as_bytes(), start) {
+        if !before.is_empty()
+            && !is_escaped(masked.as_bytes(), start)
+            && !split_adds_space(before)
+        {
             let end = masked[start..]
                 .find('\n')
                 .map_or(masked.len(), |i| start + i);
@@ -155,6 +158,31 @@ pub(crate) fn find_line_split(
         }
         from = start + 1;
     }
+}
+
+/// Check if a line break after this text would add a space inside braces.
+///
+/// For example, splitting `\newcommand{\be}{\begin{equation}}` before
+/// `\begin` would put a space in the definition, which can change the output.
+fn split_adds_space(before: &str) -> bool {
+    !before.ends_with(char::is_whitespace) && has_open_brace(before)
+}
+
+/// Check if any braces opened in the text are not closed.
+fn has_open_brace(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    let mut depth = 0_usize;
+    for i in memchr::memchr2_iter(b'{', b'}', bytes) {
+        if is_escaped(bytes, i) {
+            continue;
+        }
+        if bytes[i] == b'{' {
+            depth += 1;
+        } else {
+            depth = depth.saturating_sub(1);
+        }
+    }
+    depth > 0
 }
 
 /// Ensure lines are split correctly.

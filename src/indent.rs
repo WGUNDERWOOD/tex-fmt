@@ -125,6 +125,9 @@ impl IndentEnvironments<Vec<String>> {
 }
 
 /// Return the indentation change for the next line and the current line's dedent.
+///
+/// A line can contain several commands, if splitting them onto new lines
+/// would add a space inside braces.
 #[inline]
 fn environment_indent(
     line: &str,
@@ -138,31 +141,31 @@ fn environment_indent(
     {
         return (0, 0);
     }
-    let begins =
-        pattern.contains_env_begin && count_commands(line, ENV_BEGIN) > 0;
-    let ends = pattern.contains_env_end && count_commands(line, ENV_END) > 0;
-    let closing = if ends && !environments.no_indent.ends_on(line) {
-        1 + i16::from(environments.lists.ends_on(line))
-    } else {
-        0
-    };
-    let change = if begins {
-        if environments.no_indent.begins_on(line) {
+    let IndentEnvironments { lists, no_indent } = environments;
+    let size = |no_indent: bool, list: bool| {
+        if no_indent {
             0
         } else {
-            1 + i16::from(environments.lists.begins_on(line))
+            1 + i16::from(list)
         }
-    } else {
-        -closing
     };
-    let dedent = if previous == 0 {
-        0
-    } else if ends {
-        closing
-    } else {
-        i16::from(pattern.contains_item && count_commands(line, ITEM) > 0)
-    };
-    (change, dedent)
+    let mut change = 0;
+    let mut lowest = 0;
+    for index in memchr::memchr_iter(b'\\', line.as_bytes()) {
+        let text = &line[index..];
+        if is_escaped(line.as_bytes(), index) {
+            continue;
+        }
+        if text.starts_with(ENV_BEGIN) {
+            change += size(no_indent.begins_at(text), lists.begins_at(text));
+        } else if text.starts_with(ENV_END) {
+            change -= size(no_indent.ends_at(text), lists.ends_at(text));
+            lowest = min(lowest, change);
+        } else if pattern.contains_item && text.starts_with(ITEM) {
+            lowest = min(lowest, change - 1);
+        }
+    }
+    (change, if previous == 0 { 0 } else { -lowest })
 }
 
 /// Change in depth for each byte, so counting needs no branches

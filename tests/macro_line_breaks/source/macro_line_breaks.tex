@@ -1,0 +1,36 @@
+\documentclass{article}
+
+% Commands directly after text inside braces are not moved to a new line,
+% as the line break would add a space
+\newcommand{\be}{\begin{equation}}
+\newcommand{\ee}{\end{equation}}
+\def\bea{\begin{eqnarray}\begin{aligned}}
+\def\eea{\end{aligned}\end{eqnarray}}
+\newenvironment{remark}{\begin{rem}\rm}{\end{rem}}
+\renewcommand{\and}[1][\hfill]{\end{authors}#1\begin{authors}}
+\newcommand{\contents}{\section*{\contentsname}}
+\newcommand{\bullets}{\list{}{\rightmargin 1em}\item\relax}
+
+% They are still moved if there is already a space
+\newcommand{\bs}{\centering \begin{split}}
+\newcommand{\es}{x \end{split}}
+
+\begin{document}
+
+\mbox{\begin{minipage}{5cm}Text\end{minipage}}
+
+\begin{itemize}
+\item One
+\item \mbox{\begin{minipage}{5cm}Text\end{minipage}}
+\item \mbox{\begin{minipage}{5cm}
+Text
+\end{minipage}}
+\item Four
+\end{itemize}
+
+% Braces which are closed, escaped or in comments do not matter
+\textbf{Text}\begin{itemize}\item One\item Two\end{itemize}
+Text \{\begin{center}Centred\end{center}\}
+Text\begin{center}Centred\end{center} % {
+
+\end{document}
