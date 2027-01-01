@@ -922,7 +922,7 @@ def check_paper(tex_fmt, row, passed):
     return diff_pdfs(old, new)
 
 
-def run_paper(arxiv_id, finished, tex_fmt, versions, results, passed, path):
+def run_paper(arxiv_id, finished, versions, check, save):
     """Check one paper, then print and save the result."""
 
     def finish():
@@ -932,7 +932,7 @@ def run_paper(arxiv_id, finished, tex_fmt, versions, results, passed, path):
     row = dict.fromkeys(COLUMNS, "") | versions | {"arxiv_id": arxiv_id}
     details = ""
     try:
-        row["result"] = check_paper(tex_fmt, row, passed)
+        row["result"] = check(row)
     except PaperError as error:
         row["result"] = error.result
         details = error.details.rstrip("\n")
@@ -948,8 +948,7 @@ def run_paper(arxiv_id, finished, tex_fmt, versions, results, passed, path):
             }
         # Do not record failed downloads, so that they are tried again
         if row["result"] != "ErrDownload":
-            results[arxiv_id] = row
-            save_results(path, results)
+            save(row)
     remove_builds(row)
 
 
@@ -1037,13 +1036,36 @@ def run(release, retry):
     for row in skipped:
         remove_builds(row)
     finished = [(row, "") for row in skipped]
-    run_papers(pending, finished, tex_fmt, versions, results, passed, path)
+
+    def check(row):
+        return check_paper(tex_fmt, row, passed)
+
+    def save(row):
+        results[row["arxiv_id"]] = row
+        save_results(path, results)
+
+    run_papers(pending, finished, versions, check, save)
     if pending:
         print()
     print_summary(finished)
     if release:
         write_page(path.with_suffix(".md"), version, results)
     return not any(is_possible_bug(row) for row, _ in finished)
+
+
+def run_alone(function):
+    """Call a function, unless another run is in progress."""
+    # Two runs at once would use the same build directories
+    with (TMP / "arxiv.lock").open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit("Already running") from None
+
+        # Put all temporary files in one directory so they are easy to remove
+        with tempfile.TemporaryDirectory(prefix="tex-fmt-") as temporary:
+            tempfile.tempdir = temporary
+            return function()
 
 
 def main():
@@ -1078,17 +1100,7 @@ def main():
         return
     (TMP / "source").mkdir(parents=True, exist_ok=True)
 
-    # Two runs at once would use the same build directories
-    with (TMP / "arxiv.lock").open("w") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise SystemExit("Already running") from None
-
-        # Put all temporary files in one directory so they are easy to remove
-        with tempfile.TemporaryDirectory(prefix="tex-fmt-arxiv-") as temporary:
-            tempfile.tempdir = temporary
-            success = run(args.release, args.retry)
+    success = run_alone(lambda: run(args.release, args.retry))
     raise SystemExit(0 if success else 1)
 
 
