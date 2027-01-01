@@ -50,6 +50,8 @@ clippy:
 format:
   @cargo fmt
   @alejandra -q .
+  @ruff format -q --no-cache --line-length 80 extra/*.py
+  @shfmt -w -i 4 -ci -bn -sr extra/*.sh
 
 latex:
   @cd extra && bash latex.sh

@@ -3,8 +3,13 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-die() { echo "error: $*" >&2; exit 1; }
-step() { echo; echo "==> $*"; }
+die() {
+    echo "error: $*" >&2; exit 1
+}
+step() {
+    echo
+    echo "==> $*"
+}
 
 # Run a command which cannot be undone, or print it if DRY_RUN is set
 publish() {
@@ -54,7 +59,7 @@ prep() {
 
     step "Checking repository"
     check_main_is_pushed
-    git rev-parse --quiet --verify "refs/tags/v$old" >/dev/null \
+    git rev-parse --quiet --verify "refs/tags/v$old" > /dev/null \
         || die "tag v$old not found"
 
     # From here on files are modified, so explain how to start again.
@@ -121,9 +126,9 @@ release() {
 
     step "Checking repository"
     check_main_is_pushed
-    ! git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null \
+    ! git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null \
         || die "tag $tag already exists locally"
-    ! git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null \
+    ! git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null \
         || die "tag $tag already exists on origin"
     local ci
     ci="$(gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)" \
@@ -211,7 +216,10 @@ ctan() {
 }
 
 case "${1:-}" in
-    prep) shift; prep "$@" ;;
+    prep)
+        shift
+        prep "$@"
+        ;;
     release) release ;;
     ctan) ctan ;;
     *) die "usage: release.sh prep X.Y.Z | release | ctan" ;;

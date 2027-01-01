@@ -20,6 +20,6 @@ hyperfine --shell=default --warmup 20 \
     "../target/release/tex-fmt $DIR/*/source/* $DIR/*/target/*"
 
 # hyperfine does not print the median
-median(){ awk -F, 'NR==1{for(i=1;i<=NF;i++)if($i~/median/){c=i;break}}NR==2{print $c}' "$1"; }
+median() { awk -F, 'NR==1{for(i=1;i<=NF;i++)if($i~/median/){c=i;break}}NR==2{print $c}' "$1"; }
 TEXFMT=$(median $TEXFMTFILE)
 echo "tex-fmt median: ${TEXFMT}s"

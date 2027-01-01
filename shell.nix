@@ -30,8 +30,10 @@ pkgs.mkShell {
       pkgs.lld
       pkgs.poppler-utils
       pkgs.ripgrep
+      pkgs.ruff
       pkgs.rustfmt
       pkgs.shellcheck
+      pkgs.shfmt
       pkgs.texliveFull
       pkgs.wasm-bindgen-cli
       python

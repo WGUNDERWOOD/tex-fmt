@@ -6,8 +6,8 @@ trap 'rm -rf "$DIR"' EXIT
 cp -r ../tests/* "$DIR"
 cargo build --release
 
-calc(){ awk "BEGIN { print ""$*"" }"; }
-median(){ awk -F, 'NR==1{for(i=1;i<=NF;i++)if($i~/median/){c=i;break}}NR==2{print $c}' "$1"; }
+calc() { awk "BEGIN { print ""$*"" }"; }
+median() { awk -F, 'NR==1{for(i=1;i<=NF;i++)if($i~/median/){c=i;break}}NR==2{print $c}' "$1"; }
 
 echo
 echo -n "Test files: $(find "$DIR"/*/source/* "$DIR"/*/target/* | wc -l) files,"

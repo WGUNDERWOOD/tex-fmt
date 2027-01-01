@@ -28,26 +28,47 @@ plt.fill(xs_outer, ys_outer, c=outer_col, lw=0)
 
 # inner box
 eps = 0.05
-xs_inner = [0.5, 1-eps, 1-eps, eps, eps, 0.5]
-ys_inner = [eps, eps, 1-eps, 1-eps, eps, eps]
-plt.plot(xs_inner, ys_inner, c=inner_col, lw=0.6*lw, zorder=2)
+xs_inner = [0.5, 1 - eps, 1 - eps, eps, eps, 0.5]
+ys_inner = [eps, eps, 1 - eps, 1 - eps, eps, eps]
+plt.plot(xs_inner, ys_inner, c=inner_col, lw=0.6 * lw, zorder=2)
 plt.fill(xs_inner, ys_inner, c=inner_col, lw=0)
 
 # line
 eps = 0.125
-plt.plot([0.5, eps, 1-eps, 0.5], [0.485] * 4,
-         lw=5, c=col_yellow)
+plt.plot([0.5, eps, 1 - eps, 0.5], [0.485] * 4, lw=5, c=col_yellow)
 
 # text
 fontfamily = "Bungee"
-fonts = fm.findSystemFonts(fontpaths=None, fontext='ttf')
+fonts = fm.findSystemFonts(fontpaths=None, fontext="ttf")
 [fm.fontManager.addfont(f) for f in fonts if fontfamily.split()[0] in f]
 
 fontsize = 100
-plt.text(0.5, 0.72, "TEX", fontsize=fontsize, ha="center", va="center", fontweight="light", c=text_col, fontfamily=fontfamily, fontstyle="normal")
+plt.text(
+    0.5,
+    0.72,
+    "TEX",
+    fontsize=fontsize,
+    ha="center",
+    va="center",
+    fontweight="light",
+    c=text_col,
+    fontfamily=fontfamily,
+    fontstyle="normal",
+)
 
 fontsize = 96
-plt.text(0.496, 0.25, "FMT", fontsize=fontsize, ha="center", va="center", fontweight="light", c=text_col, fontfamily=fontfamily, fontstyle="normal")
+plt.text(
+    0.496,
+    0.25,
+    "FMT",
+    fontsize=fontsize,
+    ha="center",
+    va="center",
+    fontweight="light",
+    c=text_col,
+    fontfamily=fontfamily,
+    fontstyle="normal",
+)
 
 # save
 plt.savefig("logo.svg", dpi=1000, transparent=True)
